@@ -34,16 +34,16 @@ theorem isEquivalent_of_hasDerivAt {f f' g g' : ℝ → ℝ} {X₀ : ℝ}
   have hcg : ContinuousOn g (Ici X) := fun x hx =>
     (hg x (hin x hx)).continuousAt.continuousWithinAt
   have hm1 : MonotoneOn (fun x => η / 2 * g x - (f x - g x)) (Ici X) :=
-    monotoneOn_Ici_of_hasDerivAt ((hcg.const_smul _).sub (hcf.sub hcg))
-      (fun x hx => ((hg x (hin x (le_of_lt hx))).const_mul _).sub
-        ((hf x (hin x (le_of_lt hx))).sub (hg x (hin x (le_of_lt hx)))))
+    monotoneOn_Ici_of_hasDerivAt ((continuousOn_const.mul hcg).sub (hcf.sub hcg))
+      (fun x hx => ((hg x (hin x (le_of_lt hx))).const_mul _).fun_sub
+        ((hf x (hin x (le_of_lt hx))).fun_sub (hg x (hin x (le_of_lt hx)))))
       (fun x hx => by
         have := hb x (le_of_lt hx)
         linarith [le_abs_self (f' x - g' x)])
   have hm2 : MonotoneOn (fun x => η / 2 * g x + (f x - g x)) (Ici X) :=
-    monotoneOn_Ici_of_hasDerivAt ((hcg.const_smul _).add (hcf.sub hcg))
-      (fun x hx => ((hg x (hin x (le_of_lt hx))).const_mul _).add
-        ((hf x (hin x (le_of_lt hx))).sub (hg x (hin x (le_of_lt hx)))))
+    monotoneOn_Ici_of_hasDerivAt ((continuousOn_const.mul hcg).add (hcf.sub hcg))
+      (fun x hx => ((hg x (hin x (le_of_lt hx))).const_mul _).fun_add
+        ((hf x (hin x (le_of_lt hx))).fun_sub (hg x (hin x (le_of_lt hx)))))
       (fun x hx => by
         have := hb x (le_of_lt hx)
         linarith [neg_abs_le (f' x - g' x)])
@@ -66,16 +66,16 @@ theorem not_tendsto_zero_of_mul_deriv {H H' : ℝ → ℝ} {L : ℝ} (hL : L ≠
   · have hneg : 0 < -L := neg_pos.mpr (lt_of_le_of_ne (not_lt.mp hLpos) hL)
     intro h0
     refine this (H := fun x => -H x) (H' := fun x => -H' x) (neg_ne_zero.mpr hL)
-      (fun x hx => (hH x hx).neg) (by simpa using hlim.neg) hneg (by simpa using h0.neg)
+      (fun x hx => (hH x hx).fun_neg) (by simpa using hlim.neg) hneg (by simpa using h0.neg)
   obtain ⟨X₁, hX₁⟩ := eventually_atTop.mp (hlim.eventually (lt_mem_nhds (half_lt_self hLpos)))
   set X := max X₁ 1
   have hX1 : 1 ≤ X := le_max_right _ _
   have hmono : MonotoneOn (fun x => H x - L / 2 * log x) (Ici X) := by
     refine monotoneOn_Ici_of_hasDerivAt (g' := fun x => H' x - L / 2 * x⁻¹)
-      (fun x hx => ((hH x (by simp only [mem_Ioi]; linarith [mem_Ici.mp hx])).sub
+      (fun x hx => ((hH x (by simp only [mem_Ioi]; linarith [mem_Ici.mp hx])).fun_sub
         ((hasDerivAt_log (by linarith [mem_Ici.mp hx])).const_mul _)).continuousAt
         |>.continuousWithinAt)
-      (fun x hx => (hH x (by simp only [mem_Ioi] at hx ⊢; linarith)).sub
+      (fun x hx => (hH x (by simp only [mem_Ioi] at hx ⊢; linarith)).fun_sub
         ((hasDerivAt_log (by simp only [mem_Ioi] at hx; linarith)).const_mul _))
       (fun x hx => ?_)
     simp only [mem_Ioi] at hx
@@ -96,27 +96,19 @@ theorem not_tendsto_zero_of_mul_deriv {H H' : ℝ → ℝ} {L : ℝ} (hL : L ≠
 theorem not_tendsto_zero_of_deriv {H H' : ℝ → ℝ} {L : ℝ} (hL : L ≠ 0)
     (hH : ∀ x ∈ Ioi (0:ℝ), HasDerivAt H (H' x) x)
     (hlim : Tendsto H' atTop (𝓝 L)) : ¬ Tendsto H atTop (𝓝 0) := by
-  have hmul : Tendsto (fun x => x * H' x) atTop atTop ∨
-      Tendsto (fun x => x * H' x) atTop atBot := by
-    rcases lt_or_gt_of_ne hL with h | h
-    · exact Or.inr (tendsto_id.atTop_mul_neg h hlim)
-    · exact Or.inl (tendsto_id.atTop_mul_pos h hlim)
   wlog hLpos : 0 < L generalizing H H' L
   · have hneg : 0 < -L := neg_pos.mpr (lt_of_le_of_ne (not_lt.mp hLpos) hL)
     intro h0
     refine this (H := fun x => -H x) (H' := fun x => -H' x) (neg_ne_zero.mpr hL)
-      (fun x hx => (hH x hx).neg) (by simpa using hlim.neg) ?_ hneg (by simpa using h0.neg)
-    rcases hmul with h | h
-    · exact Or.inr (by simpa using tendsto_neg_atTop_atBot.comp h)
-    · exact Or.inl (by simpa using tendsto_neg_atBot_atTop.comp h)
+      (fun x hx => (hH x hx).fun_neg) (by simpa using hlim.neg) hneg (by simpa using h0.neg)
   obtain ⟨X₁, hX₁⟩ := eventually_atTop.mp (hlim.eventually (lt_mem_nhds (half_lt_self hLpos)))
   set X := max X₁ 1
   have hX1 : 1 ≤ X := le_max_right _ _
   have hmono : MonotoneOn (fun x => H x - L / 2 * x) (Ici X) := by
     refine monotoneOn_Ici_of_hasDerivAt (g' := fun x => H' x - L / 2 * 1)
-      (fun x hx => ((hH x (by simp only [mem_Ioi]; linarith [mem_Ici.mp hx])).sub
+      (fun x hx => ((hH x (by simp only [mem_Ioi]; linarith [mem_Ici.mp hx])).fun_sub
         ((hasDerivAt_id x).const_mul _)).continuousAt.continuousWithinAt)
-      (fun x hx => (hH x (by simp only [mem_Ioi] at hx ⊢; linarith)).sub
+      (fun x hx => (hH x (by simp only [mem_Ioi] at hx ⊢; linarith)).fun_sub
         ((hasDerivAt_id x).const_mul _))
       (fun x hx => ?_)
     have := hX₁ x ((le_max_left _ _).trans (le_of_lt hx))
@@ -165,12 +157,15 @@ theorem prop7_flat {F F' H H' H'' : ℝ → ℝ} {A₁ A₂ A₃ A₅ A₆ Br M 
     have := ((hF'lim.pow 2).const_mul (A₃ * Br * M)).add
       (((hF'lim.const_mul A).add (hH0.const_mul B)).const_mul (A₁ * A₆ / A₂))
     have := (this.neg).div_const D
-    simpa [g, hs, neg_div] using this
+    convert this using 2
+    rw [hs]; ring
   have hgeq : ∀ x ∈ Ioi (0:ℝ), H'' x + ε * F x * H' x = g x := fun x hx => by
-    have := hode x hx
-    simp only [g, hε]
-    field_simp
-    linarith
+    have e : H'' x + ε * F x * H' x = (D * H'' x + A₅ * Pr * F x * H' x) / D := by
+      rw [hε]; field_simp
+    have h2 : D * H'' x + A₅ * Pr * F x * H' x =
+        -(A₃ * Br * M * F' x ^ 2 + A₁ * A₆ / A₂ * (A * F' x + B * H x)) := by
+      linarith [hode x hx]
+    rw [e, h2]
   -- a base point beyond which `F ≥ ξ/2 ≥ 1/2`
   obtain ⟨X₁, hX₁⟩ := eventually_atTop.mp
     ((hFlin.eventually (lt_mem_nhds (by norm_num : (1:ℝ)/2 < 1))).and (eventually_ge_atTop 1))
@@ -210,12 +205,9 @@ theorem prop7_flat {F F' H H' H'' : ℝ → ℝ} {A₁ A₂ A₃ A₅ A₆ Br M 
       simp only [Function.comp_def]; ring)
     (fun x hx => hH' x (hin x hx))
     (by
-      rw [IsEquivalent, show (fun _ : ℝ => -s) = fun _ => -s from rfl]
-      have : Tendsto (fun x => H'' x + ε * F x * H' x) atTop (𝓝 (-s)) :=
+      have h3 : Tendsto (fun x => H'' x + ε * F x * H' x) atTop (𝓝 (-s)) :=
         hg.congr' (eventually_gt_atTop 0 |>.mono fun x hx => (hgeq x hx).symm)
-      have h2 := (isEquivalent_const_iff_tendsto (neg_ne_zero.mpr hs0)).mpr
-        (this.congr' (Eventually.of_forall fun x => by ring))
-      exact h2)
+      exact (isEquivalent_const_iff_tendsto (neg_ne_zero.mpr hs0)).mpr h3)
   -- hence `ξ H' → -s/ε`
   have hlim : Tendsto (fun x => x * H' x) atTop (𝓝 (-s / ε)) := by
     have h1 : IsEquivalent atTop (fun x => x * H' x) (fun x => x * (-s / (ε * F x))) :=
@@ -275,21 +267,25 @@ theorem prop7_curved {F F' H H' H'' : ℝ → ℝ} {κ A₁ A₂ A₃ A₅ A₆ 
     have := ((hF'lim.pow 2).const_mul (A₃ * Br * M)).add
       (((hF'lim.const_mul A).add (hH0.const_mul B)).const_mul (A₁ * A₆ / A₂))
     have := (this.neg).div_const D
-    simpa [g, hs, neg_div] using this
+    convert this using 2
+    rw [hs]; ring
   -- `w = R H'` satisfies `w' + (εκF/R) w = R g`
   set w : ℝ → ℝ := fun x => (x + κ) * H' x
   set w' : ℝ → ℝ := fun x => H' x + (x + κ) * H'' x
   set c : ℝ → ℝ := fun x => ε * κ * F x / (x + κ)
   have hwd : ∀ x ∈ Ioi (0:ℝ), HasDerivAt w (w' x) x := fun x hx => by
-    have := ((hasDerivAt_id x).add_const κ).mul (hH' x hx)
-    convert this using 1; simp [w']
+    have h : HasDerivAt (fun x => (x + κ) * H' x) (1 * H' x + (x + κ) * H'' x) x :=
+      ((hasDerivAt_id x).add_const κ).fun_mul (hH' x hx)
+    exact h.congr_deriv (by simp [w'])
   have hweq : ∀ x ∈ Ioi (0:ℝ), w' x + c x * w x = (x + κ) * g x := fun x hx => by
-    have := hode x hx
     have hR : x + κ ≠ 0 := by simp only [mem_Ioi] at hx; linarith
-    simp only [w', c, w, g, hε]
-    field_simp
-    field_simp at this
-    linarith
+    have e : w' x + c x * w x = (x + κ) * ((D * (H'' x + H' x / (x + κ)) +
+        A₅ * Pr * (κ / (x + κ)) * F x * H' x) / D) := by
+      simp only [w', c, w, hε]; field_simp; ring
+    have h2 : D * (H'' x + H' x / (x + κ)) + A₅ * Pr * (κ / (x + κ)) * F x * H' x =
+        -(A₃ * Br * M * F' x ^ 2 + A₁ * A₆ / A₂ * (A * F' x + B * H x)) := by
+      linarith [hode x hx]
+    rw [e, h2]
   -- base point
   obtain ⟨X₁, hX₁⟩ := eventually_atTop.mp
     (hFR.eventually (lt_mem_nhds (by norm_num : (1:ℝ)/2 < 1)))
@@ -326,13 +322,12 @@ theorem prop7_curved {F F' H H' H'' : ℝ → ℝ} {κ A₁ A₂ A₃ A₅ A₆ 
         (((hF'lim.sub hu).const_mul (ε * κ)).const_mul (-s))).div
         ((hu.const_mul (ε * κ)).pow 2) (by positivity)
     have hval : (-s * (ε * κ * 1) - -s * (ε * κ * (1 - 1))) / (ε * κ * 1) ^ 2 =
-        -s / (ε * κ) := by field_simp
+        -s / (ε * κ) := by field_simp; ring
     rw [hval] at hlim
     refine hlim.congr' (eventually_gt_atTop 0 |>.mono fun x hx => ?_)
     have hR : x + κ ≠ 0 := by linarith
     simp only [k, c, c']
     field_simp
-    ring
   have hkO : k =o[atTop] fun x => -s * (x + κ) := by
     have h1 : k =O[atTop] (fun _ => (1:ℝ)) := hk.isBigO_one ℝ
     refine h1.trans_isLittleO ?_
@@ -345,7 +340,8 @@ theorem prop7_curved {F F' H H' H'' : ℝ → ℝ} {κ A₁ A₂ A₃ A₅ A₆ 
       · exact Or.inl (Tendsto.const_mul_atTop h (tendsto_atTop_add_const_right _ κ tendsto_id))
     rcases this with h | h
     · exact tendsto_norm_atTop_atTop.comp h
-    · exact tendsto_norm_atBot_atTop.comp h
+    · exact (tendsto_abs_atBot_atTop.comp h).congr fun x => by
+        simp [Function.comp_def, Real.norm_eq_abs]
   have hcomp := asym_comparison (c := c) (h₀ := fun x => -s * (x + κ)) (k := k) (y := w)
     (y' := w') (ξ₀ := ξ₀) hccont hcpos
     (tendsto_integral_of_ge (by positivity) hccont hc_ge)
@@ -411,7 +407,6 @@ theorem prop6a {F' P : ℝ → ℝ} {κ A₁ : ℝ} (hκ : 0 < κ) (hA₁ : 0 < 
     refine h1.congr' (eventually_gt_atTop 0 |>.mono fun x hx => ?_) EventuallyEq.rfl
     have : x + κ ≠ 0 := by linarith
     field_simp
-    ring
   exact ⟨hequiv, hequiv.symm.tendsto_atTop hlogtop⟩
 
 end Nanofluid.FarField
