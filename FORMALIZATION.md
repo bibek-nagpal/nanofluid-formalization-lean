@@ -69,6 +69,15 @@ case `ξ H' → -S∞/(A₅Pr)`, so `H` diverges logarithmically. In the curved 
 - The coated-sphere closure reduces to bare-core Maxwell when `g = 1` and to `r` when `h = 0`.
   The counterexample values `2.53` and `1.75` (`r = g = 2`, `h/a = 0.5`) are verified.
 
+### Lemma 2 and Proposition 2(c) (decay of every mode): `ModeBounds.lean`
+- `growth_bound` (Lemma 2): if `w'' = m w` and `m → m∞`, then for every `η > 0`,
+  `|w| + |w'| = O(e^{(√(m∞⁺) + η)ξ})`. Continuity of `m` is not needed.
+- `prop2c` (Proposition 2(c), curved stagnation flow): if `F/ξ → 1`, `F' → 1` and `q > 0`, then
+  every solution of `H'' + ((1 + εκF)/R)H' + qH = 0` satisfies
+  `|H| + |H'| = O(e^{-(σ-η)ξ})` with `σ = εκ/2 - Re√(ε²κ²/4 - q) > 0`. In particular every
+  solution tends to `0`, so `H(∞) = 0` imposes no condition. The proof uses the paper's Liouville
+  transform `H = e^{-Ψ}w` and Lemma 2.
+
 ### Proposition 5(2) and Corollary 2 at `S = 0`: `ExactSelected.lean` (conditional)
 Starting from the closed form `Nu* = √(2A₅PrD) Γ(1-μ/2)/Γ((1-μ)/2)`:
 - `Nu* > 0` on `[0, 1)`, `Nu* → 0` as `μ → 1`, and `Nu* < 0` on `(1, 2)`;
@@ -88,6 +97,8 @@ statement of an implicit physical assumption. No conclusion was weakened.
 | Prop. 1 | `F(0) ≥ 0`, `F' ≥ 0`, `F' ≢ 0` | `F` continuous, nondecreasing, non-constant on `[0,∞)`, `F(0) ≥ 0` (implied by the paper's) |
 | Prop. 1 | implicit | `A₅Pr > 0`, `A₆ > 0`; classical solution (`H, H'` differentiable on `[0,∞)`) |
 | Lemma 1 | `c, h₀ ∈ C¹` | `c, h₀` continuous, `h₀/c` differentiable; `y` differentiable |
+| Lemma 2 | `m` continuous | no continuity of `m` needed |
+| Prop. 2(c) | `F ∈ C¹` | `F` differentiable; `ε, κ > 0` explicit |
 | Prop. 6(b) | `F' → 1`, `F'' → 0` | `F' → 1` only (`F'' → 0` is not needed) |
 | Prop. 7 | `B ≥ 0` | not needed (any `B`); `D > 0` and `A₅Pr > 0` made explicit |
 | Props. 6–7 | equations on `[0,∞)` | equations required only on `(0,∞)` |
@@ -102,11 +113,16 @@ Prop. 6(b)) were identified in the process. The symbolic identities used in Sect
 (dilute coefficients, orientation threshold) agree with `results/data/symbolic_*.txt`.
 
 ## Limitations: not formalized
-- **Prop. 2 (mode structure), Prop. 3 (selected problem), Prop. 5(1), Cor. 2 for `S > 0`.**
+- **Prop. 2(a), Prop. 3 (selected problem), Prop. 5(1), Cor. 2 for `S > 0`.**
   These rest on Kummer and Hermite functions of non-integer order and their large-argument
-  asymptotics, which Mathlib does not provide. Prop. 2(b),(c) and Lemma 2 (growth bound) need
-  only elementary ODE estimates and are the most natural next targets; the non-uniqueness
-  corollary would also need global existence for linear ODEs on `[0,∞)`.
+  asymptotics, which Mathlib does not provide.
+- **Prop. 2(b)** (curved sheet: two-sided envelope `c₁e^{-Ψ} ≤ (H² + H'²/q)^{1/2} ≤ c₂e^{-Ψ}`)
+  needs only elementary energy estimates, like 2(c), and is the most natural next target.
+- **The non-uniqueness conclusion of Prop. 2** ("the solutions with `H(0) = 1` form a
+  one-parameter family on which `Nu` takes every real value") also needs global existence of
+  solutions of linear ODEs on `[0,∞)` with prescribed `H(0), H'(0)`. Mathlib's Picard–Lindelöf
+  theorem is local, so this is not formalized. What *is* proved is that every solution decays
+  (Prop. 2(c)).
 - **Prop. 4 (start-up selection).** This needs spectral theory of half-line Schrödinger
   operators (discrete, simple spectrum, positivity of the ground state), which Mathlib lacks.
 - **Prop. 5(3)** (threshold `μ*`). This needs the series representation and monotonicity of the

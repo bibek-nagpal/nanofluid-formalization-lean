@@ -1,37 +1,55 @@
 # Progress log
 
-## Status summary
-| Paper item | Lean file | Status |
-|---|---|---|
-| Obs. 1–3, Eq. (4.2) orientation threshold, coated-sphere remarks | `Closures.lean` | drafted |
-| Prop. 1 (sensitivity bound), flat | `SensitivityBound.lean` | drafted |
-| Prop. 1, curved sheet (via `s = ln(R/κ)`) | `SensitivityBound.lean` | planned |
-| Cor. 1 (finite shape differences) | `SensitivityBound.lean` | drafted |
-| Lemma 1 (asymptotic comparison) | `AsymptoticComparison.lean` | drafted |
-| Prop. 7 (free-stream sources), flat | `FarField.lean` | drafted |
-| Prop. 7, finite κ | `FarField.lean` | planned |
-| Prop. 6(a) pressure growth, 6(b) non-existence | `FarField.lean` | planned |
-| Obs. 4 (pressure elimination) | — | optional |
-| Prop. 2(b),(c), Lemma 2 (growth bound) | — | optional / stretch |
-| Props. 2(a), 3, 4, 5, Cor. 2 | — | out of scope (see below) |
+## Status summary (all entries marked "done" build with no `sorry` and standard axioms only)
+| Paper item | Lean declaration | File | Status |
+|---|---|---|---|
+| Obs. 1 (printed closure limit, homogeneity, first-order ratio) | `printed_closure_limit`, `corrected_closure_limit`, `murshedSphere_homogeneous`, `printed_over_corrected_hasDerivAt` | `Closures.lean` | done |
+| Obs. 2 (zero layer thickness; ratio 2.24) | `murshedSphere_dilute`, `murshedSphere_dilute_h0`, `dilute_h0_eq_maxwell_iff`, `dilute_ratio_value` | `Closures.lean` | done |
+| Obs. 3 (cylindrical closure) | `murshedCylinder_h0_g1`, `murshedCylinder_dilute_h0` | `Closures.lean` | done |
+| Eq. (4.2) orientation threshold, `t = 0`, `t = 1/3`, value 0.085 | `cylCoeff_lt_sphCoeff_iff`, `cylCoeff_eq_sphCoeff_iff`, `aligned_below_sphere`, `isotropic_above_sphere`, `threshold_value` | `Closures.lean` | done |
+| Coated-sphere remarks, counterexample 2.53 / 1.75 | `maxwellCoatedSphere_g1`, `coatedSphereEquiv_h0`, `coated_counterexample` | `Closures.lean` | done |
+| Prop. 1, flat (BVP → quadrature, elasticity, bounds) | `prop1_flat_nusselt`, `prop1_flat` | `SensitivityPaper.lean` (core in `SensitivityBound.lean`) | done |
+| Prop. 1, curved sheet | `prop1_curved_nusselt`, `prop1_curved` | `SensitivityPaper.lean` | done |
+| Cor. 1 (flat, curved) | `cor1_flat`, `cor1_curved` | `SensitivityPaper.lean` | done |
+| Lemma 1 (asymptotic comparison) | `asym_comparison` | `AsymptoticComparison.lean` | done |
+| Prop. 6(a) | `prop6a` | `FarField.lean` | done |
+| Prop. 6(b) | `prop6b` | `PressureNonexistence.lean` | done |
+| Prop. 7, flat and finite κ | `prop7_flat`, `prop7_curved` | `FarField.lean` | done |
+| Lemma 2 (growth bound) | `growth_bound` | `ModeBounds.lean` | done |
+| Prop. 2(c) (decay of every solution, curved stagnation) | `prop2c` | `ModeBounds.lean` | done |
+| Prop. 5(2) sign structure, Cor. 2 at `S = 0` (from the closed form) | `NuStar_pos`, `NuStar_neg`, `NuStar_tendsto_one`, `NuStar_hasDerivAt_fixedC`, `fixedC_sign`, `fixedC_elasticity`, `Q_zero_pos` | `ExactSelected.lean` | done (conditional on the closed form) |
+| Prop. 2(b) | — | — | next target (elementary energy estimate) |
+| Prop. 2 non-uniqueness corollary | — | — | needs global linear-ODE existence on `[0,∞)` |
+| Obs. 4 (pressure elimination) | — | — | optional (symbolic identity) |
+| Props. 2(a), 3, 4, 5(1),(3), Cor. 2 for `S > 0` | — | — | out of scope (see FORMALIZATION.md) |
 
-## Hypotheses made explicit (implicit in the paper)
-- Prop. 1: `c = A₅ Pr > 0`, `A₆ > 0` (physical positivity). The paper's `F' ≥ 0, F' ≢ 0` is
-  replaced by the weaker "`F` continuous, nondecreasing, non-constant on `[0,∞)`".
-- Solutions are classical: `H` has derivatives `H', H''` (within `[0,∞)`).
-- Prop. 7: `D = A₆ + Ra > 0`, `A₅ Pr > 0`; `B ≥ 0` is *not* needed (dropped: more general).
-- Lemma 1: only continuity of `c, h₀` and differentiability of `h₀/c` (weaker than `C¹`).
+## Hypotheses made explicit or weakened
+See the table in `FORMALIZATION.md` ("Faithfulness"). In summary: physical positivity
+(`A₅Pr > 0`, `A₆ > 0`, `D > 0`) made explicit; `B ≥ 0` (Prop. 7) and `F'' → 0` (Prop. 6(b))
+dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Prop. 2(c).
 
-## Out of scope and why
-- Prop. 2(a), 3, 5(1), Cor. 2 use Kummer / Hermite functions of non-integer order, which are not
-  in Mathlib; their asymptotics would have to be developed from scratch.
-- Prop. 4 needs spectral theory of Schrödinger operators on a half-line (discreteness, simplicity),
-  not available in Mathlib.
-
-## Environment notes
+## Environment notes and gotchas (Mathlib v4.36.0)
 - Native Windows, elan 4.4.0, Lean v4.36.0, Mathlib v4.36.0 (cache: 9117 files).
-- The machine has 7.7 GB RAM; `import Mathlib` is slow when other Lean builds run concurrently.
-  Files therefore use targeted imports.
+- `import Mathlib` takes >10 min on this 7.7 GB machine, so every file uses **targeted imports**.
+  A single file takes 1–4 min with `lake env lean`; `lake build` of everything takes about 5 min.
+- Before `lake env lean` on a file that imports project modules, run `lake build <Module>`.
+- `HasDerivAt.add/sub/mul/neg` return `Pi` forms (`f + g`); use the `@[to_fun]` variants
+  `fun_add/fun_sub/fun_mul/fun_neg` when the lambda shape matters. If `HasDerivAt.add` is "unknown",
+  import `Mathlib.Analysis.Calculus.Deriv.Add`.
+- `simpa using h` on `HasDerivAt` unfolds to `HasFDerivAtFilter`; use `.congr_deriv`,
+  `convert … using 1`, or type ascriptions instead.
+- `field_simp` sometimes cannot use hypotheses like `r + 2*g ≠ 0` once it has normalised them;
+  fall back to `rw [div_add_div …, div_eq_div_iff …]; ring` or `linear_combination`.
+- `rw [abs_mul]` can see through `set` definitions; give explicit arguments.
+- Occasional transient "failed to read file …olean" errors (Defender locking); just rerun.
 
 ## Log
-- 2026-11-25: environment set up; branch `lean-formalization`; files drafted.
+- 2026-11-25: environment set up; branch `lean-formalization`. Formalized Section 4,
+  Props. 1, 2(c), 5(2) (conditional), 6, 7, Cor. 1, Cor. 2 (`S = 0`), Lemmas 1–2. Wrote
+  `FORMALIZATION.md` and the axiom audit `scripts/Audit.lean`.
+
+## Next steps
+1. Prop. 2(b): Liouville transform `H = e^{-Ψ}w`, energy `𝓕 = w'² + Qw²`, `𝓕' = Q'w²`, `Q' ∈ L¹`.
+2. Optionally Obs. 4 (pressure elimination) as an identity of derivatives.
+3. Global existence for linear second-order ODEs on `[0,∞)` (gluing Picard–Lindelöf steps of
+   uniform length), giving the non-uniqueness conclusion of Prop. 2.

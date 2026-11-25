@@ -45,3 +45,6 @@ open Nanofluid
 #print axioms Exact.fixedC_sign
 #print axioms Exact.fixedC_elasticity
 #print axioms Exact.Q_zero_pos
+-- Lemma 2 and Proposition 2(c)
+#print axioms Modes.growth_bound
+#print axioms Modes.prop2c

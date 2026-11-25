@@ -34,9 +34,18 @@ and figures are the original research materials).
 
 ## Layout
 - `NanofluidFormal/Closures.lean` — Section 4 algebra (closure limits, orientation threshold).
-- `NanofluidFormal/SensitivityBound.lean` — Proposition 1, Corollary 1 (flat and curved).
+- `NanofluidFormal/SensitivityBound.lean` — core of Proposition 1 / Corollary 1 (abstract drift).
+- `NanofluidFormal/SensitivityPaper.lean` — Prop. 1 / Cor. 1 stated for the paper's BVPs (flat, curved).
 - `NanofluidFormal/AsymptoticComparison.lean` — Lemma 1 (asymptotic comparison).
-- `NanofluidFormal/FarField.lean` — Propositions 6 and 7.
+- `NanofluidFormal/FarField.lean` — Propositions 6(a) and 7, asymptotic helpers.
+- `NanofluidFormal/PressureNonexistence.lean` — Proposition 6(b).
+- `NanofluidFormal/ModeBounds.lean` — Lemma 2 and Proposition 2(c).
+- `NanofluidFormal/ExactSelected.lean` — Prop. 5(2) / Cor. 2 at S = 0, from the closed form.
 - `NanofluidFormal.lean` — root import file.
-- `scripts/Audit.lean` — axiom audit of the headline theorems.
+- `scripts/Audit.lean` — axiom audit of the headline theorems (add every new headline theorem).
 - `FORMALIZATION.md` — mathematical explanation of what is formalized (the deliverable).
+- `PROGRESS.md` — status table, next steps, and Mathlib v4.36 gotchas (read before editing proofs).
+
+## Performance
+`import Mathlib` is far too slow on this machine (>10 min); always use targeted imports.
+Run `lake build <Module>` before checking a file that imports it with `lake env lean`.
