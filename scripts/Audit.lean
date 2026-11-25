@@ -77,3 +77,8 @@ open Nanofluid
 #print axioms Exact.exists_unique_threshold
 #print axioms Exact.elasticity_fixedB
 #print axioms Exact.reversal_threshold
+-- Proposition 2(a): decay and non-uniqueness (flat)
+#print axioms Modes.decay_forced
+#print axioms Modes.tendsto_zero_of_diff_ineq
+#print axioms Modes.prop2a_tendsto
+#print axioms Modes.prop2a_family
