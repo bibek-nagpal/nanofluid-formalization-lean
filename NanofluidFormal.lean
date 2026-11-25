@@ -1,3 +1,6 @@
 import NanofluidFormal.Closures
 import NanofluidFormal.SensitivityBound
+import NanofluidFormal.SensitivityPaper
 import NanofluidFormal.AsymptoticComparison
+import NanofluidFormal.FarField
+import NanofluidFormal.PressureNonexistence

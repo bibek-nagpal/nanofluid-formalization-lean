@@ -1,0 +1,39 @@
+import NanofluidFormal
+/-! Axiom audit: every headline theorem must depend only on `propext`, `Classical.choice`,
+`Quot.sound`. Run with `lake env lean scripts/Audit.lean`. -/
+open Nanofluid
+-- Section 4
+#print axioms Closures.printed_closure_limit
+#print axioms Closures.corrected_closure_limit
+#print axioms Closures.printed_over_corrected_hasDerivAt
+#print axioms Closures.murshedSphere_homogeneous
+#print axioms Closures.murshedSphere_dilute
+#print axioms Closures.murshedSphere_dilute_h0
+#print axioms Closures.dilute_h0_eq_maxwell_iff
+#print axioms Closures.dilute_ratio_value
+#print axioms Closures.murshedCylinder_h0_g1
+#print axioms Closures.murshedCylinder_dilute_h0
+#print axioms Closures.cylCoeff_lt_sphCoeff_iff
+#print axioms Closures.cylCoeff_eq_sphCoeff_iff
+#print axioms Closures.aligned_below_sphere
+#print axioms Closures.isotropic_above_sphere
+#print axioms Closures.threshold_value
+#print axioms Closures.maxwellCoatedSphere_g1
+#print axioms Closures.coatedSphereEquiv_h0
+#print axioms Closures.coated_counterexample
+-- Proposition 1 and Corollary 1
+#print axioms Sensitivity.Drift.meanU_pos
+#print axioms Sensitivity.Drift.meanU_lt_one
+#print axioms Sensitivity.Drift.hasDerivAt_I
+#print axioms Sensitivity.prop1_flat_nusselt
+#print axioms Sensitivity.prop1_flat
+#print axioms Sensitivity.cor1_flat
+#print axioms Sensitivity.prop1_curved_nusselt
+#print axioms Sensitivity.prop1_curved
+#print axioms Sensitivity.cor1_curved
+-- Lemma 1, Propositions 6 and 7
+#print axioms Asymptotic.asym_comparison
+#print axioms FarField.prop6a
+#print axioms FarField.prop6b
+#print axioms FarField.prop7_flat
+#print axioms FarField.prop7_curved
