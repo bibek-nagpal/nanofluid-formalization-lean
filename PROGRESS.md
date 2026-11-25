@@ -1,27 +1,25 @@
 # Progress log
 
 ## Status summary (all entries marked "done" build with no `sorry` and standard axioms only)
-| Paper item | Lean declaration | File | Status |
+| Paper item | Lean declaration(s) | File | Status |
 |---|---|---|---|
-| Obs. 1 (printed closure limit, homogeneity, first-order ratio) | `printed_closure_limit`, `corrected_closure_limit`, `murshedSphere_homogeneous`, `printed_over_corrected_hasDerivAt` | `Closures.lean` | done |
-| Obs. 2 (zero layer thickness; ratio 2.24) | `murshedSphere_dilute`, `murshedSphere_dilute_h0`, `dilute_h0_eq_maxwell_iff`, `dilute_ratio_value` | `Closures.lean` | done |
-| Obs. 3 (cylindrical closure) | `murshedCylinder_h0_g1`, `murshedCylinder_dilute_h0` | `Closures.lean` | done |
-| Eq. (4.2) orientation threshold, `t = 0`, `t = 1/3`, value 0.085 | `cylCoeff_lt_sphCoeff_iff`, `cylCoeff_eq_sphCoeff_iff`, `aligned_below_sphere`, `isotropic_above_sphere`, `threshold_value` | `Closures.lean` | done |
-| Coated-sphere remarks, counterexample 2.53 / 1.75 | `maxwellCoatedSphere_g1`, `coatedSphereEquiv_h0`, `coated_counterexample` | `Closures.lean` | done |
-| Prop. 1, flat (BVP → quadrature, elasticity, bounds) | `prop1_flat_nusselt`, `prop1_flat` | `SensitivityPaper.lean` (core in `SensitivityBound.lean`) | done |
-| Prop. 1, curved sheet | `prop1_curved_nusselt`, `prop1_curved` | `SensitivityPaper.lean` | done |
-| Cor. 1 (flat, curved) | `cor1_flat`, `cor1_curved` | `SensitivityPaper.lean` | done |
-| Lemma 1 (asymptotic comparison) | `asym_comparison` | `AsymptoticComparison.lean` | done |
-| Prop. 6(a) | `prop6a` | `FarField.lean` | done |
-| Prop. 6(b) | `prop6b` | `PressureNonexistence.lean` | done |
-| Prop. 7, flat and finite κ | `prop7_flat`, `prop7_curved` | `FarField.lean` | done |
-| Lemma 2 (growth bound) | `growth_bound` | `ModeBounds.lean` | done |
-| Prop. 2(c) (decay of every solution, curved stagnation) | `prop2c` | `ModeBounds.lean` | done |
-| Prop. 5(2) sign structure, Cor. 2 at `S = 0` (from the closed form) | `NuStar_pos`, `NuStar_neg`, `NuStar_tendsto_one`, `NuStar_hasDerivAt_fixedC`, `fixedC_sign`, `fixedC_elasticity`, `Q_zero_pos` | `ExactSelected.lean` | done (conditional on the closed form) |
-| Prop. 2(b) (envelope, `e^{-Ψ}` bounds, algebraic case, decay) | `prop2b_envelope`, `prop2b_psi_bound`, `prop2b_algebraic`, `prop2b_tendsto` | `PropTwoB.lean` | done |
-| Prop. 2 non-uniqueness corollary | — | — | needs global linear-ODE existence on `[0,∞)` |
-| Obs. 4 (pressure elimination) | — | — | optional (symbolic identity) |
-| Props. 2(a), 3, 4, 5(1),(3), Cor. 2 for `S > 0` | — | — | out of scope (see FORMALIZATION.md) |
+| Obs. 1–3, Eq. (4.2), coated-sphere remarks | `printed_closure_limit`, `murshedSphere_dilute`, `cylCoeff_lt_sphCoeff_iff`, … | `Closures.lean` | done |
+| Prop. 1, Cor. 1 (flat, curved) | `prop1_flat_nusselt`, `prop1_flat`, `cor1_flat`, `prop1_curved_nusselt`, `prop1_curved`, `cor1_curved` | `SensitivityPaper.lean` | done |
+| Lemma 1 | `asym_comparison` | `AsymptoticComparison.lean` | done |
+| Lemma 2, Prop. 2(c) | `growth_bound`, `prop2c`, `prop2c_tendsto` | `ModeBounds.lean`, `PropTwoFamily.lean` | done |
+| Prop. 2(b) | `prop2b_envelope`, `prop2b_psi_bound`, `prop2b_algebraic`, `prop2b_tendsto` | `PropTwoB.lean` | done |
+| Prop. 2(a), decay | `prop2a_tendsto` (+ `decay_forced`, `tendsto_zero_of_diff_ineq`) | `FlatDecay.lean` | done |
+| Prop. 2, non-uniqueness (all cases) | `prop2a_family`, `prop2b_family`, `prop2c_family` | `FlatDecay.lean`, `PropTwoFamily.lean` | done |
+| Global ODE existence (infrastructure) | `exists_hasDerivWithinAt_Icc`, `exists_hasDerivWithinAt_Ici`, `exists_linear_second_order` | `GlobalODE.lean` | done |
+| Obs. 4 | `pressure_elimination`, `printed_inconsistent` | `PressureElimination.lean` | done |
+| Prop. 5(1), S = 0, 0 ≤ μ < 1 (closed form derived) | `hermite_ode`, `selected_solution` | `HermiteSelected.lean` | done (uniqueness of the selected solution not proved) |
+| Prop. 5(2), Cor. 2 at S = 0 | `NuStar_pos`, `NuStar_neg`, `NuStar_tendsto_one`, `fixedC_sign`, … | `ExactSelected.lean` | done (for the closed form) |
+| Real digamma (infrastructure) | `psi_add_one`, `psi_monotoneOn`, `psi_continuousOn`, `tendsto_halfShift_sum`, `halfShift_strictAntiOn` | `Digamma.lean` | done |
+| Prop. 5(3) | `elasticity_fixedB`, `gfun_strictMonoOn`, `exists_unique_threshold`, `reversal_threshold` | `ExactThreshold.lean` | done (numerical μ* values not formalized) |
+| Props. 6, 7 | `prop6a`, `prop6b`, `prop7_flat`, `prop7_curved` | `FarField.lean`, `PressureNonexistence.lean` | done |
+| Prop. 2(a) mode asymptotics; Prop. 3; uniqueness of the selected solution | — | — | next targets |
+| Prop. 4 | — | — | out of reach (spectral theory) |
+| Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 
 ## Hypotheses made explicit or weakened
 See the table in `FORMALIZATION.md` ("Faithfulness"). In summary: physical positivity
@@ -48,8 +46,15 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   Props. 1, 2(c), 5(2) (conditional), 6, 7, Cor. 1, Cor. 2 (`S = 0`), Lemmas 1–2. Wrote
   `FORMALIZATION.md` and the axiom audit `scripts/Audit.lean`.
 
+- 2026-11-26: Obs. 4; global ODE existence; Prop. 2 non-uniqueness for all three cases;
+  Prop. 2(a) decay (direct proof); real digamma theory; Prop. 5(3); Hermite integral
+  representation and the derived closed form for S = 0.
+
 ## Next steps
-1. Prop. 2(b) done (2026-11-25).
-2. Optionally Obs. 4 (pressure elimination) as an identity of derivatives.
-3. Global existence for linear second-order ODEs on `[0,∞)` (gluing Picard–Lindelöf steps of
-   uniform length), giving the non-uniqueness conclusion of Prop. 2.
+1. Uniqueness of the selected solution for `F = ξ`, `S = 0`, `0 ≤ μ < 1` (Prop. 3(1) in this case).
+   Plan: the Wronskian `W = H G' - H'G` satisfies `W' = -εξW`, so `(G/H)' = G'(0)e^{-εξ²/2}/H²`.
+   Two-sided bounds `c z^{μ-1} ≤ K(z) ≤ Γ(1-μ)(2z)^{μ-1}` (elementary: `K(z) ≥ e^{-3}∫₀^{1/z} t^{-μ}`,
+   and `K(z) ≤ ∫ t^{-μ}e^{-2tz}`) then give `|G| ≳ ξ^{-μ}` unless `G'(0) = 0`.
+2. Construct the slow and fast modes for general `F = ξ + δ + r` (Levinson-type contraction), giving
+   Prop. 2(a) asymptotics and Prop. 3.
+3. Extend the Hermite integral beyond `μ < 1` via the recurrence `H_{ν+1} = 2zH_ν - H_ν'`.

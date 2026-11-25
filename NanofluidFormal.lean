@@ -13,3 +13,4 @@ import NanofluidFormal.PropTwoFamily
 import NanofluidFormal.Digamma
 import NanofluidFormal.ExactThreshold
 import NanofluidFormal.FlatDecay
+import NanofluidFormal.HermiteSelected

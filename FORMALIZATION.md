@@ -99,15 +99,72 @@ nontrivial solution has positive energy at `ξ₀`). The envelope proof needs a 
 limit (`set_option maxHeartbeats 1600000 in`). That is an elaboration-time resource setting,
 not an axiom.
 
-### Proposition 5(2) and Corollary 2 at `S = 0`: `ExactSelected.lean` (conditional)
-Starting from the closed form `Nu* = √(2A₅PrD) Γ(1-μ/2)/Γ((1-μ)/2)`:
-- `Nu* > 0` on `[0, 1)`, `Nu* → 0` as `μ → 1`, and `Nu* < 0` on `(1, 2)`;
-- at fixed `C`, `∂Nu*/∂A₆ = Nu*/(2D)`, which has the sign of `1 - μ`, so there is no reversal on
-  the positive-flux branch; the elasticity is `A₆/(2D)`;
-- `Q_μ(0) > 0` for `μ < 2`.
+### Proposition 2(a) (flat stagnation flow): `FlatDecay.lean`
+- `prop2a_tendsto`: if `F/ξ → 1`, `F' → 1` and `ε, q > 0`, every solution of
+  `H'' + εFH' + qH = 0` tends to `0`. The paper derives this from Kummer-function asymptotics of
+  the two modes. The formal proof is direct and needs no special functions:
+  1. the energy `H'² + qH²` is nonincreasing, so `H` is bounded;
+  2. `Z = H' + (q/(εF))H` satisfies `Z' = -aZ - bH` with `a ~ εξ` and `b = O(ξ⁻²)`, so
+     `Z = O(ξ⁻³)` (`decay_forced`);
+  3. `(H²)' ≤ -(μ₀/ξ)H² + O(ξ⁻³)` forces `H² → 0` (`tendsto_zero_of_diff_ineq`).
+- `decay_forced` and `tendsto_zero_of_diff_ineq` are general comparison lemmas.
 
-The closed form itself, derived in the paper with Hermite functions, is **taken as a
-definition** here and not derived (see Limitations).
+### Proposition 2, non-uniqueness conclusion: `PropTwoFamily.lean`, `FlatDecay.lean`
+The paper states that "`H(∞) = 0` imposes nothing: the solutions with `H(0) = 1` form a
+one-parameter family on which `Nu` takes every real value". This is now proved in all three
+cases: `prop2a_family` (flat stagnation), `prop2b_family` (curved sheet) and `prop2c_family`
+(curved stagnation). For every `N ∈ ℝ` there is a solution with `H(0) = 1`, `H → 0` and
+`-D H'(0) = N`. Existence comes from the global existence theorem below; decay comes from
+Props. 2(a)–(c).
+
+### Global existence for ODEs (general infrastructure): `GlobalODE.lean`
+Mathlib's Picard–Lindelöf theorem is local. Here the local solutions are chained, using an
+existence time `1/(2K+1)` that does not depend on the initial point:
+- `exists_hasDerivWithinAt_Icc`: if `f t` is `K`-Lipschitz for all `t ∈ [a, b]` and continuous
+  in `t`, a solution exists on all of `[a, b]`;
+- `exists_hasDerivWithinAt_Ici`: if there is a Lipschitz bound on every `[a, T]`, a solution
+  exists on `[a, ∞)` (glued using uniqueness);
+- `exists_linear_second_order`: `H'' + pH' + qH = 0` with `p, q` continuous on `[a, ∞)` has a
+  solution for any `H(a)`, `H'(a)`.
+
+### Observation 4 (pressure elimination): `PressureElimination.lean`
+- `pressure_elimination`: the radial equation `P' = A₁F'²/R` and the tangential equation
+  `2κP/R = G` imply the fourth-order equation (6.1), as an identity of derivatives
+  (`F ∈ C⁴`, `H ∈ C¹`).
+- `printed_inconsistent`: the pressure-free equation printed in Sandeep et al. (2026), Eq. (14),
+  differs from (6.1) by `2A₁κFF'/R³ + A₄Gr(H'' + H'/R - H' - H/R)`. So a solution of the parent
+  equations (with `A₄Gr = 0`) can satisfy the printed equation only where `A₁κFF' = 0`.
+
+### Real digamma function (general infrastructure): `Digamma.lean`
+Mathlib has only the complex digamma function. For `ψ = Γ'/Γ` on `(0, ∞)` this file proves:
+the recurrence `ψ(x+1) = ψ(x) + 1/x`; that `ψ` is monotone (from log-convexity of `Γ`); that
+`ψ` is continuous (from holomorphy of `Γ`); and the series
+`ψ(b+½) - ψ(b) = lim Σ_{k<n} (1/(b+k) - 1/(b+k+½))`. The series gives that `b ↦ ψ(b+½) - ψ(b)`
+is strictly decreasing, at least `1/b - 1/(b+½)`, and tends to `∞` as `b → 0⁺`. None of this
+differentiates `Γ` term by term.
+
+### Proposition 5 for `S = 0`: `HermiteSelected.lean`, `ExactSelected.lean`, `ExactThreshold.lean`
+- **Closed form derived** (`selected_solution`, positive-flux branch `0 ≤ μ < 1`). The integral
+  representation `K(z) = ∫₀^∞ t^{-μ}e^{-t²-2tz}dt` of the Hermite function `H_{μ-1}` satisfies
+  Hermite's equation (`hermite_ode`, by differentiation under the integral sign and integration
+  by parts). `H = e^{-εξ²/2}K(√(ε/2)ξ)/K(0)` then solves the flat equation `H'' + εξH' + μεH = 0`,
+  with `H(0) = 1`, `H > 0`, `H ≤ e^{-εξ²/2}` and zero slow-mode amplitude `H = o(ξ^{-μ})`. Its
+  Nusselt number is exactly `√(2A₅PrD) Γ(1-μ/2)/Γ((1-μ)/2)`, the closed form used below.
+- **Prop. 5(2) and Cor. 2 at `S = 0`** (`ExactSelected.lean`):
+  - `Nu* > 0` on `[0, 1)`, `Nu* → 0` at `μ = 1`, and `Nu* < 0` on `(1, 2)`;
+  - at fixed `C`, `∂Nu*/∂A₆ = Nu*/(2D)` has the sign of `1 - μ`, so there is no reversal on the
+    positive-flux branch;
+  - `Q_μ(0) > 0`.
+- **Prop. 5(3)** (`ExactThreshold.lean`):
+  - at fixed `B`, `∂ ln Nu*/∂ ln A₆ = A₆/(2D) - g(μ)/2` with `g(μ) = μ[ψ(1-μ/2) - ψ((1-μ)/2)]`;
+  - `g` is continuous and strictly increasing on `[0, 1)`, with `g(0) = 0` and `g → ∞` as
+    `μ → 1⁻`;
+  - so `g(μ*) = A₆/D` has a unique root `μ* ∈ (0, 1)`, and a higher conductivity lowers `Nu*`
+    iff `μ > μ*`.
+
+The results in `ExactSelected.lean` are stated for the closed form. On `0 ≤ μ < 1` that formula
+is now *derived* as the Nusselt number of an explicit selected solution. On `1 ≤ μ < 2` it is
+still taken from the paper. Uniqueness of the selected solution (Prop. 3(1)) is not proved.
 
 ## Faithfulness: deviations from the paper's statements
 Every deviation is a **weakening of hypotheses** (a more general theorem) or the explicit
@@ -119,8 +176,10 @@ statement of an implicit physical assumption. No conclusion was weakened.
 | Prop. 1 | implicit | `A₅Pr > 0`, `A₆ > 0`; classical solution (`H, H'` differentiable on `[0,∞)`) |
 | Lemma 1 | `c, h₀ ∈ C¹` | `c, h₀` continuous, `h₀/c` differentiable; `y` differentiable |
 | Lemma 2 | `m` continuous | no continuity of `m` needed |
+| Prop. 2(a), decay | `F = ξ + δ + r`, `\|r\| + \|r'\| ≤ Ke^{-cξ}` | only `F/ξ → 1`, `F' → 1` |
 | Prop. 2(c) | `F ∈ C¹` | `F` differentiable; `ε, κ > 0` explicit |
 | Prop. 2(b) | `F ∈ C²[0,∞)`, `F∞ > 0` | `F` continuous on `[0,∞)`, `C²` on `(0,∞)`; `F∞ > 0` not needed; "nontrivial" means `H ≢ 0` on `(0,∞)` |
+| Prop. 2, families | `F` as in (a)–(c) | in addition `F` continuous on `[0,∞)` (needed for existence from `ξ = 0`) |
 | Prop. 6(b) | `F' → 1`, `F'' → 0` | `F' → 1` only (`F'' → 0` is not needed) |
 | Prop. 7 | `B ≥ 0` | not needed (any `B`); `D > 0` and `A₅Pr > 0` made explicit |
 | Props. 6–7 | equations on `[0,∞)` | equations required only on `(0,∞)` |
@@ -130,32 +189,35 @@ The formal statements use exactly the paper's equations; for example `prop7_curv
 
 ## Independent verification of the mathematics
 While formalizing, every proof in the scope above was re-derived. No errors were found in the
-formalized results. The redundant hypotheses noted above (`B ≥ 0` in Prop. 7, `F'' → 0` in
-Prop. 6(b)) were identified in the process. The symbolic identities used in Section 4
-(dilute coefficients, orientation threshold) agree with `results/data/symbolic_*.txt`.
+formalized results. Some of the paper's hypotheses turned out to be unnecessary for the stated
+conclusions: `B ≥ 0` in Prop. 7, `F'' → 0` in Prop. 6(b), `F∞ > 0` in Prop. 2(b), and the
+exponential approach of `F` to `ξ + δ` for the decay part of Prop. 2(a). The symbolic identities
+of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 
-## Limitations: not formalized
-- **Prop. 2(a), Prop. 3 (selected problem), Prop. 5(1), Cor. 2 for `S > 0`.**
-  These rest on Kummer and Hermite functions of non-integer order and their large-argument
-  asymptotics, which Mathlib does not provide.
-- **The non-uniqueness conclusion of Prop. 2** ("the solutions with `H(0) = 1` form a
-  one-parameter family on which `Nu` takes every real value") also needs global existence of
-  solutions of linear ODEs on `[0,∞)` with prescribed `H(0), H'(0)`. Mathlib's Picard–Lindelöf
-  theorem is local, so this is not formalized. What *is* proved is that every solution decays
-  (Props. 2(b) and 2(c)).
-- **Prop. 4 (start-up selection).** This needs spectral theory of half-line Schrödinger
-  operators (discrete, simple spectrum, positivity of the ground state), which Mathlib lacks.
-- **Prop. 5(3)** (threshold `μ*`). This needs the series representation and monotonicity of the
-  real digamma function; Mathlib has only the complex digamma, without these properties.
-- **Obs. 4 (pressure elimination)** is a symbolic identity, already verified by
-  `experiments/symbolic/eliminate_pressure.py`. It is not formalized.
-- **Numerical results** (tables, benchmark values, `Q_μ > 0` for `S > 0`) are outside the scope
-  of a formal proof. The paper itself states that they are numerical evidence.
+## Limitations: what is not formalized, and why
+| Result | Status | Obstacle |
+|---|---|---|
+| Prop. 2(a), mode asymptotics `H_s ~ x^{-μ}`, `H_f ~ x^{μ-1}e^{-εx²/2}`, Kummer basis | not formalized | needs Kummer `U` asymptotics, or a Levinson-type construction of the two modes |
+| Prop. 3 (selected problem: unique solvability iff `H_f(0) ≠ 0`; convergence of truncations) | not formalized | rests on the mode asymptotics of Prop. 2(a) |
+| Prop. 4 (start-up selection) | not formalized | needs spectral theory of half-line Schrödinger operators and parabolic evolution, absent from Mathlib |
+| Prop. 5(1) for `S > 0` or `μ ≥ 1`; uniqueness of the selected solution | not formalized | Hermite functions beyond the integral representation; Prop. 3(1) |
+| Prop. 5(3), numerical values `μ* = 0.3967, 0.3198, 0.2546` | not formalized | rigorous numerical evaluation of `ψ` |
+| Cor. 2 for `S > 0` (`Q_μ > 0`) | **open** | the paper offers numerical evidence only; no proof exists |
+| Prop. 6, existence for `M > 0` | **open** | stated as open in the paper |
+| Numerical tables and benchmarks | out of scope | computations, not theorems |
 
 ## Significance
-The formalized results are the parts of the paper that make **unconditional** statements about
-the models. They are: the bound that makes source-free shape rankings inherit, with compression,
-the ranking of the conductivity closure (Prop. 1, Cor. 1); the two far-field inconsistency
-theorems of the curved stagnation formulation (Props. 6, 7); and the dilute-order orientation
-criterion (Eq. 4.2). These are the results behind checks 1–3 and 5 of the paper's Discussion.
-They now hold under precisely stated, and in some cases weaker, hypotheses.
+The formalized results cover every unconditional theorem of the paper except those resting on
+the precise mode asymptotics (Props. 2(a) modes, 3, 4):
+- the source-free sensitivity bound and its finite-difference form (Prop. 1, Cor. 1);
+- the dilute-order orientation criterion and the closure observations (Section 4);
+- decay of every solution and the resulting non-uniqueness of the source problem (Prop. 2,
+  all cases);
+- the explicit selected solution and its conductivity-reversal threshold (Prop. 5 for `S = 0`,
+  Cor. 2 at `S = 0`);
+- pressure elimination and the far-field inconsistency theorems (Obs. 4, Props. 6, 7).
+
+Two pieces of general mathematics were developed along the way and are candidates for Mathlib:
+global existence for Lipschitz and linear ODEs (`GlobalODE.lean`) and basic theory of the real
+digamma function (`Digamma.lean`). The asymptotic tools (`AsymptoticComparison.lean`,
+`ModeBounds.lean`, `FlatDecay.lean`) are also stated independently of the physical problem.

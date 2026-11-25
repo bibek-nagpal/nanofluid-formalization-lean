@@ -82,3 +82,9 @@ open Nanofluid
 #print axioms Modes.tendsto_zero_of_diff_ineq
 #print axioms Modes.prop2a_tendsto
 #print axioms Modes.prop2a_family
+-- Hermite integral and the selected solution (Prop. 5(1), S = 0)
+#print axioms Exact.hasDerivAt_M
+#print axioms Exact.M_ibp
+#print axioms Exact.hermite_ode
+#print axioms Exact.M_zero
+#print axioms Exact.selected_solution

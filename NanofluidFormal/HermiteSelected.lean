@@ -119,9 +119,13 @@ theorem M_ibp {s : ℝ} (hs : -1 < s) (z : ℝ) :
   have hlim : Tendsto f atTop (𝓝 0) := by
     have hdom : Tendsto (fun t : ℝ => exp (2 * |z| ^ 2) * (t ^ (s + 1) * exp (-(1 / 2) * t)))
         atTop (𝓝 0) := by
-      simpa using (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (s + 1) (1 / 2)
+      have h0 := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (s + 1) (1 / 2)
         (by norm_num)).const_mul (exp (2 * |z| ^ 2))
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hdom ?_ ?_
+      rw [mul_zero] at h0
+      exact h0
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun _ => (0:ℝ))
+      (h := fun t : ℝ => exp (2 * |z| ^ 2) * (t ^ (s + 1) * exp (-(1 / 2) * t)))
+      tendsto_const_nhds hdom ?_ ?_
     · filter_upwards [eventually_gt_atTop 0] with t ht
       exact mul_nonneg (rpow_nonneg ht.le _) (exp_pos _).le
     · filter_upwards [eventually_ge_atTop 1] with t ht
@@ -208,28 +212,33 @@ theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ0 : 0 ≤
   -- derivative pieces
   have hE : ∀ ξ, HasDerivAt (fun ξ => exp (-(σ ^ 2 * ξ ^ 2))) (-(2 * σ ^ 2 * ξ) *
       exp (-(σ ^ 2 * ξ ^ 2))) ξ := fun ξ => by
-    have := ((hasDerivAt_pow 2 ξ).const_mul (σ ^ 2)).neg.exp
-    refine this.congr_deriv ?_; simp only [Nat.cast_ofNat]; ring
+    have := ((hasDerivAt_pow 2 ξ).const_mul (σ ^ 2)).fun_neg.exp
+    refine this.congr_deriv ?_
+    first | ring | (simp; ring) | simp
   have hMc : ∀ (s : ℝ), -1 < s → ∀ ξ, HasDerivAt (fun ξ => M s (σ * ξ)) (-2 * M (s + 1) (σ * ξ) * σ)
       ξ := fun s hs ξ => by
     have := (hasDerivAt_M hs (σ * ξ)).comp ξ ((hasDerivAt_id ξ).const_mul σ)
-    refine this.congr_deriv ?_; simp only [id]; ring
+    refine this.congr_deriv ?_
+    first | ring | (simp; ring) | simp
   have hHd : ∀ ξ, HasDerivAt H (H' ξ) ξ := fun ξ => by
     have h := ((hE ξ).fun_mul (hMc (-μ) hs0 ξ)).div_const K0
-    exact h.congr_deriv (by simp only [hH']; ring)
+    refine h.congr_deriv ?_
+    first | ring | (simp only [hH']; ring) | simp only [hH']
   have hH'd : ∀ ξ, HasDerivAt H' (H'' ξ) ξ := fun ξ => by
     have hE' : HasDerivAt (fun ξ => -(2 * σ ^ 2 * ξ) * exp (-(σ ^ 2 * ξ ^ 2)))
         (-(2 * σ ^ 2) * exp (-(σ ^ 2 * ξ ^ 2)) +
           -(2 * σ ^ 2 * ξ) * (-(2 * σ ^ 2 * ξ) * exp (-(σ ^ 2 * ξ ^ 2)))) ξ := by
-      have := (((hasDerivAt_id ξ).const_mul (2 * σ ^ 2)).neg).fun_mul (hE ξ)
-      refine this.congr_deriv ?_; simp only [id]; ring
+      have := (((hasDerivAt_id ξ).const_mul (2 * σ ^ 2)).fun_neg).fun_mul (hE ξ)
+      refine this.congr_deriv ?_
+      first | (simp only [id_eq]; ring) | ring | (simp; ring) | simp
     have h1 := hE'.fun_mul (hMc (-μ) hs0 ξ)
     have h2 := (hE ξ).fun_mul (((hMc (-μ + 1) hs1 ξ).const_mul (-2)).mul_const σ)
     have h := (h1.fun_add h2).div_const K0
     refine h.congr_deriv ?_
-    simp only [hH'']; ring
+    first | ring | (simp only [hH'']; ring) | simp only [hH'']
   refine ⟨H, H', H'', ?_, fun ξ => ⟨hHd ξ, hH'd ξ, ?_⟩, fun ξ => ?_, fun ξ hξ => ?_, ?_, ?_⟩
-  · simp [hH, hK0]
+  · show exp (-(σ ^ 2 * 0 ^ 2)) * M (-μ) (σ * 0) / K0 = 1
+    rw [mul_zero, zero_pow two_ne_zero, mul_zero, neg_zero, exp_zero, one_mul]
     exact div_self hK0pos.ne'
   · -- the flat equation, via Hermite's equation at `z = σξ`
     have hh := hermite_ode hμ1 (σ * ξ)
@@ -251,7 +260,8 @@ theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ0 : 0 ≤
     rw [isLittleO_iff_tendsto' hev]
     have hdom : Tendsto (fun ξ : ℝ => ξ ^ μ * exp (-(ε / 2) * ξ)) atTop (𝓝 0) :=
       tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero μ (ε / 2) (by positivity)
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hdom ?_ ?_
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun _ => (0:ℝ))
+      (h := fun ξ : ℝ => ξ ^ μ * exp (-(ε / 2) * ξ)) tendsto_const_nhds hdom ?_ ?_
     · filter_upwards [eventually_gt_atTop 0] with ξ hξ
       exact div_nonneg (div_pos (mul_pos (exp_pos _) (M_pos hs0 _)) hK0pos).le
         (rpow_pos_of_pos hξ _).le
@@ -265,7 +275,7 @@ theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ0 : 0 ≤
       have hexp : exp (-(σ ^ 2 * ξ ^ 2)) ≤ exp (-(ε / 2) * ξ) := by
         apply exp_le_exp.mpr
         rw [hσ2]
-        nlinarith
+        nlinarith [mul_le_mul_of_nonneg_left (show ξ ≤ ξ ^ 2 by nlinarith) (by positivity : (0:ℝ) ≤ ε / 2)]
       rw [rpow_neg hξ0.le, div_inv_eq_mul, mul_comm]
       exact mul_le_mul_of_nonneg_left (hHle.trans hexp) (rpow_nonneg hξ0.le _)
   · -- the Nusselt number
@@ -276,12 +286,11 @@ theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ0 : 0 ≤
     have hG := Gamma_pos_of_pos (show 0 < (1 - μ) / 2 by linarith)
     have hsq : √(2 * c * D) = 2 * D * σ := by
       rw [show 2 * c * D = (2 * D * σ) ^ 2 by
-        rw [mul_pow, hσ2, hεdef]; field_simp; ring]
+        rw [mul_pow, hσ2, hεdef]; field_simp]
       exact sqrt_sq (by positivity)
     simp only [hH', NuStar, mul_zero, zero_pow two_ne_zero, neg_zero, exp_zero, zero_mul,
       one_mul, zero_add]
     rw [e1, e2, hsq]
     field_simp
-    ring
 
 end Nanofluid.Exact

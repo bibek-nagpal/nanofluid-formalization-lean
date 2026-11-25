@@ -41,6 +41,12 @@ and figures are the original research materials).
 - `NanofluidFormal/PressureNonexistence.lean` — Proposition 6(b).
 - `NanofluidFormal/ModeBounds.lean` — Lemma 2 and Proposition 2(c).
 - `NanofluidFormal/PropTwoB.lean` — Proposition 2(b).
+- `NanofluidFormal/PropTwoFamily.lean`, `FlatDecay.lean` — Prop. 2 non-uniqueness, Prop. 2(a) decay.
+- `NanofluidFormal/GlobalODE.lean` — global existence for Lipschitz / linear ODEs (infrastructure).
+- `NanofluidFormal/PressureElimination.lean` — Observation 4.
+- `NanofluidFormal/Digamma.lean` — real digamma function (infrastructure).
+- `NanofluidFormal/ExactThreshold.lean` — Prop. 5(3).
+- `NanofluidFormal/HermiteSelected.lean` — Hermite integral, derived closed form (Prop. 5(1), S = 0).
 - `NanofluidFormal/ExactSelected.lean` — Prop. 5(2) / Cor. 2 at S = 0, from the closed form.
 - `NanofluidFormal.lean` — root import file.
 - `scripts/Audit.lean` — axiom audit of the headline theorems (add every new headline theorem).
