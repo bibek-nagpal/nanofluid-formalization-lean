@@ -190,7 +190,8 @@ theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ0 : 0 ≤
         H'' ξ + c / D * ξ * H' ξ + μ * (c / D) * H ξ = 0) ∧
       (∀ ξ, 0 < H ξ) ∧ (∀ ξ, 0 ≤ ξ → H ξ ≤ exp (-(c / D) * ξ ^ 2 / 2)) ∧
       H =o[atTop] (fun ξ => ξ ^ (-μ)) ∧
-      -D * H' 0 = NuStar c D μ := by
+      -D * H' 0 = NuStar c D μ ∧
+      (∀ ξ, H ξ = exp (-(√(c / D / 2) ^ 2 * ξ ^ 2)) * M (-μ) (√(c / D / 2) * ξ) / M (-μ) 0) := by
   set ε := c / D with hεdef
   have hε : 0 < ε := div_pos hc hD
   set σ := √(ε / 2) with hσdef
@@ -236,7 +237,8 @@ theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ0 : 0 ≤
     have h := (h1.fun_add h2).div_const K0
     refine h.congr_deriv ?_
     first | ring | (simp only [hH'']; ring) | simp only [hH'']
-  refine ⟨H, H', H'', ?_, fun ξ => ⟨hHd ξ, hH'd ξ, ?_⟩, fun ξ => ?_, fun ξ hξ => ?_, ?_, ?_⟩
+  refine ⟨H, H', H'', ?_, fun ξ => ⟨hHd ξ, hH'd ξ, ?_⟩, fun ξ => ?_, fun ξ hξ => ?_, ?_, ?_,
+    fun ξ => rfl⟩
   · show exp (-(σ ^ 2 * 0 ^ 2)) * M (-μ) (σ * 0) / K0 = 1
     rw [mul_zero, zero_pow two_ne_zero, mul_zero, neg_zero, exp_zero, one_mul]
     exact div_self hK0pos.ne'

@@ -88,3 +88,8 @@ open Nanofluid
 #print axioms Exact.hermite_ode
 #print axioms Exact.M_zero
 #print axioms Exact.selected_solution
+-- Proposition 3(1) / 5(1), F = xi, S = 0: uniqueness of the selected solution
+#print axioms Exact.M_le_upper
+#print axioms Exact.M_ge_lower
+#print axioms Exact.selected_unique_abstract
+#print axioms Exact.selected_problem
