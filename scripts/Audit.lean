@@ -37,3 +37,11 @@ open Nanofluid
 #print axioms FarField.prop6b
 #print axioms FarField.prop7_flat
 #print axioms FarField.prop7_curved
+-- Proposition 5(2) and Corollary 2 at S = 0 (consequences of the closed form)
+#print axioms Exact.NuStar_pos
+#print axioms Exact.NuStar_neg
+#print axioms Exact.NuStar_tendsto_one
+#print axioms Exact.NuStar_hasDerivAt_fixedC
+#print axioms Exact.fixedC_sign
+#print axioms Exact.fixedC_elasticity
+#print axioms Exact.Q_zero_pos

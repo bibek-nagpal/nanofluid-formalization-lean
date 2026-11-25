@@ -4,3 +4,4 @@ import NanofluidFormal.SensitivityPaper
 import NanofluidFormal.AsymptoticComparison
 import NanofluidFormal.FarField
 import NanofluidFormal.PressureNonexistence
+import NanofluidFormal.ExactSelected
