@@ -49,8 +49,8 @@ theorem isEquivalent_of_hasDerivAt {f f' g g' : ℝ → ℝ} {X₀ : ℝ}
         linarith [neg_abs_le (f' x - g' x)])
   have hev := hgtop.eventually_ge_atTop ((|f X - g X| + η / 2 * |g X|) / (η / 2))
   filter_upwards [hev, eventually_ge_atTop X, hgtop.eventually_ge_atTop 0] with x hx hxX hg0
-  have h1 := hm1 left_mem_Ici (mem_Ici.mpr hxX) hxX
-  have h2 := hm2 left_mem_Ici (mem_Ici.mpr hxX) hxX
+  have h1 := hm1 (mem_Ici.mpr le_rfl) (mem_Ici.mpr hxX) hxX
+  have h2 := hm2 (mem_Ici.mpr le_rfl) (mem_Ici.mpr hxX) hxX
   simp only at h1 h2
   rw [div_le_iff₀ (half_pos hη)] at hx
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hg0, Pi.sub_apply, abs_le]
@@ -85,7 +85,7 @@ theorem not_tendsto_zero_of_mul_deriv {H H' : ℝ → ℝ} {L : ℝ} (hL : L ≠
     linarith
   have htop : Tendsto H atTop atTop := by
     have hlow : ∀ x, X ≤ x → H X - L / 2 * log X + L / 2 * log x ≤ H x := fun x hx => by
-      have := hmono left_mem_Ici (mem_Ici.mpr hx) hx
+      have := hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr hx) hx
       simp only at this; linarith
     refine tendsto_atTop_mono' atTop (eventually_atTop.mpr ⟨X, hlow⟩) ?_
     exact tendsto_atTop_add_const_left _ _
@@ -123,7 +123,7 @@ theorem not_tendsto_zero_of_deriv {H H' : ℝ → ℝ} {L : ℝ} (hL : L ≠ 0)
     linarith
   have htop : Tendsto H atTop atTop := by
     have hlow : ∀ x, X ≤ x → H X - L / 2 * X + L / 2 * x ≤ H x := fun x hx => by
-      have := hmono left_mem_Ici (mem_Ici.mpr hx) hx
+      have := hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr hx) hx
       simp only at this; linarith
     refine tendsto_atTop_mono' atTop (eventually_atTop.mpr ⟨X, hlow⟩) ?_
     exact tendsto_atTop_add_const_left _ _ (Tendsto.const_mul_atTop (half_pos hLpos) tendsto_id)

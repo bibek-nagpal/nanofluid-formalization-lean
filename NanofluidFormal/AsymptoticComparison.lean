@@ -9,7 +9,17 @@ The formal version is slightly more general: only continuity of `c, h₀` and di
 differentiable.  The proof is by comparison: with `E = ∫ c`, `N = e^E h₀/c`, `W = e^E y - N`, the
 functions `4ηN ± W` are eventually nondecreasing, and `N → ∞`.
 -/
-import Mathlib
+import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
 
 open Filter Topology Set Asymptotics Real
 
@@ -19,18 +29,18 @@ namespace Nanofluid.Asymptotic
 lemma pos_or_neg_of_continuousOn {h : ℝ → ℝ} {a : ℝ} (hc : ContinuousOn h (Ici a))
     (hne : ∀ x ∈ Ici a, h x ≠ 0) :
     (∀ x ∈ Ici a, 0 < h x) ∨ (∀ x ∈ Ici a, h x < 0) := by
-  rcases lt_or_gt_of_ne (hne a left_mem_Ici) with ha | ha
+  rcases lt_or_gt_of_ne (hne a (mem_Ici.mpr le_rfl)) with ha | ha
   · right
     intro x hx
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨z, hz, hz0⟩ := intermediate_value_Icc (mem_Ici.mp hx)
       (hc.mono Icc_subset_Ici_self) ⟨ha.le, hcon⟩
     exact hne z hz.1 hz0
   · left
     intro x hx
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨z, hz, hz0⟩ := intermediate_value_Icc' (mem_Ici.mp hx)
       (hc.mono Icc_subset_Ici_self) ⟨hcon, ha.le⟩
     exact hne z hz.1 hz0
@@ -49,7 +59,7 @@ lemma tendsto_integral_of_ge {c : ℝ → ℝ} {a m : ℝ} (hm : 0 < m) (hc : Co
     Tendsto (fun x => ∫ t in a..x, c t) atTop atTop := by
   have hlow : ∀ x, a ≤ x → m * (x - a) ≤ ∫ t in a..x, c t := by
     intro x hx
-    have := intervalIntegral.integral_mono_on hx (continuous_const.intervalIntegrable a x)
+    have := intervalIntegral.integral_mono_on hx (continuous_const.intervalIntegrable (μ := MeasureTheory.volume) a x)
       ((hc.mono Icc_subset_Ici_self).intervalIntegrable_of_Icc hx)
       (fun t ht => hge t ht.1)
     simpa [intervalIntegral.integral_const, mul_comm] using this
@@ -68,7 +78,7 @@ theorem asym_comparison_pos {c h₀ k y y' : ℝ → ℝ} {ξ₀ : ℝ}
   -- integrating factor, built from a continuous extension of `c`
   set c' : ℝ → ℝ := fun x => c (max x ξ₀) with hc'
   have hc'cont : Continuous c' :=
-    hc.comp_continuous (continuous_id.max continuous_const) (fun x => le_max_right _ _)
+    hc.comp_continuous (continuous_id.max continuous_const) (fun x => mem_Ici.mpr (le_max_right _ _))
   have hc'eq : ∀ x ∈ Ici ξ₀, c' x = c x := fun x hx => by
     simp [hc', max_eq_left (mem_Ici.mp hx)]
   set E : ℝ → ℝ := fun x => ∫ t in ξ₀..x, c' t with hE
@@ -87,7 +97,6 @@ theorem asym_comparison_pos {c h₀ k y y' : ℝ → ℝ} {ξ₀ : ℝ}
     convert this using 1
     rw [hc'eq x hx]
     field_simp [(hcpos x hx).ne']
-    ring
   have hWd : ∀ x ∈ Ici ξ₀, HasDerivAt W
       (exp (E x) * ((y' x + c x * y x - h₀ x) - k x)) x := by
     intro x hx
@@ -147,21 +156,21 @@ theorem asym_comparison_pos {c h₀ k y y' : ℝ → ℝ} {ξ₀ : ℝ}
     (hNd x (hXξ.trans hx)).continuousAt.continuousWithinAt
   -- the comparison functions `(2η/5) N ± W` are nondecreasing
   have hmono1 : MonotoneOn (fun x => (2 * η / 5) * N x - W x) (Ici X) := by
-    refine monotoneOn_Ici_of_hasDerivAt ((hcontN.const_smul _).sub hcontW)
-      (fun x hx => ((hNd x (hXξ.trans (le_of_lt hx))).const_mul _).sub
+    refine monotoneOn_Ici_of_hasDerivAt ((continuousOn_const.mul hcontN).sub hcontW)
+      (fun x hx => ((hNd x (hXξ.trans (le_of_lt hx))).const_mul _).fun_sub
         (hWd x (hXξ.trans (le_of_lt hx)))) (fun x hx => ?_)
     have := hW'le x (le_of_lt hx)
     linarith [le_abs_self (exp (E x) * ((y' x + c x * y x - h₀ x) - k x))]
   have hmono2 : MonotoneOn (fun x => (2 * η / 5) * N x + W x) (Ici X) := by
-    refine monotoneOn_Ici_of_hasDerivAt ((hcontN.const_smul _).add hcontW)
-      (fun x hx => ((hNd x (hXξ.trans (le_of_lt hx))).const_mul _).add
+    refine monotoneOn_Ici_of_hasDerivAt ((continuousOn_const.mul hcontN).add hcontW)
+      (fun x hx => ((hNd x (hXξ.trans (le_of_lt hx))).const_mul _).fun_add
         (hWd x (hXξ.trans (le_of_lt hx)))) (fun x hx => ?_)
     have := hW'le x (le_of_lt hx)
     linarith [neg_abs_le (exp (E x) * ((y' x + c x * y x - h₀ x) - k x))]
   have hWbound : ∀ x, X ≤ x → |W x| ≤ |W X| + (2 * η / 5) * N x := by
     intro x hx
-    have h1 := hmono1 (left_mem_Ici) (mem_Ici.mpr hx) hx
-    have h2 := hmono2 (left_mem_Ici) (mem_Ici.mpr hx) hx
+    have h1 := hmono1 ((mem_Ici.mpr le_rfl)) (mem_Ici.mpr hx) hx
+    have h2 := hmono2 ((mem_Ici.mpr le_rfl)) (mem_Ici.mpr hx) hx
     have hNX := hNpos X (mem_Ici.mpr hXξ)
     simp only at h1 h2
     rw [abs_le]
@@ -172,8 +181,8 @@ theorem asym_comparison_pos {c h₀ k y y' : ℝ → ℝ} {ξ₀ : ℝ}
     have hMmono : MonotoneOn M (Ici X) := by
       refine monotoneOn_Ici_of_hasDerivAt
         (hcontN.mul (by fun_prop : Continuous fun x => exp (-(E x / 2))).continuousOn)
-        (fun x hx => (hNd x (hXξ.trans (le_of_lt hx))).mul
-          (((hEd x).div_const 2).neg.exp)) (fun x hx => ?_)
+        (fun x hx => (hNd x (hXξ.trans (le_of_lt hx))).fun_mul
+          (((hEd x).div_const 2).fun_neg.exp)) (fun x hx => ?_)
       have hxξ : x ∈ Ici ξ₀ := hXξ.trans (le_of_lt hx)
       have h1 := hN'low x (le_of_lt hx)
       rw [hc'eq x hxξ]
@@ -184,11 +193,11 @@ theorem asym_comparison_pos {c h₀ k y y' : ℝ → ℝ} {ξ₀ : ℝ}
           field_simp
         linarith
       have he := exp_pos (-(E x / 2))
-      nlinarith
+      nlinarith [mul_nonneg this he.le]
     have hMX : 0 < M X := mul_pos (hNpos X (mem_Ici.mpr hXξ)) (exp_pos _)
     have hlow : ∀ x, X ≤ x → M X * exp (E x / 2) ≤ N x := by
       intro x hx
-      have := hMmono left_mem_Ici (mem_Ici.mpr hx) hx
+      have := hMmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr hx) hx
       simp only [hM] at this ⊢
       calc N X * exp (-(E X / 2)) * exp (E x / 2) ≤
             N x * exp (-(E x / 2)) * exp (E x / 2) :=
@@ -231,13 +240,14 @@ theorem asym_comparison {c h₀ k y y' : ℝ → ℝ} {ξ₀ : ℝ}
   · have := asym_comparison_pos (h₀ := fun x => -h₀ x) (k := fun x => -k x)
       (y := fun x => -y x) (y' := fun x => -y' x) hc hcpos hcint
       (fun x hx => neg_pos.mpr (hneg x hx))
-      (fun x hx => by simpa [neg_div] using (hk x hx).neg)
+      (fun x hx => (hk x hx).fun_neg.congr_of_eventuallyEq
+        (Eventually.of_forall fun z => neg_div (c z) (h₀ z)))
       (by simpa using hko.neg_left.neg_right)
-      (fun x hx => (hy x hx).neg)
+      (fun x hx => (hy x hx).fun_neg)
       (by
         have := hr.neg_left.neg_right
         refine this.congr_left fun x => ?_
-        simp only [Pi.neg_apply]; ring)
+        ring)
     have h2 := this.neg_left.neg_right
     refine h2.congr (fun x => ?_) (fun x => ?_) <;> simp [neg_div] <;> ring
 
