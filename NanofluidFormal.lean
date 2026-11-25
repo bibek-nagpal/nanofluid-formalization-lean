@@ -9,3 +9,4 @@ import NanofluidFormal.ModeBounds
 import NanofluidFormal.PropTwoB
 import NanofluidFormal.PressureElimination
 import NanofluidFormal.GlobalODE
+import NanofluidFormal.PropTwoFamily
