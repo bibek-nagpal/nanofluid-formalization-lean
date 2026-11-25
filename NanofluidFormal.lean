@@ -10,3 +10,5 @@ import NanofluidFormal.PropTwoB
 import NanofluidFormal.PressureElimination
 import NanofluidFormal.GlobalODE
 import NanofluidFormal.PropTwoFamily
+import NanofluidFormal.Digamma
+import NanofluidFormal.ExactThreshold

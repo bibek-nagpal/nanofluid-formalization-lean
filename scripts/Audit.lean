@@ -53,3 +53,27 @@ open Nanofluid
 #print axioms Modes.prop2b_psi_bound
 #print axioms Modes.prop2b_algebraic
 #print axioms Modes.prop2b_tendsto
+-- Observation 4 (pressure elimination)
+#print axioms Elimination.pressure_elimination
+#print axioms Elimination.printed_inconsistent
+-- Global existence for ODEs (reusable)
+#print axioms GlobalODE.exists_hasDerivWithinAt_Icc
+#print axioms GlobalODE.exists_hasDerivWithinAt_Ici
+#print axioms GlobalODE.exists_linear_second_order
+-- Proposition 2: non-uniqueness and decay, cases (b), (c)
+#print axioms Modes.prop2b_family
+#print axioms Modes.prop2c_tendsto
+#print axioms Modes.prop2c_family
+-- Real digamma function (reusable)
+#print axioms Digamma.psi_add_one
+#print axioms Digamma.psi_monotoneOn
+#print axioms Digamma.psi_continuousOn
+#print axioms Digamma.tendsto_halfShift_sum
+#print axioms Digamma.halfShift_strictAntiOn
+#print axioms Digamma.halfShift_tendsto_zero
+-- Proposition 5(3)
+#print axioms Exact.gfun_strictMonoOn
+#print axioms Exact.gfun_tendsto_one
+#print axioms Exact.exists_unique_threshold
+#print axioms Exact.elasticity_fixedB
+#print axioms Exact.reversal_threshold
