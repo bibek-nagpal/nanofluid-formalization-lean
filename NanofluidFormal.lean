@@ -7,3 +7,5 @@ import NanofluidFormal.PressureNonexistence
 import NanofluidFormal.ExactSelected
 import NanofluidFormal.ModeBounds
 import NanofluidFormal.PropTwoB
+import NanofluidFormal.PressureElimination
+import NanofluidFormal.GlobalODE
