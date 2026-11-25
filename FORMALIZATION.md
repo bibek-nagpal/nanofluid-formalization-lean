@@ -164,7 +164,20 @@ differentiates `Γ` term by term.
 
 The results in `ExactSelected.lean` are stated for the closed form. On `0 ≤ μ < 1` that formula
 is now *derived* as the Nusselt number of an explicit selected solution. On `1 ≤ μ < 2` it is
-still taken from the paper. Uniqueness of the selected solution (Prop. 3(1)) is not proved.
+still taken from the paper.
+
+### Proposition 3 for `F = ξ`, `S = 0`, `0 ≤ μ < 1`: `SelectedUniqueness.lean`, `Truncation.lean`
+- `selected_problem` (Prop. 3(1)): the selected problem `H(0) = 1`, `H = o(ξ^{-μ})` has exactly
+  one solution on `[0, ∞)`, the Hermite-integral solution, and its Nusselt number is the closed
+  form. Proof: the two-sided bounds `c z^{μ-1} ≤ K(z) ≤ Γ(1-μ)(2z)^{μ-1}` give
+  `H ≍ ξ^{μ-1}e^{-εξ²/2}`. The Wronskian `W = HG' - H'G` of a second solution with `G(0) = 0` is
+  `W(0)e^{-εξ²/2}`, so `(G/H)' ≳ W(0)ξ^{2-2μ}e^{εξ²/2}` and `|G| ≳ ξ^{-μ}` unless `W(0) = 0`.
+- `truncation_converges` (Prop. 3(2)): for every `L > 0`, `H_L = H(1 - I(ξ)/I(L))` with
+  `I = ∫₀^ξ e^{-εt²/2}/H²` solves the truncated problem `H_L(0) = 1`, `H_L(L) = 0`. Moreover
+  `-D H_L'(0) = Nu_sel + D/I(L) → Nu_sel`, and `H_L → H`, `H_L' → H'` uniformly on every `[0, X]`
+  (`I(L) ≥ L`).
+- Not proved here: uniqueness of `H_L` on `[0, L]`, Prop. 3(3) (prescribed far-field amplitude),
+  and the general drift `F = ξ + δ + r`.
 
 ## Faithfulness: deviations from the paper's statements
 Every deviation is a **weakening of hypotheses** (a more general theorem) or the explicit
@@ -198,9 +211,9 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 | Result | Status | Obstacle |
 |---|---|---|
 | Prop. 2(a), mode asymptotics `H_s ~ x^{-μ}`, `H_f ~ x^{μ-1}e^{-εx²/2}`, Kummer basis | not formalized | needs Kummer `U` asymptotics, or a Levinson-type construction of the two modes |
-| Prop. 3 (selected problem: unique solvability iff `H_f(0) ≠ 0`; convergence of truncations) | not formalized | rests on the mode asymptotics of Prop. 2(a) |
+| Prop. 3 for general `F = ξ + δ + r`; Prop. 3(3); uniqueness of `H_L` | not formalized | rests on the mode asymptotics of Prop. 2(a) (done here only for `F = ξ`, `S = 0`, `μ < 1`) |
 | Prop. 4 (start-up selection) | not formalized | needs spectral theory of half-line Schrödinger operators and parabolic evolution, absent from Mathlib |
-| Prop. 5(1) for `S > 0` or `μ ≥ 1`; uniqueness of the selected solution | not formalized | Hermite functions beyond the integral representation; Prop. 3(1) |
+| Prop. 5(1) for `S > 0` or `μ ≥ 1` | not formalized | Hermite functions beyond the integral representation |
 | Prop. 5(3), numerical values `μ* = 0.3967, 0.3198, 0.2546` | not formalized | rigorous numerical evaluation of `ψ` |
 | Cor. 2 for `S > 0` (`Q_μ > 0`) | **open** | the paper offers numerical evidence only; no proof exists |
 | Prop. 6, existence for `M > 0` | **open** | stated as open in the paper |
@@ -208,12 +221,13 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 
 ## Significance
 The formalized results cover every unconditional theorem of the paper except those resting on
-the precise mode asymptotics (Props. 2(a) modes, 3, 4):
+the mode asymptotics for general drift and on spectral theory (Props. 2(a) modes, 3 for general `F`, 4):
 - the source-free sensitivity bound and its finite-difference form (Prop. 1, Cor. 1);
 - the dilute-order orientation criterion and the closure observations (Section 4);
 - decay of every solution and the resulting non-uniqueness of the source problem (Prop. 2,
   all cases);
-- the explicit selected solution and its conductivity-reversal threshold (Prop. 5 for `S = 0`,
+- the selected problem for `F = ξ`: existence, uniqueness, convergence of truncations, the explicit
+  solution and its conductivity-reversal threshold (Props. 3(1)-(2), 5 for `S = 0`,
   Cor. 2 at `S = 0`);
 - pressure elimination and the far-field inconsistency theorems (Obs. 4, Props. 6, 7).
 

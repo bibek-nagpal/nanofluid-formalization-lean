@@ -17,7 +17,8 @@
 | Real digamma (infrastructure) | `psi_add_one`, `psi_monotoneOn`, `psi_continuousOn`, `tendsto_halfShift_sum`, `halfShift_strictAntiOn` | `Digamma.lean` | done |
 | Prop. 5(3) | `elasticity_fixedB`, `gfun_strictMonoOn`, `exists_unique_threshold`, `reversal_threshold` | `ExactThreshold.lean` | done (numerical μ* values not formalized) |
 | Props. 6, 7 | `prop6a`, `prop6b`, `prop7_flat`, `prop7_curved` | `FarField.lean`, `PressureNonexistence.lean` | done |
-| Prop. 2(a) mode asymptotics; Prop. 3; uniqueness of the selected solution | — | — | next targets |
+| Prop. 3(1),(2) for F = ξ, S = 0, μ < 1 | `selected_problem`, `truncation_converges` | `SelectedUniqueness.lean`, `Truncation.lean` | done |
+| Prop. 2(a) mode asymptotics, Prop. 3 for general F, Prop. 3(3) | — | — | next targets |
 | Prop. 4 | — | — | out of reach (spectral theory) |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 
@@ -51,7 +52,7 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   representation and the derived closed form for S = 0.
 
 ## Next steps
-1. Uniqueness of the selected solution for `F = ξ`, `S = 0`, `0 ≤ μ < 1` (Prop. 3(1) in this case).
+1. (Done 2026-11-26: uniqueness of the selected solution and truncation convergence for F = ξ.)
    Plan: the Wronskian `W = H G' - H'G` satisfies `W' = -εξW`, so `(G/H)' = G'(0)e^{-εξ²/2}/H²`.
    Two-sided bounds `c z^{μ-1} ≤ K(z) ≤ Γ(1-μ)(2z)^{μ-1}` (elementary: `K(z) ≥ e^{-3}∫₀^{1/z} t^{-μ}`,
    and `K(z) ≤ ∫ t^{-μ}e^{-2tz}`) then give `|G| ≳ ξ^{-μ}` unless `G'(0) = 0`.

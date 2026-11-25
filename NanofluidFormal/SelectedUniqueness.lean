@@ -82,13 +82,13 @@ lemma M_ge_lower {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) {z : ℝ} (hz : 1 �
 
 /-- Growth of `G = R H` when `R' = w e^{-σ²ξ²}/H²` with `w > 0` and `H ≤ c₂ ξ^{μ-1}e^{-σ²ξ²}`:
 then `G ≥ c ξ^{-μ}` eventually, which contradicts `G = o(ξ^{-μ})`. -/
-lemma contra_of_pos {R G H : ℝ → ℝ} {σ μ cl cu X w : ℝ} (hσ : 0 < σ) (hμ0 : 0 ≤ μ)
+lemma growth_of_pos {R G H : ℝ → ℝ} {σ μ cl cu X w : ℝ} (hσ : 0 < σ) (hμ0 : 0 ≤ μ)
     (hμ1 : μ < 1) (hcl : 0 < cl) (hcu : 0 < cu) (hX : 0 < X) (hw : 0 < w)
     (hRd : ∀ ξ ∈ Ici (0:ℝ), HasDerivAt R (w * exp (-(σ ^ 2 * ξ ^ 2)) / H ξ ^ 2) ξ)
     (hHpos : ∀ ξ ∈ Ici (0:ℝ), 0 < H ξ)
     (hbound : ∀ ξ, X ≤ ξ → cl * ξ ^ (μ - 1) * exp (-(σ ^ 2 * ξ ^ 2)) ≤ H ξ ∧
       H ξ ≤ cu * ξ ^ (μ - 1) * exp (-(σ ^ 2 * ξ ^ 2)))
-    (hGR : ∀ ξ ∈ Ici (0:ℝ), G ξ = R ξ * H ξ) (hGo : G =o[atTop] fun ξ => ξ ^ (-μ)) : False := by
+    (hGR : ∀ ξ ∈ Ici (0:ℝ), G ξ = R ξ * H ξ) : ∃ c > 0, ∀ᶠ ξ in atTop, c * ξ ^ (-μ) ≤ G ξ := by
   set X1 := max (max X (1 / σ)) 1 with hX1
   have hX1X : X ≤ X1 := (le_max_left _ _).trans (le_max_left _ _)
   have hX1σ : 1 / σ ≤ X1 := (le_max_right _ _).trans (le_max_left _ _)
@@ -219,8 +219,17 @@ lemma contra_of_pos {R G H : ℝ → ℝ} {σ μ cl cu X w : ℝ} (hσ : 0 < σ)
     rw [hGR ξ hξI]
     have : (Φ ξ + C0) * H ξ ≤ R ξ * H ξ := mul_le_mul_of_nonneg_right hRξ hH.le
     nlinarith [neg_abs_le C0, mul_le_mul_of_nonneg_right (neg_abs_le C0) hH.le]
-  -- contradiction with `G = o(ξ^{-μ})`
-  have hsmall := hGo.def (show 0 < c1 / 4 by positivity)
+  exact ⟨c1 / 2, by positivity, hlow⟩
+
+lemma contra_of_pos {R G H : ℝ → ℝ} {σ μ cl cu X w : ℝ} (hσ : 0 < σ) (hμ0 : 0 ≤ μ)
+    (hμ1 : μ < 1) (hcl : 0 < cl) (hcu : 0 < cu) (hX : 0 < X) (hw : 0 < w)
+    (hRd : ∀ ξ ∈ Ici (0:ℝ), HasDerivAt R (w * exp (-(σ ^ 2 * ξ ^ 2)) / H ξ ^ 2) ξ)
+    (hHpos : ∀ ξ ∈ Ici (0:ℝ), 0 < H ξ)
+    (hbound : ∀ ξ, X ≤ ξ → cl * ξ ^ (μ - 1) * exp (-(σ ^ 2 * ξ ^ 2)) ≤ H ξ ∧
+      H ξ ≤ cu * ξ ^ (μ - 1) * exp (-(σ ^ 2 * ξ ^ 2)))
+    (hGR : ∀ ξ ∈ Ici (0:ℝ), G ξ = R ξ * H ξ) (hGo : G =o[atTop] fun ξ => ξ ^ (-μ)) : False := by
+  obtain ⟨c, hc, hlow⟩ := growth_of_pos hσ hμ0 hμ1 hcl hcu hX hw hRd hHpos hbound hGR
+  have hsmall := hGo.def (show 0 < c / 2 by positivity)
   obtain ⟨ξ, ⟨h1, h2⟩, h3⟩ := ((hlow.and hsmall).and (eventually_gt_atTop 0)).exists
   have hpm : 0 < ξ ^ (-μ) := rpow_pos_of_pos h3 _
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hpm] at h2

@@ -93,3 +93,7 @@ open Nanofluid
 #print axioms Exact.M_ge_lower
 #print axioms Exact.selected_unique_abstract
 #print axioms Exact.selected_problem
+-- Proposition 3(2), F = xi, S = 0: truncations converge
+#print axioms Exact.growth_of_pos
+#print axioms Exact.truncSol_spec
+#print axioms Exact.truncation_converges

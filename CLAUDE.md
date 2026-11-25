@@ -47,6 +47,7 @@ and figures are the original research materials).
 - `NanofluidFormal/Digamma.lean` — real digamma function (infrastructure).
 - `NanofluidFormal/ExactThreshold.lean` — Prop. 5(3).
 - `NanofluidFormal/HermiteSelected.lean` — Hermite integral, derived closed form (Prop. 5(1), S = 0).
+- `NanofluidFormal/SelectedUniqueness.lean`, `Truncation.lean` — Prop. 3(1),(2) for F = ξ, S = 0.
 - `NanofluidFormal/ExactSelected.lean` — Prop. 5(2) / Cor. 2 at S = 0, from the closed form.
 - `NanofluidFormal.lean` — root import file.
 - `scripts/Audit.lean` — axiom audit of the headline theorems (add every new headline theorem).
