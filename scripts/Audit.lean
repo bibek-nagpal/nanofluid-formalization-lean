@@ -48,3 +48,8 @@ open Nanofluid
 -- Lemma 2 and Proposition 2(c)
 #print axioms Modes.growth_bound
 #print axioms Modes.prop2c
+-- Proposition 2(b)
+#print axioms Modes.prop2b_envelope
+#print axioms Modes.prop2b_psi_bound
+#print axioms Modes.prop2b_algebraic
+#print axioms Modes.prop2b_tendsto

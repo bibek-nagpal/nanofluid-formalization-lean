@@ -18,7 +18,7 @@
 | Lemma 2 (growth bound) | `growth_bound` | `ModeBounds.lean` | done |
 | Prop. 2(c) (decay of every solution, curved stagnation) | `prop2c` | `ModeBounds.lean` | done |
 | Prop. 5(2) sign structure, Cor. 2 at `S = 0` (from the closed form) | `NuStar_pos`, `NuStar_neg`, `NuStar_tendsto_one`, `NuStar_hasDerivAt_fixedC`, `fixedC_sign`, `fixedC_elasticity`, `Q_zero_pos` | `ExactSelected.lean` | done (conditional on the closed form) |
-| Prop. 2(b) | — | — | next target (elementary energy estimate) |
+| Prop. 2(b) (envelope, `e^{-Ψ}` bounds, algebraic case, decay) | `prop2b_envelope`, `prop2b_psi_bound`, `prop2b_algebraic`, `prop2b_tendsto` | `PropTwoB.lean` | done |
 | Prop. 2 non-uniqueness corollary | — | — | needs global linear-ODE existence on `[0,∞)` |
 | Obs. 4 (pressure elimination) | — | — | optional (symbolic identity) |
 | Props. 2(a), 3, 4, 5(1),(3), Cor. 2 for `S > 0` | — | — | out of scope (see FORMALIZATION.md) |
@@ -49,7 +49,7 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   `FORMALIZATION.md` and the axiom audit `scripts/Audit.lean`.
 
 ## Next steps
-1. Prop. 2(b): Liouville transform `H = e^{-Ψ}w`, energy `𝓕 = w'² + Qw²`, `𝓕' = Q'w²`, `Q' ∈ L¹`.
+1. Prop. 2(b) done (2026-11-25).
 2. Optionally Obs. 4 (pressure elimination) as an identity of derivatives.
 3. Global existence for linear second-order ODEs on `[0,∞)` (gluing Picard–Lindelöf steps of
    uniform length), giving the non-uniqueness conclusion of Prop. 2.

@@ -40,6 +40,7 @@ and figures are the original research materials).
 - `NanofluidFormal/FarField.lean` — Propositions 6(a) and 7, asymptotic helpers.
 - `NanofluidFormal/PressureNonexistence.lean` — Proposition 6(b).
 - `NanofluidFormal/ModeBounds.lean` — Lemma 2 and Proposition 2(c).
+- `NanofluidFormal/PropTwoB.lean` — Proposition 2(b).
 - `NanofluidFormal/ExactSelected.lean` — Prop. 5(2) / Cor. 2 at S = 0, from the closed form.
 - `NanofluidFormal.lean` — root import file.
 - `scripts/Audit.lean` — axiom audit of the headline theorems (add every new headline theorem).
