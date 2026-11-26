@@ -127,3 +127,34 @@ open Nanofluid
 #print axioms Nanofluid.FastMode.fast_asymptotics
 #print axioms Nanofluid.FastMode.fast_asymptotics_gauss
 #print axioms Nanofluid.FastMode.integrableOn_rem_of_exp
+-- Hermite functions of every order, Prop. 5 for every mu (HermiteAll)
+#print axioms HermiteAll.hermiteH_rec
+#print axioms HermiteAll.hasDerivAt_hermiteH
+#print axioms HermiteAll.hermiteH_zero
+#print axioms HermiteAll.hasDerivAt_hseq
+#print axioms HermiteAll.hermite_eq_hseq
+#print axioms HermiteAll.hermite_zero
+#print axioms HermiteAll.isSol_E
+#print axioms HermiteAll.fast_E
+#print axioms HermiteAll.prop5_selected_nat
+#print axioms HermiteAll.prop5_selected_all
+#print axioms HermiteAll.prop5_S0_all
+-- Prop. 4, stationary part (StartupSpectral)
+#print axioms Spectral.Phi_lower
+#print axioms Spectral.decay
+#print axioms Spectral.fast_mem
+#print axioms Spectral.slow_not_mem
+#print axioms Spectral.prop4_eigen
+#print axioms Spectral.pos_of_lt
+#print axioms Spectral.neg_of_gt
+#print axioms Spectral.inner_eq
+#print axioms Spectral.prop4_ground
+#print axioms Spectral.prop4_S0
+-- Kummer basis (KummerBasis)
+#print axioms Kummer.hasDerivAt_psum
+#print axioms Kummer.kc_entire
+#print axioms Kummer.kummer_ode
+#print axioms Kummer.isSol_kE
+#print axioms Kummer.isSol_kO
+#print axioms Kummer.kummer_basis
+#print axioms Kummer.kummer_slow

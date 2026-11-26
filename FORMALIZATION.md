@@ -226,8 +226,71 @@ derivatives at `0` (`IsSol`).
 - `prop5_positive`: for `S ≥ 0` and `0 ≤ μ < 2`, `H_sel > 0` (the paper states this for `S = 0`).
 - `prop5_resonance_two`: at `S = 0`, `μ = 2`, the fast solution is `ξe^{-εξ²/2}` and vanishes at
   the wall. So the selected problem has no solution and truncations diverge: `μ_c = 2` is the first
-  resonance. The identification of resonances with the eigenvalues `q_k` of `T` (Prop. 4) is not
-  formalized.
+  resonance.
+
+### Proposition 5(1),(2) for every `μ ≥ 0`: `HermiteAll.lean`
+**Hermite functions of every real order** (`hermite ν z`).
+- Below order `1`, `hermite` is the integral representation `hermiteH`.
+- Above that it is defined by the three-term recurrence `H_{ν+1} = 2zH_ν - 2νH_{ν-1}`. The sequence
+  `hseq ν₀ z k = H_{ν₀-2+k}`, `ν₀ ∈ [0, 1)`, starts from the integral representation, and
+  `hermite_eq_hseq` reads off the right entry.
+
+Properties:
+- the recurrence holds for the integral representation itself (`hermiteH_rec`), so the two
+  definitions agree;
+- `H_ν' = 2νH_{ν-1}` for every order (`hasDerivAt_hermiteH`, `hasDerivAt_hseq`);
+- `H_ν(0) = 2^ν√π/Γ((1-ν)/2)` for every real `ν` (`hermite_zero`), by Legendre's duplication
+  formula and the recurrence.
+
+**Results.**
+- `isSol_E`, `fast_E`: `e^{-σ²(ξ+S)²}H_{μ-1}(σ(ξ+S))` is a nontrivial fast solution for every
+  `μ ≥ 0`. The step `μ → μ + 1` is the derivative trick: the derivative of a fast solution for `μ` is
+  a fast solution for `μ + 1`.
+- `prop5_selected_all` (every `μ ≥ 0`, every `S`): the selected problem is solvable iff
+  `H_{μ-1}(x_S) ≠ 0`. It is then unique,
+  `H_sel = e^{-σ²((ξ+S)²-S²)}H_{μ-1}(σ(ξ+S))/H_{μ-1}(x_S)`, and
+  `Nu_* = D[εS - √(2ε)νH_{ν-1}(x_S)/H_ν(x_S)]`. This is the paper's Prop. 5(1) without restriction.
+- `prop5_S0_all` (`S = 0`, every `μ ≥ 0`): the selected problem is solvable iff
+  `μ ∉ {2, 4, 6, …}` (so `q_k = 2kε`). Off the resonances, `Nu_* = √(2cD)Γ(1-μ/2)/Γ((1-μ)/2)`. In
+  particular `Nu_* = 0` at every odd `μ`, which the paper does not mention.
+
+### Proposition 4 (start-up selection), stationary part: `StartupSpectral.lean`
+The paper's operator `T` on `L²` is unitarily equivalent to `-(∂² + εF∂)` on `L²_ρ`, with
+`ρ = e^{εΦ}`, `Φ = ∫₀^ξ F`. Eigenvalues are defined directly in `L²_ρ` (`IsEigen`): `q = εμ`
+admits a solution with `φ(0) = 0`, `φ'(0) ≠ 0` and `∫₀^∞ρφ² < ∞`. Hypotheses on `F`: `Drift`, as in
+Prop. 3.
+- `Phi_lower`, `decay`: `Φ(ξ) ≥ ξ²/2 + (δ-1)ξ + C`. Hence `x^a e^{-εΦ} ≤ e^{-ξ}` for large `ξ`,
+  for every `a`.
+- `fast_mem`: `H_f ∈ L²_ρ`. `slow_not_mem`: a solution with nonzero slow amplitude is not in
+  `L²_ρ`, because `ρH²` stays bounded below.
+- `prop4_eigen` (**eigenvalues**): `q` is an eigenvalue iff `H_f(0) = 0`, and every eigenfunction is a
+  multiple of `H_f`, so eigenvalues are simple. This is the paper's identification
+  "`q = q_k` exactly when `H_f(0) = 0`".
+- `prop4_ground` (**Prop. 4(2), (3), stationary part**). Suppose `q₁ = εμ₁` has a positive
+  eigenfunction `φ₁` (`GroundState`). Then:
+  - `q₁` is the lowest eigenvalue;
+  - for `q < q₁` the selected problem has a solution, and `H_sel > 0` on `[0, ∞)`;
+  - for `q > q₁` every selected solution takes negative values;
+  - `⟨H_sel, φ₁⟩_ρ = φ₁'(0)/(q₁ - q)`.
+
+  These are the paper's arguments from the identity `(ρ(φ₁'H - φ₁H'))' = (q - q₁)ρφ₁H`
+  (`hasDerivAt_W`), with boundary terms controlled by the fast asymptotics (`W_tendsto`). The
+  "largest zero" argument is `pos_of_lt`, and the argument at `0` is `neg_of_gt`.
+- `prop4_S0` (`F = ξ`): the eigenvalues are exactly `q_k = 2kε`. `ξe^{-εξ²/2}` is a positive ground
+  state with `q₁ = 2ε`, and **for every `μ > 2` every selected solution changes sign**. This is the
+  sign-change statement of Prop. 5(2).
+
+### Proposition 2(a), Kummer basis for `F = ξ`: `KummerBasis.lean`
+- `kummer a b z = Σ (a)_n/((b)_n n!) zⁿ` for `b > 0`. It is entire (`kc_entire`, ratio test), and the
+  series can be differentiated termwise (`hasDerivAt_psum`, via `hasDerivAt_tsum_of_isPreconnected`).
+  Kummer's equation `zM'' + (b-z)M' - aM = 0` holds (`kummer_ode`), proved by comparing
+  coefficients.
+- `kummer_basis`: `E = M(μ/2, 1/2, -X)` and `O = ξM((μ+1)/2, 3/2, -X)`, with `X = εξ²/2`, solve the
+  equation with `E(0) = 1, E'(0) = 0, O(0) = 0, O'(0) = 1`. So every solution is
+  `H(0)E + H'(0)O`.
+- `kummer_slow` (`μ ≥ 0`): the slow component of `E` vanishes iff `μ ∈ {1, 3, 5, …}`, and that of `O`
+  iff `μ ∈ {2, 4, 6, …}`, as the paper states. The proof compares the data at `0` with the explicit
+  fast solution, using `H_ν(0) = 2^ν√π/Γ((1-ν)/2)`.
 
 ## Faithfulness: deviations from the paper's statements
 Every deviation is a **weakening of hypotheses** (a more general theorem) or the explicit
@@ -249,8 +312,11 @@ statement of an implicit physical assumption. No conclusion was weakened.
 | Prop. 2(a) modes, Prop. 3 | `F ∈ C¹[0,∞)`, `\|r\| + \|r'\| ≤ Ke^{-cξ}` | `F` continuous on `[0,∞)`, differentiable on `(0,∞)`, `F' → 1`, `r = O(ξ⁻¹)`; any real `μ`. For the Gaussian form of `H_f`, `r ∈ L¹(0,∞)` |
 | Prop. 3(2),(3) | "the solutions `H_L` exist for large `L`" | existence *and uniqueness* for large `L`; convergence in `C¹` on each `[0, T]` |
 | Prop. 3(2), resonant case | "they do not converge" | `\|H_L'(0)\| → ∞` (for `C = 0`, as in the paper) |
-| Prop. 5(1) | `H_ν` "the Hermite function", whenever `H_ν(x_S) ≠ 0` | `0 ≤ μ < 2` (`ν < 1`), `H_ν` defined explicitly (`hermiteH`); any `S ∈ ℝ` |
+| Prop. 5(1) | `H_ν` "the Hermite function", whenever `H_ν(x_S) ≠ 0` | every `μ ≥ 0`, any `S ∈ ℝ`; `H_ν` defined explicitly (`hermite`: integral representation for `ν < 1`, three-term recurrence above) |
 | Prop. 5(2), positivity | `S = 0`, `0 ≤ μ < 2` | `S ≥ 0`, `0 ≤ μ < 2` |
+| Prop. 4, eigenvalues | spectrum of `T = -d²/dξ² + V` on `L²(0,∞)`, Dirichlet | eigenvalues defined as `L²_ρ` Dirichlet eigenvalues of the ODE (`IsEigen`). This is equivalent through the unitary map `H ↦ e^{εΦ/2}H`, which is not itself formalized |
+| Prop. 4(2),(3) | `q₁` the lowest eigenvalue of `T`, `φ₁ > 0` (spectral theory) | the existence of a positive eigenfunction `φ₁` is a hypothesis (`GroundState`); it is proved for `F = ξ` (`prop4_S0`) |
+| Prop. 4(3) | "`H_sel` changes sign" | every selected solution takes a negative value on `(0,∞)` |
 
 The formal statements use exactly the paper's equations; for example `prop7_curved` uses
 `D(H'' + H'/R) + A₃BrM F'² + (A₁A₆/A₂)(AF' + BH) + A₅Pr(κ/R)FH' = 0`.
@@ -265,9 +331,10 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 ## Limitations: what is not formalized, and why
 | Result | Status | Obstacle |
 |---|---|---|
-| Prop. 2(a), Kummer basis `E, O` for `F = ξ` and the vanishing of their slow components | not formalized | Kummer functions are not in Mathlib; the mode structure itself is proved without them |
-| Prop. 4 (start-up selection): discreteness and simplicity of the spectrum of `T`, the identification of eigenvalues with `H_f(0) = 0`, convergence of the start-up problem, the sign identity | not formalized | needs self-adjoint operators on `L²`, compact resolvents (Rellich), and parabolic evolution, none of which are in Mathlib. The ODE facts the paper uses (positivity for `μ < 2` at `S ≥ 0`, first resonance `μ = 2` at `S = 0`) are proved (`prop5_positive`, `prop5_resonance_two`) |
-| Prop. 5(1), (2) for `μ ≥ 2`, and the sign change of `H_sel` for `μ > 2` | not formalized | Hermite functions of order `ν ≥ 1` (the recurrence can be iterated; the sign change needs Prop. 4 or a zero count of `H_ν`) |
+| Prop. 4: that `T` is self-adjoint with **purely discrete** spectrum, hence existence of a ground state for a general drift | not formalized | needs self-adjoint unbounded operators and compact resolvents (Rellich), which Mathlib lacks. The eigenvalue identification, simplicity, and the comparison with a ground state are proved (`prop4_eigen`, `prop4_ground`); for `F = ξ` the spectrum `{2kε}` is complete (`prop4_S0`) |
+| Prop. 4(1) and the growth in 4(3): convergence of the start-up problem `H_t = H'' + εFH' + qH` to `H_sel` at rate `e^{-(q₁-q)t}`; growth like `e^{(q-q₁)t}` | not formalized | needs existence and uniqueness for the parabolic problem (semigroup theory or eigenfunction expansion), absent from Mathlib |
+| Prop. 5(2) "`H_sel` is the start-up limit" | not formalized | rests on Prop. 4(1) |
+| Prop. 5(2) example `Nu_* = 1.434` at `μ = 2.5` | not formalized | numerical evaluation of `Γ(-1/4)/Γ(-3/4)` (`prop5_S0_all` gives the closed form) |
 | Remark 2 (curved geometries, Levinson's theorem) | not formalized | a remark, not a proposition; needs Levinson's theorem |
 | Prop. 5(3), numerical values `μ* = 0.3967, 0.3198, 0.2546` | not formalized | rigorous numerical evaluation of `ψ` |
 | Cor. 2 for `S > 0` (`Q_μ > 0`) | **open** | the paper offers numerical evidence only; no proof exists |
@@ -275,11 +342,17 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 | Numerical tables and benchmarks | out of scope | computations, not theorems |
 
 ## Significance
-The formalized results cover every unconditional theorem of the paper except Proposition 4,
-which rests on spectral theory and parabolic evolution, and the Kummer-function remarks:
-- the slow and fast modes for a general drift, and Proposition 3 in full (Props. 2(a), 3);
-- the exact selected solution for every `S` and `0 ≤ μ < 2`, with the paper's Hermite formula
-  for `Nu_*`, positivity, and the first resonance `μ_c = 2` (Prop. 5(1), (2));
+The formalized results cover every stationary (ODE) statement of the paper. What remains is the
+parabolic part of Proposition 4 and the discreteness of the spectrum for a general drift. The
+formalized results are:
+- the slow and fast modes for a general drift, the Kummer basis, and Proposition 3 in full
+  (Props. 2(a), 3);
+- the stationary content of Proposition 4: the eigenvalues are the resonances `H_f(0) = 0` and
+  are simple. Comparison with a ground state gives positivity below `q₁` and a sign change above
+  it. For `F = ξ`, the spectrum is exactly `{2kε}`;
+- the exact selected solution for every `S` and every `μ ≥ 0`, with Hermite functions of every
+  real order and the paper's formula for `Nu_*`. Also positivity, the resonances `q_k = 2kε`, the
+  closed form at `S = 0`, and the sign change for `μ > 2` (Prop. 5(1), (2));
 - the source-free sensitivity bound and its finite-difference form (Prop. 1, Cor. 1);
 - the dilute-order orientation criterion and the closure observations (Section 4);
 - decay of every solution and the resulting non-uniqueness of the source problem (Prop. 2,

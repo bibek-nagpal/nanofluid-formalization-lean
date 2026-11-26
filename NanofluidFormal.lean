@@ -21,3 +21,6 @@ import NanofluidFormal.SelectedGeneral
 import NanofluidFormal.ShiftedSelected
 import NanofluidFormal.CriticalValue
 import NanofluidFormal.FastMode
+import NanofluidFormal.HermiteAll
+import NanofluidFormal.StartupSpectral
+import NanofluidFormal.KummerBasis

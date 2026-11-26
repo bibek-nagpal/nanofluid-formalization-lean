@@ -25,8 +25,11 @@
 | Prop. 5(1), every S, 0 ≤ μ < 2 | `hermiteH`, `prop5_selected`, `prop5_selected_ge_one`, `prop5_S0_ge_one` | `ShiftedSelected.lean` | done |
 | Prop. 5(2), positivity and first resonance | `prop5_positive`, `prop5_resonance_two` | `CriticalValue.lean` | done |
 | Upstream candidate (Mathlib style) | `ODE.exists_isIntegralCurveOn_Icc_of_lipschitzWith`, `…_Ici_…`, `…_Ici_linear` | `Upstream/Mathlib/Analysis/ODE/GlobalExistence.lean` | done, see `UPSTREAM.md` |
-| Prop. 5 for μ ≥ 2; Kummer basis | — | — | not formalized (see `FORMALIZATION.md`) |
-| Prop. 4 | — | — | out of reach (spectral theory, parabolic evolution) |
+| Prop. 5(1),(2) for every μ ≥ 0, every S; Hermite functions of every order | `hermite`, `prop5_selected_all`, `prop5_S0_all` | `HermiteAll.lean` | done |
+| Prop. 4, stationary part (eigenvalues, simplicity, ground-state comparison, F = ξ spectrum) | `prop4_eigen`, `prop4_ground`, `prop4_S0` | `StartupSpectral.lean` | done |
+| Prop. 2(a), Kummer basis and slow components | `kummer_ode`, `kummer_basis`, `kummer_slow` | `KummerBasis.lean` | done |
+| Palomar challenge (headline statements) | `NanofluidChallenge.*` | `Challenge.lean`, `Solution.lean` | done |
+| Prop. 4: discreteness of the spectrum (general drift), parabolic convergence | — | — | not formalized (unbounded operators, parabolic evolution) |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 
 ## Hypotheses made explicit or weakened
@@ -63,10 +66,19 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   Prop. 5(1) for every S and 0 ≤ μ < 2 (Hermite functions of order ν < 1). Prop. 5(2):
   positivity for S ≥ 0 and the first resonance μ = 2.
 
+- 2026-11-26 (later): Hermite functions of every real order and Prop. 5(1),(2) for every μ ≥ 0
+  (`HermiteAll`); Prop. 4 stationary part in L²_ρ with ground-state comparison, and the spectrum
+  {2kε} for F = ξ (`StartupSpectral`); Kummer function, Kummer's equation and the Kummer basis
+  (`KummerBasis`). Release preparation: module system, Apache-2.0 headers, `LICENSE`,
+  `Challenge.lean`/`Solution.lean`/`comparator.json`, `formalization.yaml`, Lean Pool card draft,
+  `README.md`, `RELEASE.md`, `AI_DISCLOSURE.md`.
+
 ## Next steps
-1. Prop. 5 for `μ ≥ 2`: iterate the derivative trick (the fast solution for `μ + n` is the
-   `n`-th derivative of the one for `μ`), and define `hermiteH` for all `ν` by the recurrence.
-2. Upstream: add `linear_second_order_unique` to the Mathlib file; refactor `Digamma.lean` onto
-   `Real.digamma` once PR #43556 is merged.
-3. Prop. 4 would need self-adjoint Schrödinger operators with compact resolvent on `L²(0, ∞)`;
-   check Mathlib's progress on unbounded operators first.
+1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of
+   `FlatDecay.prop2a_tendsto` and `PropTwoB.prop2b_envelope`); check the 200-line proof limit.
+2. Prop. 4 for a general drift: existence of a positive ground state (variational argument or
+   Prüfer angle / continuity of `H_f(0)` in `μ`), then the parabolic part (eigenfunction
+   expansion), which needs unbounded-operator infrastructure.
+3. Upstream: Kummer's equation for `Complex.regularizedHGFun`; Hermite functions with the standard
+   normalization; `linear_second_order_unique`; refactor `Digamma.lean` once PR #43556 merges.
+4. Release (needs the user's approval): see `RELEASE.md`.

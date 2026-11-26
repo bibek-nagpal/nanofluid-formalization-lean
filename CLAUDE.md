@@ -31,6 +31,11 @@ and figures are the original research materials).
 3. Each headline theorem carries a docstring citing the paper item (e.g. "Proposition 1").
 4. Commit at meaningful checkpoints on branch `lean-formalization`; each commit must build.
 5. Keep `PROGRESS.md` current: what is done, what is in progress, the next step, obstacles.
+6. Every `.lean` file uses the module system (Palomar and Lean Pool require it): the Apache
+   header (`Copyright (c) 2026 Bibek Nagpal …`), then `module`, `public import …`, a `/-! … -/`
+   module docstring, and `@[expose] public section`. No `set_option` in library files.
+7. `Challenge.lean` (Mathlib-only imports) and `Solution.lean` must stay in sync; adding a
+   theorem there means updating `comparator.json`.
 
 ## Layout
 - `NanofluidFormal/Closures.lean` — Section 4 algebra (closure limits, orientation threshold).
@@ -54,6 +59,11 @@ and figures are the original research materials).
 - `NanofluidFormal/FastMode.lean` — asymptotics of the fast mode (reduction of order).
 - `NanofluidFormal/ShiftedSelected.lean` — `hermiteH`, Prop. 5(1) for every S, 0 ≤ μ < 2.
 - `NanofluidFormal/CriticalValue.lean` — Prop. 5(2): positivity, first resonance μ = 2.
+- `NanofluidFormal/HermiteAll.lean` — Hermite functions of every order; Prop. 5(1),(2) for every μ ≥ 0.
+- `NanofluidFormal/StartupSpectral.lean` — Prop. 4, stationary part (L²_ρ eigenvalues, ground state).
+- `NanofluidFormal/KummerBasis.lean` — Kummer function, Kummer's equation, Kummer basis (Prop. 2(a)).
+- `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — Palomar registration files.
+- `README.md`, `RELEASE.md`, `AI_DISCLOSURE.md`, `LICENSE` (Apache-2.0), `release/` — release material.
 - `Upstream/` — Mathlib-style contribution candidates (separate Lake library `Upstream`).
 - `CONTRIBUTIONS.md`, `UPSTREAM.md` — strengthenings/new proofs; upstream status and checklist.
 - `NanofluidFormal.lean` — root import file.

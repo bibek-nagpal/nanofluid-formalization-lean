@@ -25,6 +25,7 @@ Each entry names the Lean declaration that certifies it. All declarations listed
 | Prop. 2(a) slow mode; Prop. 3(1)–(3) | `\|r\| + \|r'\| ≤ Ke^{-cξ}`, `F ∈ C¹[0,∞)` | `F' → 1` and `r = O(ξ⁻¹)` (`Drift`); any real `μ` | `slow_limit`, `exists_slow_mode`, `prop3_selected`, `prop3_truncation` |
 | Prop. 2(a) fast mode | `\|r\| + \|r'\| ≤ Ke^{-cξ}` | `Drift` gives `H_f ∼ Cx^{μ-1}e^{-ε∫F}`; `r ∈ L¹` gives the Gaussian form | `fast_asymptotics`, `fast_asymptotics_gauss` |
 | Prop. 5(2), positivity of `H_sel` | `S = 0` | any `S ≥ 0` | `prop5_positive` |
+| Prop. 4, eigenvalues and comparison | `\|r\| + \|r'\| ≤ Ke^{-cξ}`, `F ∈ C¹` | `Drift` (`F' → 1`, `r = O(ξ⁻¹)`) | `prop4_eigen`, `prop4_ground` |
 
 None of these changes the meaning of the paper's results; they show that some hypotheses are
 there for convenience of exposition rather than necessity.
@@ -57,6 +58,26 @@ there for convenience of exposition rather than necessity.
   solution, not only for the closed-form expression (`prop5_S0_ge_one` with `NuStar_neg`). The first
   resonance `μ_c = 2` is proved on the ODE side: the fast mode `ξe^{-εξ²/2}` vanishes at the wall
   (`prop5_resonance_two`).
+- **Prop. 5(1) for every `μ ≥ 0` and every `S`** (`prop5_selected_all`). The Hermite function `H_ν`
+  of every real order is defined explicitly (`hermite`), with `H_ν' = 2νH_{ν-1}` and
+  `H_ν(0) = 2^ν√π/Γ((1-ν)/2)` proved. At `S = 0` the resonance set is exactly `{2, 4, 6, …}`, and
+  `Nu_*` equals the closed form off it (`prop5_S0_all`).
+- **New observation: `Nu_* = 0` at every odd `μ` for `S = 0`.** The paper mentions only `μ = 1`.
+  The reason is that the even Kummer solution `E` is itself the fast mode at odd `μ`
+  (`kummer_slow`).
+- **Prop. 4, stationary part, without spectral theory.** Four statements are proved by ODE
+  arguments alone:
+  - eigenvalues in `L²_ρ` are exactly the `q` with `H_f(0) = 0`, and they are simple
+    (`prop4_eigen`);
+  - given a positive eigenfunction, `q₁` is the lowest eigenvalue;
+  - `H_sel > 0` for `q < q₁`, and every selected solution changes sign for `q > q₁`;
+  - `⟨H_sel, φ₁⟩_ρ = φ₁'(0)/(q₁ - q)` (`prop4_ground`).
+
+  For `F = ξ` the spectrum is exactly `{2kε}`, and the sign change holds for every `μ > 2`
+  (`prop4_S0`). This completes Prop. 5(2) on the ODE side.
+- **Prop. 2(a), Kummer basis.** Kummer's function is constructed as a power series. Its ODE is
+  proved, `E` and `O` are shown to form a basis, and the paper's claim about which slow components
+  vanish is proved (`kummer_basis`, `kummer_slow`).
 - **Prop. 5(3).** Existence and uniqueness of the reversal threshold `μ*` is proved for every
   `A₆/D > 0`, not only for the three quoted values (`exists_unique_threshold`,
   `reversal_threshold`).
@@ -78,6 +99,10 @@ there for convenience of exposition rather than necessity.
 | Prop. 3, general drift | `H_L = α_L H_s + β_L H_f` with both asymptotics | only the limit functional `Λ(H) = lim x^μH` is used: `ker Λ` is the fast line, and `Λ(H_L)` fixes `H_L` |
 | Prop. 2(a), fast mode | asymptotics of Kummer `U` | reduction of order `H_s∫_ξ^∞ e^{-εΦ}/H_s²` and a Laplace tail estimate by comparison functions (`laplace_tail`) |
 | Prop. 5(1), `1 ≤ μ < 2` | `H_ν' = 2νH_{ν-1}` | the fast solution for `μ` is the derivative of the fast solution for `μ − 1` |
+| Prop. 5(1), every `μ` | Hermite functions, `H_ν' = 2νH_{ν-1}`, `H_ν(0)` from tables | `H_ν` for `ν ≥ 1` by the three-term recurrence, starting from the integral representation; `H_ν(0)` from Legendre's duplication formula and the recurrence; the Nusselt formula by induction on `⌊μ⌋` |
+| Prop. 4, eigenvalues | self-adjointness, compact resolvent, unitary map to `L²` | directly in `L²_ρ`: `ρH_f² ≤ Ce^{-ξ}`, while `ρH² ≥ c > 0` for a nonzero slow amplitude (`Φ ≥ ξ²/2 + O(ξ)`) |
+| Prop. 4(2),(3) | the same identity, integrated over `(ξ*, ∞)` | the identity as a derivative, with strict monotonicity of `W = ρ(φ₁'H - φ₁H')` and `W → 0`; no integrals except for `⟨H_sel, φ₁⟩_ρ` |
+| Prop. 2(a), Kummer basis | Kummer-function asymptotics | the slow-component claim follows from the explicit fast solution and `H_ν(0)` |
 
 ## 4. Issues in the literature
 
@@ -102,4 +127,6 @@ there for convenience of exposition rather than necessity.
 | `GlobalODE.linear_second_order_unique` | uniqueness for `H'' + pH' + qH = 0` with continuous coefficients | Mathlib has Grönwall-based uniqueness for first-order systems only. | Short corollary; could be added to the upstream file. |
 | `SlowMode.two_scale`, `FastMode.laplace_tail` | convergence with explicit error for `w'' + aw' + bw = 0` with `a ≳ x`, `x²b` bounded; `∫_x^∞ g ∼ g/c` for `g' = -cg` | No counterpart found. | Possible later contributions after restating with `IsEquivalent`. |
 | `AsymptoticComparison.lean`, `ModeBounds.lean`, `FlatDecay.lean` | asymptotic comparison (Lemma 1), growth bound for `w'' = mw` (Lemma 2), forced linear decay, decay from a differential inequality | No direct Mathlib counterpart found. | Possible later contributions; they need generalisation (e.g. to `IsBigO` forms) before review. |
-| `HermiteSelected.lean` | Hermite function of negative order by an integral representation; Hermite ODE; `M(s,0) = ½Γ((s+1)/2)` | Mathlib has Hermite *polynomials* only. | Candidate after extension to all orders (via the recurrence). |
+| `HermiteSelected.lean`, `HermiteAll.lean` | Hermite functions of every real order (integral representation and recurrence), `H_ν' = 2νH_{ν-1}`, `H_ν(0) = 2^ν√π/Γ((1-ν)/2)` | Mathlib has Hermite *polynomials* only; no PR on Hermite functions of non-integer order or parabolic cylinder functions found (search 2026-11-26). | **Candidate.** Before review it needs: the standard normalization `D_ν`; the ODE `y'' - 2zy' + 2νy = 0` for every order; and agreement with `Polynomial.hermite` at integer `ν`. |
+| `KummerBasis.lean` | Kummer's `M(a,b,z)` (`b > 0`) as a real power series; termwise derivative; Kummer's equation | The pinned Mathlib has the generalized *regularized* hypergeometric function `Complex.regularizedHGFun` (PR #41980), with convergence and analyticity but no differential equation. | **Candidate:** Kummer's equation for `regularizedHGFun {a} {b}`. This needs a bridge `M(a,b,z) = Γ(b) · regularizedHGFun {a} {b} z`, not yet proved. The termwise-derivative lemma `hasDerivAt_psum` duplicates what `HasFPowerSeriesOnBall` gives and is not proposed. |
+| `StartupSpectral.lean` | Sturm comparison with a positive ground state via `W = ρ(φ'H - φH')`; `L²_ρ` characterization of eigenvalues | No Sturm–Liouville or ODE oscillation theory in Mathlib or in open PRs ("Sturm" hits are polynomial Sturm sequences). | Possible later contribution in a general Sturm–Liouville form. |
