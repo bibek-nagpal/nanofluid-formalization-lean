@@ -14,3 +14,6 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "NanofluidFormal"
+
+[[lean_lib]]
+name = "Upstream"

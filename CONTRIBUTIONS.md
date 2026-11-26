@@ -1,0 +1,86 @@
+# What the formalization adds to the paper
+
+This file lists every place where the Lean development:
+- weakens an assumption of the paper;
+- strengthens or extends a conclusion;
+- gives a proof different from the paper's;
+- confirms or refines an issue in the literature;
+- produces mathematics that may be reusable outside this project.
+
+Each entry names the Lean declaration that certifies it. All declarations listed are audited in
+`scripts/Audit.lean` (standard axioms only, no `sorry`).
+
+## 1. Weakened assumptions (same conclusion, fewer hypotheses)
+
+| Paper item | Paper assumes | Lean proves it from | Declaration |
+|---|---|---|---|
+| Prop. 1 | `F(0) ≥ 0`, `F' ≥ 0`, `F' ≢ 0` (so `F ∈ C¹`) | `F` continuous, nondecreasing and non-constant on `[0,∞)`, `F(0) ≥ 0`; no differentiability of `F` | `prop1_flat`, `prop1_curved` |
+| Lemma 1 | `c, h₀ ∈ C¹` | `c, h₀` continuous, `h₀/c` differentiable; `y` merely differentiable | `asym_comparison` |
+| Lemma 2 | `m` continuous | no continuity of `m` | `growth_bound` |
+| Prop. 2(a), decay of every solution | `F = ξ + δ + r` with `\|r\| + \|r'\| ≤ Ke^{-cξ}` | only `F/ξ → 1`, `F' → 1` | `prop2a_tendsto` |
+| Prop. 2(b) | `F ∈ C²[0,∞)`, `F∞ > 0` | `F∞ > 0` not needed | `prop2b_envelope`, `prop2b_tendsto` |
+| Prop. 2(c) | `F ∈ C¹` | `F` differentiable | `prop2c` |
+| Prop. 6(b) | `F' → 1` and `F'' → 0` | `F' → 1` only; equations only on `(0,∞)` | `prop6b` |
+| Prop. 7 | `B ≥ 0` | any `B` | `prop7_flat`, `prop7_curved` |
+
+None of these changes the meaning of the paper's results; they show that some hypotheses are
+there for convenience of exposition rather than necessity.
+
+## 2. Strengthened or newly established conclusions
+
+- **Prop. 2, non-uniqueness, all three cases** (`prop2a_family`, `prop2b_family`,
+  `prop2c_family`). The paper's closing sentence of Prop. 2 ("`Nu` takes every real value") needs
+  existence of solutions with arbitrary `H'(0)`. The paper takes this for granted. Here it is
+  proved from a global existence theorem.
+- **Prop. 2(b), uniqueness ingredient.** A nontrivial solution has positive energy at every point.
+  This needs uniqueness for the linear initial value problem, which the paper uses implicitly;
+  it is proved (`eq_zero_of_zero_at`), and so is `F' → 0` from `F'' ∈ L¹` and `F → F∞`
+  (`SheetFlow.deriv_tendsto`).
+- **Prop. 5(1), `S = 0`, `0 ≤ μ < 1`.** The closed form is derived from an explicit selected
+  solution (`selected_solution`). The paper's proof uses Hermite functions without specifying
+  them. Here an integral representation is fixed and Hermite's equation is proved for it
+  (`hermite_ode`).
+- **Prop. 3(1), (2) for `F = ξ`, `S = 0`, `0 ≤ μ < 1`.** Uniqueness of the selected solution is
+  proved with explicit two-sided bounds `H ≍ ξ^{μ-1}e^{-εξ²/2}` (`selected_problem`), and so is
+  convergence of truncations. Here the error term is explicit: `Nu_L − Nu_sel = D/I(L)` with
+  `I(L) ≥ L` (`truncation_converges`).
+- **Prop. 5(3).** Existence and uniqueness of the reversal threshold `μ*` is proved for every
+  `A₆/D > 0`, not only for the three quoted values (`exists_unique_threshold`,
+  `reversal_threshold`).
+- **Obs. 4** is made quantitative. The printed and derived equations differ by exactly
+  `2A₁κFF'/R³ + A₄Gr(H'' + H'/R − H' − H/R)`, so a solution of the parent equations can satisfy
+  the printed one only where `A₁κFF' = 0` (`printed_sub_derived`, `printed_inconsistent`).
+
+## 3. Proofs that differ from the paper's
+
+| Result | Paper's proof | Lean proof |
+|---|---|---|
+| Lemma 1 | l'Hôpital's rule | comparison functions `ηN ± W` that are eventually monotone; no l'Hôpital |
+| Prop. 2(a), decay | Kummer-function asymptotics of both modes plus a contraction argument | energy decay, then `Z = H' + (q/(εF))H = O(ξ⁻³)` (`decay_forced`), then a differential inequality for `H²` (`tendsto_zero_of_diff_ineq`); no special functions |
+| Prop. 5(3), monotonicity of `g` | series for `ψ(1−μ/2) − ψ((1−μ)/2)` | only log-convexity of `Γ` and `ψ(x+1) = ψ(x) + 1/x`, which give the half-shift series by telescoping with a vanishing tail |
+| Prop. 5(1) | Hermite functions `H_ν`, `H_ν' = 2νH_{ν−1}` | integral representation, differentiation under the integral sign and one integration by parts |
+| Prop. 3(1) (`F = ξ`) | mode decomposition `α_L H_s + β_L H_f` | Wronskian `W = W(0)e^{-εξ²/2}` and two-sided integral bounds; no slow mode is constructed |
+| Prop. 3(2) (`F = ξ`) | asymptotics of both modes | reduction of order: the truncated solution is `H(1 − I(ξ)/I(L))` in closed form |
+
+## 4. Issues in the literature
+
+- **No errors were found in the paper's formalized results.** Every proof in scope was re-derived.
+  Numerical checks of quoted values were also redone; for example `Nu* = 1.434` at `μ = 2.5`,
+  `ε = D = 1` was recomputed as `√2·Γ(−1/4)/Γ(−3/4) = 1.43398`.
+- **Sandeep et al. (2026), printed closure (paper's Obs. 1)** — confirmed formally: the printed
+  closure tends to `α = 1 + h/(2a) ≠ 1` as `φ → 0` (`printed_closure_limit`), so it cannot
+  describe a vanishing particle concentration.
+- **Sandeep et al. (2026), printed pressure-free equation (paper's Obs. 4)** — confirmed formally
+  and made quantitative (see §2).
+- **Sandeep et al. (2026), source and far-field conditions** — the paper's Props. 6 and 7, which
+  show that the published formulation admits no solution with the stated far-field behaviour, are
+  formalized under weaker hypotheses (see §1).
+
+## 5. Reusable mathematics and its upstream status
+
+| Development | Content | Related Mathlib work (checked 2026-11-26) | Assessment |
+|---|---|---|---|
+| `Upstream/Mathlib/Analysis/ODE/GlobalExistence.lean` (from `GlobalODE.lean`) | global existence on `[a,b]` and `[a,∞)` for time-dependent fields that are Lipschitz uniformly on compact time intervals; linear systems `x' = A(t)x + b(t)` | Mathlib has only local Picard–Lindelöf. Open PR #44680 treats autonomous globally Lipschitz fields (a global flow); open PR #26413 constructs maximal solutions. Neither covers time-dependent fields. | **Upstream candidate.** Written in Mathlib style (module system, `IsIntegralCurveOn`); see `UPSTREAM.md`. |
+| `Digamma.lean` | real `ψ = Γ'/Γ`: recurrence, monotonicity, continuity, half-shift series and its monotonicity | Open PR #43556 adds `Real.digamma` with the recurrences, `Real.monotoneOn_digamma`, `abs_digamma_sub_log_le` and the full Gauss series. | **Not proposed separately**: largely duplicated by #43556. After that merges, rebase `Digamma.lean` on `Real.digamma`; the half-shift results could then be contributed as short corollaries of Gauss' series. |
+| `AsymptoticComparison.lean`, `ModeBounds.lean`, `FlatDecay.lean` | asymptotic comparison (Lemma 1), growth bound for `w'' = mw` (Lemma 2), forced linear decay, decay from a differential inequality | No direct Mathlib counterpart found. | Possible later contributions; they need generalisation (e.g. to `IsBigO` forms) before review. |
+| `HermiteSelected.lean` | Hermite function of negative order by an integral representation; Hermite ODE; `M(s,0) = ½Γ((s+1)/2)` | Mathlib has Hermite *polynomials* only. | Candidate after extension to all orders (via the recurrence). |

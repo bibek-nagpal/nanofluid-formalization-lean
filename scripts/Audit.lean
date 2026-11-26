@@ -1,4 +1,5 @@
 import NanofluidFormal
+import Upstream
 /-! Axiom audit: every headline theorem must depend only on `propext`, `Classical.choice`,
 `Quot.sound`. Run with `lake env lean scripts/Audit.lean`. -/
 open Nanofluid
@@ -97,3 +98,7 @@ open Nanofluid
 #print axioms Exact.growth_of_pos
 #print axioms Exact.truncSol_spec
 #print axioms Exact.truncation_converges
+-- Upstream candidate (Mathlib style): global existence for time-dependent Lipschitz ODEs
+#print axioms ODE.exists_isIntegralCurveOn_Icc_of_lipschitzWith
+#print axioms ODE.exists_isIntegralCurveOn_Ici_of_lipschitzWith
+#print axioms ODE.exists_isIntegralCurveOn_Ici_linear
