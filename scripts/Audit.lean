@@ -102,3 +102,15 @@ open Nanofluid
 #print axioms ODE.exists_isIntegralCurveOn_Icc_of_lipschitzWith
 #print axioms ODE.exists_isIntegralCurveOn_Ici_of_lipschitzWith
 #print axioms ODE.exists_isIntegralCurveOn_Ici_linear
+-- Slow and fast modes, Prop. 3 for a general drift F = xi + delta + r
+#print axioms Nanofluid.SlowMode.slow_limit
+#print axioms Nanofluid.SlowMode.slow_limit_ne_zero
+#print axioms Nanofluid.SlowMode.Drift.of_exp
+#print axioms Nanofluid.GlobalODE.linear_second_order_unique
+#print axioms Nanofluid.SelectedGeneral.wronskian_ne_zero
+#print axioms Nanofluid.SelectedGeneral.exists_slow_mode
+#print axioms Nanofluid.SelectedGeneral.fast_mode
+#print axioms Nanofluid.SelectedGeneral.prop3_selected
+#print axioms Nanofluid.SelectedGeneral.prop3_truncation
+#print axioms Nanofluid.SelectedGeneral.prop3_nusselt
+#print axioms Nanofluid.SelectedGeneral.prop3_resonance

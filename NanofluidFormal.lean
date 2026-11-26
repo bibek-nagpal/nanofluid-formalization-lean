@@ -16,3 +16,5 @@ import NanofluidFormal.FlatDecay
 import NanofluidFormal.HermiteSelected
 import NanofluidFormal.SelectedUniqueness
 import NanofluidFormal.Truncation
+import NanofluidFormal.SlowMode
+import NanofluidFormal.SelectedGeneral
