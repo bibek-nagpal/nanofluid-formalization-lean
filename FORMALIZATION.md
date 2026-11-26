@@ -11,6 +11,7 @@ Every headline theorem depends only on Lean's three standard axioms (`propext`,
 cd formalization
 lake exe cache get          # prebuilt Mathlib (Lean v4.36.0, Mathlib v4.36.0)
 lake build                  # builds all of NanofluidFormal
+lake build Upstream Solution     # Mathlib candidate; Palomar solution (proves Challenge.lean)
 lake env lean scripts/Audit.lean   # prints the axioms of every headline theorem
 ```
 The toolchain is pinned in `lean-toolchain` and the Mathlib commit in `lake-manifest.json`.

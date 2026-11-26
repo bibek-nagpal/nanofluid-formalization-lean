@@ -1,4 +1,14 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.PropTwoB
+public import NanofluidFormal.GlobalODE
+
+/-!
 The non-uniqueness conclusion of `paper/main.tex`, Proposition 2, for the curved geometries:
 
   "In each case every solution tends to zero. Hence `H(∞) = 0` imposes nothing: the solutions with
@@ -8,8 +18,8 @@ For the curved stretching sheet (case (b)) and the curved stagnation flow (case 
 for every prescribed `N ∈ ℝ` there is a solution with `H(0) = 1`, `H(∞) = 0` and `-D H'(0) = N`.
 Existence comes from `GlobalODE.exists_linear_second_order`; decay from Props. 2(b), 2(c).
 -/
-import NanofluidFormal.PropTwoB
-import NanofluidFormal.GlobalODE
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

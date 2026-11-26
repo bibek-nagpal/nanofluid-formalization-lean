@@ -1,4 +1,15 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import Mathlib.Analysis.ODE.ExistUnique
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Topology.Order.Compact
+
+/-!
 Global existence for ODEs that are uniformly Lipschitz in the state variable.
 
 Mathlib's Picard–Lindelöf theorem (`IsPicardLindelof`, `ODE.exists_eq_forall_mem_Icc_hasDerivWithinAt`)
@@ -16,9 +27,8 @@ file proves:
 
 These statements are independent of the physical problem and are natural Mathlib material.
 -/
-import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Topology.Order.Compact
+
+@[expose] public section
 
 open Set Metric Filter Topology
 open scoped NNReal

@@ -17,3 +17,9 @@ name = "NanofluidFormal"
 
 [[lean_lib]]
 name = "Upstream"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

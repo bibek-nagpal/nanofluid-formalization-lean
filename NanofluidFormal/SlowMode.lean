@@ -1,4 +1,13 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.FlatDecay
+
+/-!
 The slow mode of the flat source equation `H'' + εF H' + εμ H = 0` (paper, Prop. 2(a) and the
 limit functional behind Prop. 3), for a general drift `F = ξ + δ + r`.
 
@@ -15,7 +24,8 @@ fixed large `X` (`slow_limit_ne_zero`), so the limit functional is not identical
 Hypotheses: `F' → 1` and `F - ξ - δ = O(ξ⁻¹)`. The paper assumes `|r| + |r'| ≤ Ke^{-cξ}`, which
 implies both (`Drift.of_exp`).
 -/
-import NanofluidFormal.FlatDecay
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

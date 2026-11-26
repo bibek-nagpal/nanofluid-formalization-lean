@@ -1,4 +1,13 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.FarField
+
+/-!
 Formalization of `paper/main.tex`, Proposition 6(b): the curved stagnation formulation with a
 uniform free stream has no solution when `M = 0` and `Gr ξ H = o(ln ξ)`.
 
@@ -6,7 +15,8 @@ Proof (as in the paper): with `y = F''` the tangential equation reads `y' + c y 
 `c = (A₂ + A₁κF)/(A₂R) → A₁κ/A₂` and `h ∼ h₀ = 2κA₁ ln ξ/(A₂ ξ)` (using Proposition 6(a)).
 Lemma 1 gives `F'' ∼ h₀/c ∼ 2 ln ξ/ξ`, hence `F' ≳ (ln ξ)²/2 → ∞`, contradicting `F' → 1`.
 -/
-import NanofluidFormal.FarField
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

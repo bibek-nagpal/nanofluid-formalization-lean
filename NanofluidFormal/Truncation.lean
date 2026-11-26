@@ -1,4 +1,13 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.SelectedUniqueness
+
+/-!
 Proposition 3(2) for `F = ξ`, `S = 0`, `0 ≤ μ < 1`: finite-domain truncations converge to the
 selected solution.
 
@@ -8,7 +17,8 @@ and since `H ≤ e^{-εξ²/2}` gives `I(L) ≥ L → ∞`:
 * `Nu_L = -D H_L'(0) = Nu_sel + D/I(L) → Nu_sel`;
 * `H_L → H` and `H_L' → H'` uniformly on every `[0, X]`.
 -/
-import NanofluidFormal.SelectedUniqueness
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set Real Asymptotics
 

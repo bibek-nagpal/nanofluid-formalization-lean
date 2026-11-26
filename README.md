@@ -18,12 +18,14 @@ depend only on `propext`, `Classical.choice` and `Quot.sound` (`scripts/Audit.le
 
 ## Build
 
-Requires [elan](https://github.com/leanprover/elan). The toolchain (Lean `v4.36.0`) and Mathlib
+On machines with < 16 GB RAM a parallel build can fail with "failed to read file …olean"; build
+module by module instead (see `PROGRESS.md`). Requires [elan](https://github.com/leanprover/elan). The toolchain (Lean `v4.36.0`) and Mathlib
 (`v4.36.0`) are pinned in `lean-toolchain` and `lake-manifest.json`.
 
 ```
 lake exe cache get                 # prebuilt Mathlib
-lake build                         # the library NanofluidFormal (and Upstream)
+lake build                         # the library NanofluidFormal (default target)
+lake build Upstream Solution       # the Mathlib candidate and the Palomar solution
 lake env lean scripts/Audit.lean   # axioms of every headline theorem
 ```
 

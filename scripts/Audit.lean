@@ -1,5 +1,14 @@
+/-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
 import NanofluidFormal
 import Upstream
+import Solution
+
 /-! Axiom audit: every headline theorem must depend only on `propext`, `Classical.choice`,
 `Quot.sound`. Run with `lake env lean scripts/Audit.lean`. -/
 open Nanofluid
@@ -158,3 +167,10 @@ open Nanofluid
 #print axioms Kummer.isSol_kO
 #print axioms Kummer.kummer_basis
 #print axioms Kummer.kummer_slow
+-- Palomar challenge statements (Solution.lean)
+#print axioms NanofluidChallenge.fast_mode
+#print axioms NanofluidChallenge.selected_problem
+#print axioms NanofluidChallenge.eigenvalue_iff
+#print axioms NanofluidChallenge.ground_state_comparison
+#print axioms NanofluidChallenge.exact_selected
+#print axioms NanofluidChallenge.eigenvalues_linear

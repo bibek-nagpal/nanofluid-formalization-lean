@@ -1,4 +1,14 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.SelectedGeneral
+public import Mathlib.MeasureTheory.Integral.ExpDecay
+
+/-!
 The fast mode of the flat source equation `H'' + εFH' + εμH = 0` for a general drift
 (paper, Prop. 2(a)): every nontrivial solution with `H = o((ξ+δ)^{-μ})` satisfies
   `H_f = C x^{μ-1} e^{-εΦ(ξ)} (1 + o(1))`,  `H_f' = -ε x H_f (1 + o(1))`,
@@ -12,8 +22,8 @@ tail `∫_ξ^∞ g` is `∼ g/c` with `c = -g'/g = εF + 2H_s'/H_s ∼ εx` (`la
 monotone comparison functions, without l'Hôpital). Every fast solution is a multiple of `G`
 (`SelectedGeneral.fast_mode`).
 -/
-import NanofluidFormal.SelectedGeneral
-import Mathlib.MeasureTheory.Integral.ExpDecay
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real MeasureTheory
 

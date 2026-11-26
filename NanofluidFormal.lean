@@ -1,26 +1,33 @@
-import NanofluidFormal.Closures
-import NanofluidFormal.SensitivityBound
-import NanofluidFormal.SensitivityPaper
-import NanofluidFormal.AsymptoticComparison
-import NanofluidFormal.FarField
-import NanofluidFormal.PressureNonexistence
-import NanofluidFormal.ExactSelected
-import NanofluidFormal.ModeBounds
-import NanofluidFormal.PropTwoB
-import NanofluidFormal.PressureElimination
-import NanofluidFormal.GlobalODE
-import NanofluidFormal.PropTwoFamily
-import NanofluidFormal.Digamma
-import NanofluidFormal.ExactThreshold
-import NanofluidFormal.FlatDecay
-import NanofluidFormal.HermiteSelected
-import NanofluidFormal.SelectedUniqueness
-import NanofluidFormal.Truncation
-import NanofluidFormal.SlowMode
-import NanofluidFormal.SelectedGeneral
-import NanofluidFormal.ShiftedSelected
-import NanofluidFormal.CriticalValue
-import NanofluidFormal.FastMode
-import NanofluidFormal.HermiteAll
-import NanofluidFormal.StartupSpectral
-import NanofluidFormal.KummerBasis
+/-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.Closures
+public import NanofluidFormal.SensitivityBound
+public import NanofluidFormal.SensitivityPaper
+public import NanofluidFormal.AsymptoticComparison
+public import NanofluidFormal.FarField
+public import NanofluidFormal.PressureNonexistence
+public import NanofluidFormal.ExactSelected
+public import NanofluidFormal.ModeBounds
+public import NanofluidFormal.PropTwoB
+public import NanofluidFormal.PressureElimination
+public import NanofluidFormal.GlobalODE
+public import NanofluidFormal.PropTwoFamily
+public import NanofluidFormal.Digamma
+public import NanofluidFormal.ExactThreshold
+public import NanofluidFormal.FlatDecay
+public import NanofluidFormal.HermiteSelected
+public import NanofluidFormal.SelectedUniqueness
+public import NanofluidFormal.Truncation
+public import NanofluidFormal.SlowMode
+public import NanofluidFormal.SelectedGeneral
+public import NanofluidFormal.ShiftedSelected
+public import NanofluidFormal.CriticalValue
+public import NanofluidFormal.FastMode
+public import NanofluidFormal.HermiteAll
+public import NanofluidFormal.StartupSpectral
+public import NanofluidFormal.KummerBasis

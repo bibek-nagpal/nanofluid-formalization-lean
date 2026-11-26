@@ -1,4 +1,15 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.HermiteSelected
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import NanofluidFormal.AsymptoticComparison
+
+/-!
 Uniqueness of the selected solution (Proposition 3(1) for `F = ξ`, `S = 0`, `0 ≤ μ < 1`):
 the selected problem `H'' + εξH' + μεH = 0`, `H(0) = 1`, `H = o(ξ^{-μ})` has exactly one solution
 on `[0, ∞)`, namely the Hermite-integral solution of `HermiteSelected.lean`.
@@ -8,9 +19,8 @@ Proof: two-sided bounds `c z^{μ-1} ≤ K(z) ≤ Γ(1-μ)(2z)^{μ-1}` give
 `W = HG' - H'G` equals `W(0)e^{-εξ²/2}`, so `(G/H)' = W(0)e^{-εξ²/2}/H² ≳ W(0)ξ^{2-2μ}e^{εξ²/2}`,
 whence `|G| ≳ ξ^{-μ}` unless `W(0) = 0`; and `W(0) = 0` forces `G ≡ 0`.
 -/
-import NanofluidFormal.HermiteSelected
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import NanofluidFormal.AsymptoticComparison
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set Real Asymptotics
 

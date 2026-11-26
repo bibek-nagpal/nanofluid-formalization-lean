@@ -1,4 +1,14 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.HermiteAll
+public import NanofluidFormal.FastMode
+
+/-!
 Proposition 4 of the paper (start-up selection): the stationary (Sturm–Liouville) part, for a
 general drift `F = ξ + δ + r` (hypotheses `SlowMode.Drift`).
 
@@ -23,8 +33,8 @@ Not formalized: that `T` is self-adjoint with purely discrete spectrum (in parti
 a ground state for a general drift), and the parabolic statements (convergence of the start-up
 solution, growth for `q > q₁`), which need semigroup theory. See `FORMALIZATION.md`.
 -/
-import NanofluidFormal.HermiteAll
-import NanofluidFormal.FastMode
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real MeasureTheory
 

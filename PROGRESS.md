@@ -51,6 +51,11 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   fall back to `rw [div_add_div …, div_eq_div_iff …]; ring` or `linear_combination`.
 - `rw [abs_mul]` can see through `set` definitions; give explicit arguments.
 - Occasional transient "failed to read file …olean" errors (Defender locking); just rerun.
+- Since the module-system conversion, a parallel `lake build` of everything can fail with many
+  "failed to read file …olean(.private)" errors (memory pressure). Build module by module:
+  `for m in $(grep "^public import" NanofluidFormal.lean | sed "s/public import //"); do lake build $m; done`.
+- Module system: imports are not transitive through Mathlib's private imports; add the specific
+  `public import` (e.g. `Mathlib.Analysis.Calculus.Deriv.Mul` for `HasDerivAt.const_mul`).
 
 ## Log
 - 2026-11-25: environment set up; branch `lean-formalization`. Formalized Section 4,

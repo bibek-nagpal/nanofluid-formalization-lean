@@ -1,4 +1,14 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.SelectedGeneral
+public import NanofluidFormal.HermiteSelected
+
+/-!
 Proposition 5(1) of the paper for every shift `S` (W1 with `λ = 1`, `F = ξ + S`), `0 ≤ μ < 2`.
 
 For `0 ≤ μ < 1` the selected solution is
@@ -18,8 +28,8 @@ Nusselt number is the closed form `√(2cD) Γ(1-μ/2)/Γ((1-μ)/2)` (`prop5_S0_
 Uniqueness of the selected solution comes from the general-drift theory
 (`SelectedGeneral.prop3_selected`, with `δ = S`), which needs no asymptotics of Hermite functions.
 -/
-import NanofluidFormal.SelectedGeneral
-import NanofluidFormal.HermiteSelected
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

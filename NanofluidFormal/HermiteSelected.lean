@@ -1,4 +1,18 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.ExactSelected
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+/-!
 Derivation of the closed form of Proposition 5 for `S = 0` on the positive-flux branch
 `0 ≤ μ < 1`, from an integral representation of the Hermite function `H_{μ-1}`:
 
@@ -12,12 +26,8 @@ its Nusselt number is the closed form `NuStar` of `ExactSelected.lean`:
 
 Not proved here: that a solution with `H(0) = 1` and `H = o(ξ^{-μ})` is unique (Proposition 3(1)).
 -/
-import NanofluidFormal.ExactSelected
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.MeasureTheory.Integral.Gamma
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set Real Asymptotics
 

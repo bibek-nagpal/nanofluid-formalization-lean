@@ -1,4 +1,15 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.PropTwoFamily
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+/-!
 Proposition 2(a), decay part (flat stagnation flow): every solution of
 `H'' + εF H' + qH = 0` with `F/ξ → 1`, `F' → 1`, `ε, q > 0` tends to zero; together with global
 existence, the solutions with `H(0) = 1`, `H(∞) = 0` realise every value of `Nu = -D H'(0)`.
@@ -10,9 +21,8 @@ proof that needs neither special functions nor the exponential approach `F - ξ 
    (`decay_forced`, a general comparison lemma);
 3. `(H²)' ≤ -(μ₀/ξ) H² + O(ξ⁻³)` forces `H² → 0` (`tendsto_zero_of_diff_ineq`).
 -/
-import NanofluidFormal.PropTwoFamily
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

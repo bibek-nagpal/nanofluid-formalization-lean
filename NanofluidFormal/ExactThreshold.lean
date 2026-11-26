@@ -1,4 +1,14 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.ExactSelected
+public import NanofluidFormal.Digamma
+
+/-!
 Formalization of `paper/main.tex`, Proposition 5(3) (conductivity reversal at fixed `B`), for the
 closed form `Nu* = √(2A₅Pr D) Γ(1-μ/2)/Γ((1-μ)/2)` (`S = 0`) of `ExactSelected.lean`.
 
@@ -11,8 +21,8 @@ prove
 The quoted numerical values `μ* = 0.3967, 0.3198, 0.2546` are not formalized.
 As in `ExactSelected.lean`, the closed form itself is taken as a definition.
 -/
-import NanofluidFormal.ExactSelected
-import NanofluidFormal.Digamma
+
+@[expose] public section
 
 open Filter Topology Set Real
 

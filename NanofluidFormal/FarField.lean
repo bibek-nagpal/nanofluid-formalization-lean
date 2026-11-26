@@ -1,11 +1,21 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.AsymptoticComparison
+
+/-!
 Formalization of `paper/main.tex`, Section 6: Proposition 6 (curved stagnation flow with a
 uniform free stream) and Proposition 7 (free-stream sources).
 
 Notation: `R = ξ + κ`. All hypotheses on solutions are imposed on `(0, ∞)` only, which is weaker
 than requiring a classical solution on `[0, ∞)`.
 -/
-import NanofluidFormal.AsymptoticComparison
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

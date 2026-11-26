@@ -1,4 +1,15 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.HermiteAll
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.SpecificLimits.Normed
+
+/-!
 The Kummer-function basis of Proposition 2(a) for `F = ξ`.
 
 Kummer's function `M(a, b, z) = Σ (a)_n / ((b)_n n!) z^n` (`kummer`) is defined as a power series
@@ -10,9 +21,8 @@ equation `z M'' + (b - z) M' - a M = 0` (`kummer_ode`). With `X = εξ²/2`:
   `μ ∈ {2, 4, 6, …}` (`kummer_slow`), as stated in the paper. The proof uses the explicit fast
   solution `e^{-εξ²/2} H_{μ-1}(√(ε/2) ξ)` and `H_ν(0) = 2^ν √π/Γ((1-ν)/2)` (`HermiteAll`).
 -/
-import NanofluidFormal.HermiteAll
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.SpecificLimits.Normed
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

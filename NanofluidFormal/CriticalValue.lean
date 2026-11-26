@@ -1,4 +1,13 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.ShiftedSelected
+
+/-!
 Proposition 5(2) of the paper, ODE part, for `F = ξ + S`:
 * for `S ≥ 0` and `0 ≤ μ < 2` the selected solution exists and is positive on `[0, ∞)`
   (`prop5_positive`); the paper states positivity for `S = 0`;
@@ -10,7 +19,8 @@ Proposition 5(2) of the paper, ODE part, for `F = ξ + S`:
 The spectral statement of Proposition 4 (that the resonances are the Dirichlet eigenvalues of
 `T = -d²/dξ² + V`) is not formalized; see `FORMALIZATION.md`.
 -/
-import NanofluidFormal.ShiftedSelected
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

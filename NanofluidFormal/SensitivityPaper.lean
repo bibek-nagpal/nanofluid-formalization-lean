@@ -1,4 +1,13 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.SensitivityBound
+
+/-!
 Paper-facing statements of Proposition 1 and Corollary 1 (`paper/main.tex`, Section 3), for the
 flat limit and for the curved stretching sheet, starting from the boundary-value problem
 
@@ -9,7 +18,8 @@ with `H(0) = 1`, `H(∞) = 0`, `D = A₆ + Ra`, `Nu = -D H'(0)`.  The flow `F` i
 depend on `A₆`), continuous, nondecreasing and non-constant on `[0, ∞)` with `F(0) ≥ 0`; this is
 implied by the paper's hypotheses `F(0) ≥ 0`, `F' ≥ 0`, `F' ≢ 0`.  We write `c = A₅ Pr > 0`.
 -/
-import NanofluidFormal.SensitivityBound
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology Real intervalIntegral
 

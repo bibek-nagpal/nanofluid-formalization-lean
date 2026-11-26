@@ -1,4 +1,20 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+
+/-!
 Formalization of `paper/main.tex`, Section 4 ("Conductivity closures, orientation and
 shape rankings").
 
@@ -7,13 +23,8 @@ All closures are written for the ratio `k_nf / k_f`, with
 and `φ` the volume fraction.  Every closure considered is a ratio of two affine functions of
 `φ`, so dilute coefficients are derivatives of such ratios at `φ = 0`.
 -/
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 open Filter Topology
 

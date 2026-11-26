@@ -1,4 +1,14 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.CriticalValue
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+
+/-!
 Hermite functions `H_ν` of every real order, and Proposition 5(1),(2) of the paper for every
 `μ ≥ 0` (`F = ξ + S`).
 
@@ -16,8 +26,8 @@ every `S` (`prop5_selected_all`). At `S = 0` the resonances are exactly `μ ∈ 
 `q_k = 2kε`, and off them the Nusselt number is the closed form `√(2cD) Γ(1-μ/2)/Γ((1-μ)/2)`
 (`prop5_S0_all`).
 -/
-import NanofluidFormal.CriticalValue
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

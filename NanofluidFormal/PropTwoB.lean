@@ -1,4 +1,15 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.ModeBounds
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+/-!
 Formalization of `paper/main.tex`, Proposition 2(b) (curved stretching sheet):
 
   Let `F ∈ C²[0,∞)` with `F(0) ≥ 0`, `F' ≥ 0`, `F → F∞` and `F'' ∈ L¹`, and
@@ -11,9 +22,8 @@ Proof (as in the paper): `H = e^{-Ψ} w` gives `w'' + Q w = 0`, `Q = q - p²/4 -
 energy `𝓕 = w'² + Q w²` satisfies `𝓕' = Q' w²` and `|𝓕'| ≤ (2/q)|Q'| 𝓕` once `Q ≥ q/2`;
 `|Q'|` has the integrable majorant `(1 + 2/κ)(εF' + A/R²) + ε|F''|`.
 -/
-import NanofluidFormal.ModeBounds
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real MeasureTheory
 

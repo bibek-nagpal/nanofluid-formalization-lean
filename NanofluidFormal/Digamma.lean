@@ -1,4 +1,17 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.RealDeriv
+
+/-!
 The real digamma function `ψ = Γ'/Γ` on `(0, ∞)`.
 
 Mathlib provides `Complex.digamma` but no real-variable theory.  We prove, without any series
@@ -14,11 +27,8 @@ manipulation of `Γ` itself:
 
 These are general facts about the digamma function, independent of the physical application.
 -/
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
-import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.RealDeriv
+
+@[expose] public section
 
 open Filter Topology Set Real
 

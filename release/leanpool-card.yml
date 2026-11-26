@@ -1,0 +1,46 @@
+# DRAFT entry for LeanPool/projects.yml (Lean Pool, Vilin97/lean-pool). Not submitted.
+- slug: nanofluid-selection
+  title: "Selection, resonance and start-up in nanofluid boundary-layer energy equations"
+  entry_module: LeanPool.NanofluidFormal
+  authors:
+    - "Bibek Nagpal"
+  source:
+    url: "TODO: public URL or arXiv id of the paper"
+  status: verified
+  provenance: AI
+  summary: >-
+    Formalization of a paper on ODE boundary-value problems in boundary-layer heat transfer:
+    slow and fast modes, the selected problem and its truncations, Dirichlet eigenvalues and
+    ground-state comparison, exact selected solutions via Hermite functions of every real
+    order, and the Kummer basis.
+  branch: "Analysis (ordinary differential equations, special functions)"
+  msc:
+    - "34B40"
+    - "34B24"
+    - "33C15"
+  tags:
+    - ode
+    - boundary-value-problem
+    - sturm-liouville
+    - hermite-functions
+    - kummer-function
+  main_declarations:
+    - Nanofluid.SelectedGeneral.prop3_selected
+    - Nanofluid.Spectral.prop4_eigen
+    - Nanofluid.Spectral.prop4_ground
+    - Nanofluid.HermiteAll.prop5_selected_all
+    - Nanofluid.HermiteAll.prop5_S0_all
+    - Nanofluid.Kummer.kummer_slow
+  main_results:
+    - declaration: Nanofluid.SelectedGeneral.prop3_selected
+      informal: "The selected problem has a solution iff the fast mode does not vanish at the wall; it is then unique."
+    - declaration: Nanofluid.Spectral.prop4_eigen
+      informal: "Resonances are exactly the Dirichlet eigenvalues in L^2(e^{eps Phi}); they are simple."
+    - declaration: Nanofluid.Spectral.prop4_ground
+      informal: "With a positive ground state: q1 is the lowest eigenvalue, the selected solution is positive below q1 and changes sign above it."
+    - declaration: Nanofluid.HermiteAll.prop5_selected_all
+      informal: "For F = xi + S and every mu >= 0, the selected solution and its Nusselt number in terms of Hermite functions."
+    - declaration: Nanofluid.HermiteAll.prop5_S0_all
+      informal: "For F = xi: resonances mu in {2,4,...}; otherwise Nu = sqrt(2cD) Gamma(1-mu/2)/Gamma((1-mu)/2)."
+    - declaration: Nanofluid.Kummer.kummer_slow
+      informal: "The Kummer basis E, O; the slow component of E (resp. O) vanishes iff mu is odd (resp. even and positive)."

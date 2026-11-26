@@ -1,4 +1,13 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.SlowMode
+
+/-!
 Proposition 3 of the paper (the selected problem and what truncation imposes) for a general drift
 `F = ξ + δ + r` satisfying `Drift` (`F' → 1`, `r = O(ξ⁻¹)`), and the mode structure of
 Proposition 2(a) at the level of the limit functional.
@@ -16,7 +25,8 @@ used:
   to `H_sel + C(H_s - H_s(0)H_sel)` (`prop3_truncation`), so `Nu_L` converges
   (`prop3_nusselt`); if `H_f(0) = 0` and `C = 0`, `|H_L'(0)| → ∞` (`prop3_resonance`).
 -/
-import NanofluidFormal.SlowMode
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

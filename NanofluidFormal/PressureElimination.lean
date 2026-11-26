@@ -1,4 +1,18 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+
+/-!
 Formalization of `paper/main.tex`, Observation 4 (pressure elimination).
 
 From the radial equation `P' = A₁F'²/R` and the tangential equation `2κP/R = G`, the pressure
@@ -7,12 +21,8 @@ We also prove that the pressure-free equation printed in Sandeep et al. (2026), 
 consequence of the parent equations: any solution of the parent system that also satisfies the
 printed equation at a point (with `A₄ Gr = 0`) has `F F' = 0` there.
 -/
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 open Filter Topology Set
 

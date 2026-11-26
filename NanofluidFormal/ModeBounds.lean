@@ -1,8 +1,18 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import NanofluidFormal.FarField
+
+/-!
 Formalization of `paper/main.tex`, Appendix A: Lemma 2 (growth bound) and Proposition 2(c)
 (curved stagnation flow with a temperature-proportional source: every solution decays).
 -/
-import NanofluidFormal.FarField
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

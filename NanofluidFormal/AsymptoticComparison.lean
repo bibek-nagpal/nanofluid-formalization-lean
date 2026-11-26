@@ -1,4 +1,23 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+
+/-!
 Formalization of `paper/main.tex`, Lemma 1 (asymptotic comparison):
 
   Let `c, h₀` be `C¹` on `[ξ₀, ∞)` with `c > 0`, `∫^∞ c = ∞`, `h₀ ≠ 0` and `(h₀/c)' = o(h₀)`.
@@ -9,17 +28,8 @@ The formal version is slightly more general: only continuity of `c, h₀` and di
 differentiable.  The proof is by comparison: with `E = ∫ c`, `N = e^E h₀/c`, `W = e^E y - N`, the
 functions `4ηN ± W` are eventually nondecreasing, and `N → ∞`.
 -/
-import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Inv
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
+
+@[expose] public section
 
 open Filter Topology Set Asymptotics Real
 

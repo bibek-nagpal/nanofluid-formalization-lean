@@ -1,0 +1,54 @@
+# Palomar / mathlib-initiative metadata, format v0.4. DRAFT: fields marked TODO need the
+# maintainer's confirmation before submission (see RELEASE.md).
+version: v0.4
+project:
+  name: "Selection, resonance and start-up in nanofluid boundary-layer energy equations"
+  description: >-
+    A Lean 4 / Mathlib formalization of the mathematical results of the paper "Reliability of
+    particle-shape rankings in nanofluid boundary-layer models". For the energy equation
+    H'' + eps F H' + eps mu H = 0 on [0, infinity), with a drift F = xi + delta + r(xi):
+    every solution has a slow component (xi+delta)^(-mu) with a well-defined amplitude, and the
+    solutions with zero slow amplitude form one line (the fast mode). The selected problem
+    H(0) = 1, H = o((xi+delta)^(-mu)) is solvable exactly when the fast mode does not vanish at the
+    wall, and its truncations converge to it in C^1 on compact sets. Resonances are exactly the
+    Dirichlet eigenvalues in the weighted space L^2(e^(eps Phi)), and they are simple. Comparison
+    with a positive ground state gives positivity of the selected solution below the first
+    eigenvalue and a sign change above it. For F = xi + S the selected solution is given by
+    Hermite functions of every real order (defined and studied here). For S = 0 the resonances are
+    mu in {2, 4, 6, ...}, and the Nusselt number has the closed form
+    sqrt(2cD) Gamma(1 - mu/2) / Gamma((1 - mu)/2). The Kummer-function basis M(mu/2, 1/2, -X),
+    xi M((mu+1)/2, 3/2, -X) is also formalized. Supporting infrastructure includes global
+    existence for linear ODEs, a real digamma function, and the sensitivity bound for the
+    Nusselt number.
+  authors:
+    - "Bibek Nagpal"
+  responsible_maintainers:
+    - "Bibek Nagpal"
+  license: Apache-2.0
+classification:
+  arxiv:            # TODO confirm against taxonomies/arxiv-categories.json
+    - math.CA
+    - physics.flu-dyn
+  msc2020:          # TODO confirm against taxonomies/msc2020-codes.json
+    - 34B40
+    - 34E05
+    - 34B24
+    - 33C15
+    - 76D10
+    - 80A19
+automation:
+  methods:
+    - method: agent
+      tool_setup: "Claude Code (Anthropic) agent, Claude Opus family models, Lean 4 + Mathlib"
+      notes: >-
+        Statements and proofs were produced by the AI agent under the direction of the
+        maintainer. Correctness is checked by the Lean kernel. Faithfulness to the paper was
+        self-assessed by the agent (FORMALIZATION.md); see AI_DISCLOSURE.md.
+review:
+  status: agent-reviewed
+  notes: "No independent human review yet (TODO before submission)."
+sources:
+  - title: "Reliability of particle-shape rankings in nanofluid boundary-layer models"
+    type: paper
+    relationship: formalizes
+    # TODO: add arXiv identifier / URL once the paper is public

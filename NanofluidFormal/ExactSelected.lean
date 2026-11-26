@@ -1,4 +1,15 @@
 /-
+Copyright (c) 2026 Bibek Nagpal. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bibek Nagpal
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+
+/-!
 Consequences of the closed form of Proposition 5 for `S = 0` (`paper/main.tex`, Eq. (5.4)):
 
   `Nu*(μ) = √(2 A₅ Pr D) · Γ(1 - μ/2) / Γ((1 - μ)/2)`.
@@ -11,9 +22,8 @@ deduces from it with the Gamma function alone: the sign structure in Proposition
 entire function `1/Γ` at `0`; we prove it as a limit, so it does not rely on Mathlib's
 convention `Γ(0) = 0`.
 -/
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+
+@[expose] public section
 
 open Filter Topology Real
 
