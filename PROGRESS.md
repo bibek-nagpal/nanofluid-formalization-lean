@@ -18,8 +18,15 @@
 | Prop. 5(3) | `elasticity_fixedB`, `gfun_strictMonoOn`, `exists_unique_threshold`, `reversal_threshold` | `ExactThreshold.lean` | done (numerical μ* values not formalized) |
 | Props. 6, 7 | `prop6a`, `prop6b`, `prop7_flat`, `prop7_curved` | `FarField.lean`, `PressureNonexistence.lean` | done |
 | Prop. 3(1),(2) for F = ξ, S = 0, μ < 1 | `selected_problem`, `truncation_converges` | `SelectedUniqueness.lean`, `Truncation.lean` | done |
-| Prop. 2(a) mode asymptotics, Prop. 3 for general F, Prop. 3(3) | — | — | next targets |
-| Prop. 4 | — | — | out of reach (spectral theory) |
+| Prop. 2(a) slow mode, limit functional (general drift) | `slow_limit`, `slow_limit_ne_zero`, `exists_slow_mode` | `SlowMode.lean`, `SelectedGeneral.lean` | done |
+| Prop. 2(a) fast mode (general drift) | `fast_mode`, `fast_asymptotics`, `fast_asymptotics_gauss` | `SelectedGeneral.lean`, `FastMode.lean` | done |
+| Prop. 3(1)–(3) for general drift | `prop3_selected`, `prop3_truncation`, `prop3_nusselt`, `prop3_resonance` | `SelectedGeneral.lean` | done |
+| Linear ODE uniqueness (infrastructure) | `linear_second_order_unique`, `wronskian_ne_zero` | `GlobalODE.lean`, `SelectedGeneral.lean` | done |
+| Prop. 5(1), every S, 0 ≤ μ < 2 | `hermiteH`, `prop5_selected`, `prop5_selected_ge_one`, `prop5_S0_ge_one` | `ShiftedSelected.lean` | done |
+| Prop. 5(2), positivity and first resonance | `prop5_positive`, `prop5_resonance_two` | `CriticalValue.lean` | done |
+| Upstream candidate (Mathlib style) | `ODE.exists_isIntegralCurveOn_Icc_of_lipschitzWith`, `…_Ici_…`, `…_Ici_linear` | `Upstream/Mathlib/Analysis/ODE/GlobalExistence.lean` | done, see `UPSTREAM.md` |
+| Prop. 5 for μ ≥ 2; Kummer basis | — | — | not formalized (see `FORMALIZATION.md`) |
+| Prop. 4 | — | — | out of reach (spectral theory, parabolic evolution) |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 
 ## Hypotheses made explicit or weakened
@@ -51,11 +58,15 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   Prop. 2(a) decay (direct proof); real digamma theory; Prop. 5(3); Hermite integral
   representation and the derived closed form for S = 0.
 
+- 2026-11-26 (later): Mathlib-style upstream file for global ODE existence (`Upstream/`,
+  `UPSTREAM.md`), `CONTRIBUTIONS.md`. Slow and fast modes and Prop. 3(1)–(3) for a general drift.
+  Prop. 5(1) for every S and 0 ≤ μ < 2 (Hermite functions of order ν < 1). Prop. 5(2):
+  positivity for S ≥ 0 and the first resonance μ = 2.
+
 ## Next steps
-1. (Done 2026-11-26: uniqueness of the selected solution and truncation convergence for F = ξ.)
-   Plan: the Wronskian `W = H G' - H'G` satisfies `W' = -εξW`, so `(G/H)' = G'(0)e^{-εξ²/2}/H²`.
-   Two-sided bounds `c z^{μ-1} ≤ K(z) ≤ Γ(1-μ)(2z)^{μ-1}` (elementary: `K(z) ≥ e^{-3}∫₀^{1/z} t^{-μ}`,
-   and `K(z) ≤ ∫ t^{-μ}e^{-2tz}`) then give `|G| ≳ ξ^{-μ}` unless `G'(0) = 0`.
-2. Construct the slow and fast modes for general `F = ξ + δ + r` (Levinson-type contraction), giving
-   Prop. 2(a) asymptotics and Prop. 3.
-3. Extend the Hermite integral beyond `μ < 1` via the recurrence `H_{ν+1} = 2zH_ν - H_ν'`.
+1. Prop. 5 for `μ ≥ 2`: iterate the derivative trick (the fast solution for `μ + n` is the
+   `n`-th derivative of the one for `μ`), and define `hermiteH` for all `ν` by the recurrence.
+2. Upstream: add `linear_second_order_unique` to the Mathlib file; refactor `Digamma.lean` onto
+   `Real.digamma` once PR #43556 is merged.
+3. Prop. 4 would need self-adjoint Schrödinger operators with compact resolvent on `L²(0, ∞)`;
+   check Mathlib's progress on unbounded operators first.

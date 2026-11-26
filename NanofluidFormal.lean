@@ -18,3 +18,6 @@ import NanofluidFormal.SelectedUniqueness
 import NanofluidFormal.Truncation
 import NanofluidFormal.SlowMode
 import NanofluidFormal.SelectedGeneral
+import NanofluidFormal.ShiftedSelected
+import NanofluidFormal.CriticalValue
+import NanofluidFormal.FastMode

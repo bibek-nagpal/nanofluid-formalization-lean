@@ -22,6 +22,9 @@ Each entry names the Lean declaration that certifies it. All declarations listed
 | Prop. 2(c) | `F ∈ C¹` | `F` differentiable | `prop2c` |
 | Prop. 6(b) | `F' → 1` and `F'' → 0` | `F' → 1` only; equations only on `(0,∞)` | `prop6b` |
 | Prop. 7 | `B ≥ 0` | any `B` | `prop7_flat`, `prop7_curved` |
+| Prop. 2(a) slow mode; Prop. 3(1)–(3) | `\|r\| + \|r'\| ≤ Ke^{-cξ}`, `F ∈ C¹[0,∞)` | `F' → 1` and `r = O(ξ⁻¹)` (`Drift`); any real `μ` | `slow_limit`, `exists_slow_mode`, `prop3_selected`, `prop3_truncation` |
+| Prop. 2(a) fast mode | `\|r\| + \|r'\| ≤ Ke^{-cξ}` | `Drift` gives `H_f ∼ Cx^{μ-1}e^{-ε∫F}`; `r ∈ L¹` gives the Gaussian form | `fast_asymptotics`, `fast_asymptotics_gauss` |
+| Prop. 5(2), positivity of `H_sel` | `S = 0` | any `S ≥ 0` | `prop5_positive` |
 
 None of these changes the meaning of the paper's results; they show that some hypotheses are
 there for convenience of exposition rather than necessity.
@@ -44,6 +47,16 @@ there for convenience of exposition rather than necessity.
   proved with explicit two-sided bounds `H ≍ ξ^{μ-1}e^{-εξ²/2}` (`selected_problem`), and so is
   convergence of truncations. Here the error term is explicit: `Nu_L − Nu_sel = D/I(L)` with
   `I(L) ≥ L` (`truncation_converges`).
+- **Prop. 3(2),(3), general drift.** For large `L`, the truncated problem has a *unique*
+  solution, and the convergence is in `C¹` on every `[0, T]` (`prop3_truncation`). In the
+  resonant case, "they do not converge" is sharpened to `|H_L'(0)| → ∞` (`prop3_resonance`).
+- **Prop. 5(1) for every `S`, `0 ≤ μ < 2`.** The paper's Hermite formula for `Nu_*` is proved with
+  an explicit definition of `H_ν` for `ν < 1` (`hermiteH`). For `μ < 1` the non-resonance condition
+  `H_ν(x_S) ≠ 0` always holds (`prop5_selected`, `prop5_selected_ge_one`).
+- **Prop. 5(2) on `(1, 2)`.** `Nu_* < 0` is proved for the Nusselt number of the actual selected
+  solution, not only for the closed-form expression (`prop5_S0_ge_one` with `NuStar_neg`). The first
+  resonance `μ_c = 2` is proved on the ODE side: the fast mode `ξe^{-εξ²/2}` vanishes at the wall
+  (`prop5_resonance_two`).
 - **Prop. 5(3).** Existence and uniqueness of the reversal threshold `μ*` is proved for every
   `A₆/D > 0`, not only for the three quoted values (`exists_unique_threshold`,
   `reversal_threshold`).
@@ -61,6 +74,10 @@ there for convenience of exposition rather than necessity.
 | Prop. 5(1) | Hermite functions `H_ν`, `H_ν' = 2νH_{ν−1}` | integral representation, differentiation under the integral sign and one integration by parts |
 | Prop. 3(1) (`F = ξ`) | mode decomposition `α_L H_s + β_L H_f` | Wronskian `W = W(0)e^{-εξ²/2}` and two-sided integral bounds; no slow mode is constructed |
 | Prop. 3(2) (`F = ξ`) | asymptotics of both modes | reduction of order: the truncated solution is `H(1 − I(ξ)/I(L))` in closed form |
+| Prop. 2(a), slow mode (general drift) | Kummer asymptotics / contraction | energy `w² + ξ²w'²` for `w = x^μH`, then `decay_forced` and a monotone sandwich (`two_scale`); no fixed-point argument |
+| Prop. 3, general drift | `H_L = α_L H_s + β_L H_f` with both asymptotics | only the limit functional `Λ(H) = lim x^μH` is used: `ker Λ` is the fast line, and `Λ(H_L)` fixes `H_L` |
+| Prop. 2(a), fast mode | asymptotics of Kummer `U` | reduction of order `H_s∫_ξ^∞ e^{-εΦ}/H_s²` and a Laplace tail estimate by comparison functions (`laplace_tail`) |
+| Prop. 5(1), `1 ≤ μ < 2` | `H_ν' = 2νH_{ν-1}` | the fast solution for `μ` is the derivative of the fast solution for `μ − 1` |
 
 ## 4. Issues in the literature
 
@@ -82,5 +99,7 @@ there for convenience of exposition rather than necessity.
 |---|---|---|---|
 | `Upstream/Mathlib/Analysis/ODE/GlobalExistence.lean` (from `GlobalODE.lean`) | global existence on `[a,b]` and `[a,∞)` for time-dependent fields that are Lipschitz uniformly on compact time intervals; linear systems `x' = A(t)x + b(t)` | Mathlib has only local Picard–Lindelöf. Open PR #44680 treats autonomous globally Lipschitz fields (a global flow); open PR #26413 constructs maximal solutions. Neither covers time-dependent fields. | **Upstream candidate.** Written in Mathlib style (module system, `IsIntegralCurveOn`); see `UPSTREAM.md`. |
 | `Digamma.lean` | real `ψ = Γ'/Γ`: recurrence, monotonicity, continuity, half-shift series and its monotonicity | Open PR #43556 adds `Real.digamma` with the recurrences, `Real.monotoneOn_digamma`, `abs_digamma_sub_log_le` and the full Gauss series. | **Not proposed separately**: largely duplicated by #43556. After that merges, rebase `Digamma.lean` on `Real.digamma`; the half-shift results could then be contributed as short corollaries of Gauss' series. |
+| `GlobalODE.linear_second_order_unique` | uniqueness for `H'' + pH' + qH = 0` with continuous coefficients | Mathlib has Grönwall-based uniqueness for first-order systems only. | Short corollary; could be added to the upstream file. |
+| `SlowMode.two_scale`, `FastMode.laplace_tail` | convergence with explicit error for `w'' + aw' + bw = 0` with `a ≳ x`, `x²b` bounded; `∫_x^∞ g ∼ g/c` for `g' = -cg` | No counterpart found. | Possible later contributions after restating with `IsEquivalent`. |
 | `AsymptoticComparison.lean`, `ModeBounds.lean`, `FlatDecay.lean` | asymptotic comparison (Lemma 1), growth bound for `w'' = mw` (Lemma 2), forced linear decay, decay from a differential inequality | No direct Mathlib counterpart found. | Possible later contributions; they need generalisation (e.g. to `IsBigO` forms) before review. |
 | `HermiteSelected.lean` | Hermite function of negative order by an integral representation; Hermite ODE; `M(s,0) = ½Γ((s+1)/2)` | Mathlib has Hermite *polynomials* only. | Candidate after extension to all orders (via the recurrence). |

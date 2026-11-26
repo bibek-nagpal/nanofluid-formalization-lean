@@ -114,3 +114,16 @@ open Nanofluid
 #print axioms Nanofluid.SelectedGeneral.prop3_truncation
 #print axioms Nanofluid.SelectedGeneral.prop3_nusselt
 #print axioms Nanofluid.SelectedGeneral.prop3_resonance
+-- Prop. 5(1) for every S, 0 <= mu < 2 (Hermite functions of order nu < 1)
+#print axioms Nanofluid.Shifted.hermiteH_of_neg
+#print axioms Nanofluid.Shifted.prop5_selected
+#print axioms Nanofluid.Shifted.prop5_selected_ge_one
+#print axioms Nanofluid.Shifted.prop5_S0_ge_one
+-- Prop. 5(2): positivity and first resonance; fast-mode asymptotics (general drift)
+#print axioms Nanofluid.Critical.prop5_positive
+#print axioms Nanofluid.Critical.prop5_resonance_two
+#print axioms Nanofluid.FastMode.laplace_tail
+#print axioms Nanofluid.FastMode.fast_model
+#print axioms Nanofluid.FastMode.fast_asymptotics
+#print axioms Nanofluid.FastMode.fast_asymptotics_gauss
+#print axioms Nanofluid.FastMode.integrableOn_rem_of_exp

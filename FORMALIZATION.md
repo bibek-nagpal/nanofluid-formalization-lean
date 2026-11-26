@@ -124,8 +124,10 @@ existence time `1/(2K+1)` that does not depend on the initial point:
   in `t`, a solution exists on all of `[a, b]`;
 - `exists_hasDerivWithinAt_Ici`: if there is a Lipschitz bound on every `[a, T]`, a solution
   exists on `[a, ∞)` (glued using uniqueness);
-- `exists_linear_second_order`: `H'' + pH' + qH = 0` with `p, q` continuous on `[a, ∞)` has a
-  solution for any `H(a)`, `H'(a)`.
+- `exists_linear_second_order`, `linear_second_order_unique`: `H'' + pH' + qH = 0` with `p, q`
+  continuous on `[a, ∞)` has a unique solution for any `H(a)`, `H'(a)`.
+- A version in Mathlib style (module system, `IsIntegralCurveOn`) is in
+  `Upstream/Mathlib/Analysis/ODE/GlobalExistence.lean`; see `UPSTREAM.md`.
 
 ### Observation 4 (pressure elimination): `PressureElimination.lean`
 - `pressure_elimination`: the radial equation `P' = A₁F'²/R` and the tangential equation
@@ -162,9 +164,9 @@ differentiates `Γ` term by term.
   - so `g(μ*) = A₆/D` has a unique root `μ* ∈ (0, 1)`, and a higher conductivity lowers `Nu*`
     iff `μ > μ*`.
 
-The results in `ExactSelected.lean` are stated for the closed form. On `0 ≤ μ < 1` that formula
-is now *derived* as the Nusselt number of an explicit selected solution. On `1 ≤ μ < 2` it is
-still taken from the paper.
+The results in `ExactSelected.lean` are stated for the closed form. On `0 ≤ μ < 2` that formula
+is now *derived* as the Nusselt number of the unique selected solution (`selected_solution`,
+`selected_problem`, `prop5_S0_ge_one`).
 
 ### Proposition 3 for `F = ξ`, `S = 0`, `0 ≤ μ < 1`: `SelectedUniqueness.lean`, `Truncation.lean`
 - `selected_problem` (Prop. 3(1)): the selected problem `H(0) = 1`, `H = o(ξ^{-μ})` has exactly
@@ -176,8 +178,56 @@ still taken from the paper.
   `I = ∫₀^ξ e^{-εt²/2}/H²` solves the truncated problem `H_L(0) = 1`, `H_L(L) = 0`. Moreover
   `-D H_L'(0) = Nu_sel + D/I(L) → Nu_sel`, and `H_L → H`, `H_L' → H'` uniformly on every `[0, X]`
   (`I(L) ≥ L`).
-- Not proved here: uniqueness of `H_L` on `[0, L]`, Prop. 3(3) (prescribed far-field amplitude),
-  and the general drift `F = ξ + δ + r`.
+- Uniqueness of `H_L`, Prop. 3(3) and the general drift are proved in the next section.
+
+### Propositions 2(a) and 3 for a general drift `F = ξ + δ + r`: `SlowMode.lean`, `SelectedGeneral.lean`, `FastMode.lean`
+Hypotheses (`Drift`): `F` continuous on `[0, ∞)` and differentiable on `(0, ∞)`, `F' → 1`, and
+`r = F - ξ - δ = O(ξ⁻¹)`. The paper's `|r| + |r'| ≤ Ke^{-cξ}` implies these (`Drift.of_exp`).
+Write `x = ξ + δ` and `μ = q/ε`. A solution is a pair `(H, H')` on `[0, ∞)`, with one-sided
+derivatives at `0` (`IsSol`).
+- **Slow limit** (`slow_limit`): for every solution, `ℓ = lim x^μ H` exists and
+  `x^{μ+1}H' → -μℓ`, for every real `μ`. Proof: `w = x^μ H` satisfies `w'' + aw' + bw = 0` with
+  `a ∼ εξ` and `ξ²b` bounded. The energy `w² + ξ²w'²` grows by at most a factor `e^{(1+B)/X}`
+  (`energy_bound`), so `w` is bounded. Then `w' = O(ξ⁻²)` (`decay_forced`), and a monotone
+  sandwich gives the limit with an explicit error bound (`two_scale`). The error bound shows that
+  `ℓ ≠ 0` for data `w(X) ≠ 0`, `w'(X) = 0` at a fixed large `X` (`slow_limit_ne_zero`).
+- **Slow mode** (`exists_slow_mode`): a solution with `H_s = x^{-μ}(1 + o(1))` and
+  `H_s' = -μx^{-μ-1}(1 + o(1))`.
+- **Fast mode** (`fast_mode`): there is a nontrivial solution with `H = o(x^{-μ})`, and the
+  solutions with this property form a line. Asymptotics (`fast_asymptotics`):
+  `H_f = C x^{μ-1} e^{-ε∫₀^ξ F}(1 + o(1))` and `H_f' = -εxH_f(1 + o(1))`. If `r` is integrable
+  (`fast_asymptotics_gauss`, implied by the paper's hypothesis, `integrableOn_rem_of_exp`), then
+  `H_f = C' x^{μ-1}e^{-εx²/2}(1 + o(1))`, which is the paper's statement. Proof: reduction of order,
+  `H_f ∝ H_s ∫_ξ^∞ e^{-εΦ}/H_s²`, with a Laplace-type tail estimate (`laplace_tail`).
+- **Prop. 3(1)** (`prop3_selected`): the selected problem `H(0) = 1`, `H = o(x^{-μ})` has a
+  solution iff `H_f(0) ≠ 0`, and the solution is then unique, `H_sel = H_f/H_f(0)`.
+- **Prop. 3(2), (3)** (`prop3_truncation`, `prop3_nusselt`): if `H_f(0) ≠ 0`, then for large `L`
+  the problem on `[0, L]` with `H(0) = 1`, `H(L) = C x_L^{-μ}` has exactly one solution. These
+  solutions converge in `C¹` on every `[0, T]` to `H_sel + C(H_s - H_s(0)H_sel)`, and `Nu_L`
+  converges. If `H_f(0) = 0` and `C = 0`, then `|H_L'(0)| → ∞` (`prop3_resonance`).
+- The infrastructure needed: uniqueness for linear second-order equations
+  (`GlobalODE.linear_second_order_unique`); Abel's identity in the form that the Wronskian vanishes
+  nowhere if it is nonzero at `0` (`wronskian_ne_zero`); solutions with data prescribed at any point
+  (`FastMode.exists_sol_at`).
+
+### Proposition 5(1),(2) for every `S` and `0 ≤ μ < 2`: `ShiftedSelected.lean`, `CriticalValue.lean`
+- `hermiteH ν z = 2(zK_{-ν}(z) + K_{1-ν}(z))/Γ(1-ν)` for `ν < 1`, with `K_s(z) = ∫₀^∞ t^s e^{-t²-2tz}dt`.
+  For `ν < 0` this is the standard representation `Γ(-ν)⁻¹∫₀^∞ t^{-ν-1}e^{-t²-2tz}dt`
+  (`hermiteH_of_neg`). For `0 ≤ ν < 1` it is the recurrence `H_ν = 2zH_{ν-1} - H_{ν-1}'`.
+- `prop5_selected` (`0 ≤ μ < 1`, any `S`): the selected solution is
+  `e^{-σ²((ξ+S)²-S²)}K_{-μ}(σ(ξ+S))/K_{-μ}(σS)`, `σ = √(ε/2)`, and it is unique. Its Nusselt number
+  is `Nu_* = D[εS - √(2ε)νH_{ν-1}(x_S)/H_ν(x_S)]` with `ν = μ - 1`, exactly the paper's formula.
+- `prop5_selected_ge_one` (`1 ≤ μ < 2`, any `S`): the selected problem is solvable iff
+  `H_ν(x_S) ≠ 0`. It then has the paper's solution and Nusselt formula. The fast solution is the
+  derivative of the fast solution for `μ - 1`.
+- `prop5_S0_ge_one`: at `S = 0`, for `1 < μ < 2`, `Nu_*` *is* the closed form
+  `√(2A₅PrD)Γ(1-μ/2)/Γ((1-μ)/2)`, and it is `0` at `μ = 1`. With `NuStar_neg`, this proves
+  `Nu_* < 0` on `(1, 2)` for the selected solution itself.
+- `prop5_positive`: for `S ≥ 0` and `0 ≤ μ < 2`, `H_sel > 0` (the paper states this for `S = 0`).
+- `prop5_resonance_two`: at `S = 0`, `μ = 2`, the fast solution is `ξe^{-εξ²/2}` and vanishes at
+  the wall. So the selected problem has no solution and truncations diverge: `μ_c = 2` is the first
+  resonance. The identification of resonances with the eigenvalues `q_k` of `T` (Prop. 4) is not
+  formalized.
 
 ## Faithfulness: deviations from the paper's statements
 Every deviation is a **weakening of hypotheses** (a more general theorem) or the explicit
@@ -196,6 +246,11 @@ statement of an implicit physical assumption. No conclusion was weakened.
 | Prop. 6(b) | `F' → 1`, `F'' → 0` | `F' → 1` only (`F'' → 0` is not needed) |
 | Prop. 7 | `B ≥ 0` | not needed (any `B`); `D > 0` and `A₅Pr > 0` made explicit |
 | Props. 6–7 | equations on `[0,∞)` | equations required only on `(0,∞)` |
+| Prop. 2(a) modes, Prop. 3 | `F ∈ C¹[0,∞)`, `\|r\| + \|r'\| ≤ Ke^{-cξ}` | `F` continuous on `[0,∞)`, differentiable on `(0,∞)`, `F' → 1`, `r = O(ξ⁻¹)`; any real `μ`. For the Gaussian form of `H_f`, `r ∈ L¹(0,∞)` |
+| Prop. 3(2),(3) | "the solutions `H_L` exist for large `L`" | existence *and uniqueness* for large `L`; convergence in `C¹` on each `[0, T]` |
+| Prop. 3(2), resonant case | "they do not converge" | `\|H_L'(0)\| → ∞` (for `C = 0`, as in the paper) |
+| Prop. 5(1) | `H_ν` "the Hermite function", whenever `H_ν(x_S) ≠ 0` | `0 ≤ μ < 2` (`ν < 1`), `H_ν` defined explicitly (`hermiteH`); any `S ∈ ℝ` |
+| Prop. 5(2), positivity | `S = 0`, `0 ≤ μ < 2` | `S ≥ 0`, `0 ≤ μ < 2` |
 
 The formal statements use exactly the paper's equations; for example `prop7_curved` uses
 `D(H'' + H'/R) + A₃BrM F'² + (A₁A₆/A₂)(AF' + BH) + A₅Pr(κ/R)FH' = 0`.
@@ -210,18 +265,21 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 ## Limitations: what is not formalized, and why
 | Result | Status | Obstacle |
 |---|---|---|
-| Prop. 2(a), mode asymptotics `H_s ~ x^{-μ}`, `H_f ~ x^{μ-1}e^{-εx²/2}`, Kummer basis | not formalized | needs Kummer `U` asymptotics, or a Levinson-type construction of the two modes |
-| Prop. 3 for general `F = ξ + δ + r`; Prop. 3(3); uniqueness of `H_L` | not formalized | rests on the mode asymptotics of Prop. 2(a) (done here only for `F = ξ`, `S = 0`, `μ < 1`) |
-| Prop. 4 (start-up selection) | not formalized | needs spectral theory of half-line Schrödinger operators and parabolic evolution, absent from Mathlib |
-| Prop. 5(1) for `S > 0` or `μ ≥ 1` | not formalized | Hermite functions beyond the integral representation |
+| Prop. 2(a), Kummer basis `E, O` for `F = ξ` and the vanishing of their slow components | not formalized | Kummer functions are not in Mathlib; the mode structure itself is proved without them |
+| Prop. 4 (start-up selection): discreteness and simplicity of the spectrum of `T`, the identification of eigenvalues with `H_f(0) = 0`, convergence of the start-up problem, the sign identity | not formalized | needs self-adjoint operators on `L²`, compact resolvents (Rellich), and parabolic evolution, none of which are in Mathlib. The ODE facts the paper uses (positivity for `μ < 2` at `S ≥ 0`, first resonance `μ = 2` at `S = 0`) are proved (`prop5_positive`, `prop5_resonance_two`) |
+| Prop. 5(1), (2) for `μ ≥ 2`, and the sign change of `H_sel` for `μ > 2` | not formalized | Hermite functions of order `ν ≥ 1` (the recurrence can be iterated; the sign change needs Prop. 4 or a zero count of `H_ν`) |
+| Remark 2 (curved geometries, Levinson's theorem) | not formalized | a remark, not a proposition; needs Levinson's theorem |
 | Prop. 5(3), numerical values `μ* = 0.3967, 0.3198, 0.2546` | not formalized | rigorous numerical evaluation of `ψ` |
 | Cor. 2 for `S > 0` (`Q_μ > 0`) | **open** | the paper offers numerical evidence only; no proof exists |
 | Prop. 6, existence for `M > 0` | **open** | stated as open in the paper |
 | Numerical tables and benchmarks | out of scope | computations, not theorems |
 
 ## Significance
-The formalized results cover every unconditional theorem of the paper except those resting on
-the mode asymptotics for general drift and on spectral theory (Props. 2(a) modes, 3 for general `F`, 4):
+The formalized results cover every unconditional theorem of the paper except Proposition 4,
+which rests on spectral theory and parabolic evolution, and the Kummer-function remarks:
+- the slow and fast modes for a general drift, and Proposition 3 in full (Props. 2(a), 3);
+- the exact selected solution for every `S` and `0 ≤ μ < 2`, with the paper's Hermite formula
+  for `Nu_*`, positivity, and the first resonance `μ_c = 2` (Prop. 5(1), (2));
 - the source-free sensitivity bound and its finite-difference form (Prop. 1, Cor. 1);
 - the dilute-order orientation criterion and the closure observations (Section 4);
 - decay of every solution and the resulting non-uniqueness of the source problem (Prop. 2,
@@ -231,7 +289,8 @@ the mode asymptotics for general drift and on spectral theory (Props. 2(a) modes
   Cor. 2 at `S = 0`);
 - pressure elimination and the far-field inconsistency theorems (Obs. 4, Props. 6, 7).
 
-Two pieces of general mathematics were developed along the way and are candidates for Mathlib:
-global existence for Lipschitz and linear ODEs (`GlobalODE.lean`) and basic theory of the real
-digamma function (`Digamma.lean`). The asymptotic tools (`AsymptoticComparison.lean`,
+Several pieces of general mathematics were developed along the way. Global existence for
+time-dependent Lipschitz and linear ODEs (`GlobalODE.lean`) has been rewritten as a Mathlib
+contribution (`Upstream/`, `UPSTREAM.md`). The real digamma theory (`Digamma.lean`) overlaps an
+open Mathlib PR. `CONTRIBUTIONS.md` lists every strengthening, weakened hypothesis and new proof. The asymptotic tools (`AsymptoticComparison.lean`,
 `ModeBounds.lean`, `FlatDecay.lean`) are also stated independently of the physical problem.

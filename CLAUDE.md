@@ -49,6 +49,13 @@ and figures are the original research materials).
 - `NanofluidFormal/HermiteSelected.lean` — Hermite integral, derived closed form (Prop. 5(1), S = 0).
 - `NanofluidFormal/SelectedUniqueness.lean`, `Truncation.lean` — Prop. 3(1),(2) for F = ξ, S = 0.
 - `NanofluidFormal/ExactSelected.lean` — Prop. 5(2) / Cor. 2 at S = 0, from the closed form.
+- `NanofluidFormal/SlowMode.lean` — `Drift` hypotheses; limit `lim (ξ+δ)^μ H` (slow mode).
+- `NanofluidFormal/SelectedGeneral.lean` — `IsSol`, Wronskian, fast mode, Prop. 3 for general drift.
+- `NanofluidFormal/FastMode.lean` — asymptotics of the fast mode (reduction of order).
+- `NanofluidFormal/ShiftedSelected.lean` — `hermiteH`, Prop. 5(1) for every S, 0 ≤ μ < 2.
+- `NanofluidFormal/CriticalValue.lean` — Prop. 5(2): positivity, first resonance μ = 2.
+- `Upstream/` — Mathlib-style contribution candidates (separate Lake library `Upstream`).
+- `CONTRIBUTIONS.md`, `UPSTREAM.md` — strengthenings/new proofs; upstream status and checklist.
 - `NanofluidFormal.lean` — root import file.
 - `scripts/Audit.lean` — axiom audit of the headline theorems (add every new headline theorem).
 - `FORMALIZATION.md` — mathematical explanation of what is formalized (the deliverable).
