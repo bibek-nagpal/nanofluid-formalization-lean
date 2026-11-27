@@ -168,3 +168,13 @@ vanishes in `(a, b)` or `v = k u`.
   (`tendsto_div_of_hasDerivWithinAt`). This is a one-sided l'Hôpital-type fact at a common zero,
   which may already exist in Mathlib in another form; check before upstreaming.
 - Lint is clean (41 declarations in `Upstream`), and the axioms are standard.
+
+**Lyapunov's inequality** (`Upstream/Mathlib/Analysis/ODE/Lyapunov.lean`, 2026-11-27).
+`ODE.lyapunov_inequality`: a nontrivial solution of `u'' + q u = 0` with `u(a) = u(b) = 0`
+forces `4 / (b - a) < ∫ₐᵇ |q|`, with strict inequality.
+- The proof uses the mean value theorem at the maximum of `|u|`, then the fundamental theorem of
+  calculus for `u'`.
+- Strictness: equality would make `u` locally constant where `q ≠ 0`.
+- Corollary `ODE.lyapunov_disconjugate`: if `∫ₐᵇ |q| ≤ 4 / (b - a)`, a nontrivial solution has at
+  most one zero in `[a, b]`.
+- Lint is clean (45 declarations in `Upstream`), and the axioms are standard.

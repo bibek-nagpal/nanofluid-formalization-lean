@@ -83,7 +83,7 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   Wronskian identity, uniqueness from any point, simple and isolated zeros, the Sturm comparison
   theorem with equality case, the Sturm separation theorem, π/m oscillation and spacing criteria,
   nonoscillation for Q ≤ 0; Kneser's oscillation theorem (`Kneser.lean`); the Sturm–Picone
-  theorem for variable P via Picone's identity (`SturmPicone.lean`).
+  theorem for variable P via Picone's identity (`SturmPicone.lean`); Lyapunov's inequality (`Lyapunov.lean`).
 
 ## Next steps
 1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of

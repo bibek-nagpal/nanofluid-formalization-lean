@@ -9,3 +9,4 @@ public import Upstream.Mathlib.Analysis.ODE.GlobalExistence
 public import Upstream.Mathlib.Analysis.ODE.Sturm
 public import Upstream.Mathlib.Analysis.ODE.Kneser
 public import Upstream.Mathlib.Analysis.ODE.SturmPicone
+public import Upstream.Mathlib.Analysis.ODE.Lyapunov

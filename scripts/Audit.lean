@@ -188,3 +188,5 @@ open Nanofluid
 #print axioms ODE.tendsto_div_of_hasDerivWithinAt
 #print axioms ODE.hasDerivAt_picone
 #print axioms ODE.sturm_picone
+#print axioms ODE.lyapunov_inequality
+#print axioms ODE.lyapunov_disconjugate
