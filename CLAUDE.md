@@ -62,6 +62,7 @@ and figures are the original research materials).
 - `NanofluidFormal/HermiteAll.lean` — Hermite functions of every order; Prop. 5(1),(2) for every μ ≥ 0.
 - `NanofluidFormal/StartupSpectral.lean` — Prop. 4, stationary part (L²_ρ eigenvalues, ground state).
 - `NanofluidFormal/KummerBasis.lean` — Kummer function, Kummer's equation, Kummer basis (Prop. 2(a)).
+- `NanofluidFormal/StartupEvolution.lean` — Prop. 4(1): spectral gap, energy decay of start-up solutions.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — Palomar registration files.
 - `README.md`, `RELEASE.md`, `AI_DISCLOSURE.md`, `LICENSE` (Apache-2.0), `release/` — release material.
 - `Upstream/` — Mathlib-style contribution candidates (separate Lake library `Upstream`):

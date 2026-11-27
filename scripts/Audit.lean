@@ -190,3 +190,12 @@ open Nanofluid
 #print axioms ODE.sturm_picone
 #print axioms ODE.lyapunov_inequality
 #print axioms ODE.lyapunov_disconjugate
+-- Prop. 4, time-dependent part (StartupEvolution)
+#print axioms ODE.integral_quadratic_nonneg
+#print axioms Evolution.spectral_gap
+#print axioms Evolution.continuousOn_energy
+#print axioms Evolution.hasDerivAt_energy
+#print axioms Evolution.energy_deriv_eq
+#print axioms Evolution.energy_decay
+#print axioms Evolution.prop4_startup
+#print axioms Evolution.prop5_startup_S0

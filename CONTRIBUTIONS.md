@@ -75,6 +75,12 @@ there for convenience of exposition rather than necessity.
 
   For `F = ξ` the spectrum is exactly `{2kε}`, and the sign change holds for every `μ > 2`
   (`prop4_S0`). This completes Prop. 5(2) on the ODE side.
+- **Prop. 4(1), time-dependent part.** Two results are proved without semigroup theory:
+  - the spectral gap `εμ₁ ∫ρG² ≤ ∫ρG'²`, from Picone's inequality with the ground state;
+  - energy decay `‖G(t)‖²_ρ ≤ e^{-2(q₁-q)t}‖G(0)‖²_ρ` for every classical solution on `[0, L]`,
+    uniformly in `L` (`spectral_gap`, `energy_decay`, `prop4_startup`).
+
+  For `F = ξ` this is unconditional (`prop5_startup_S0`).
 - **Prop. 2(a), Kummer basis.** Kummer's function is constructed as a power series. Its ODE is
   proved, `E` and `O` are shown to form a basis, and the paper's claim about which slow components
   vanish is proved (`kummer_basis`, `kummer_slow`).

@@ -178,3 +178,13 @@ forces `4 / (b - a) < ∫ₐᵇ |q|`, with strict inequality.
 - Corollary `ODE.lyapunov_disconjugate`: if `∫ₐᵇ |q| ≤ 4 / (b - a)`, a nontrivial solution has at
   most one zero in `[a, b]`.
 - Lint is clean (45 declarations in `Upstream`), and the axioms are standard.
+
+**Picone's inequality** (`Upstream/Mathlib/Analysis/ODE/PiconeInequality.lean`, 2026-11-27).
+`ODE.integral_quadratic_nonneg`: let `(Pφ')' + Qφ = 0` have a solution `φ > 0` on `(a, b)`; `φ` may
+vanish at the endpoints. Then `∫ₐᵇ (P G'² - Q G²) ≥ 0` for every `C¹` function `G` with
+`G(a) = G(b) = 0`.
+- This is Jacobi's sufficient condition for a minimum in the calculus of variations, and the source
+  of spectral-gap inequalities.
+- The proof is by a monotone primitive, with no improper integrals.
+- It is used for Prop. 4 (`NanofluidFormal/StartupEvolution.lean`).
+- Lint is clean (47 declarations in `Upstream`).

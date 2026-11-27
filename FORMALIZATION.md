@@ -281,6 +281,26 @@ Prop. 3.
   state with `q₁ = 2ε`, and **for every `μ > 2` every selected solution changes sign**. This is the
   sign-change statement of Prop. 5(2).
 
+### Proposition 4 (start-up selection), time-dependent part: `StartupEvolution.lean`
+- `IsSol.toSturm`: the stationary equation is the Sturm–Liouville equation
+  `(ρH')' + εμρH = 0`, with quasi-derivative `ρH'`.
+- `spectral_gap` (**spectral gap**): for a positive ground state with `q₁ = εμ₁`,
+  `εμ₁ ∫₀ᴸ ρG² ≤ ∫₀ᴸ ρG'²` for every `L > 0` and every `C¹` function `G` with
+  `G(0) = G(L) = 0`. The proof is Picone's inequality (`ODE.integral_quadratic_nonneg`,
+  `Upstream/…/PiconeInequality.lean`), so no spectral theory is needed.
+- `IsHeatSolOn`: classical solutions of `G_t = G'' + εFG' + εμG` on `[0, L] × [0, ∞)` with
+  Dirichlet conditions. Regularity is the classical one: `C²` in `ξ`, `C¹` in `t`, and joint
+  continuity of `G` and `G_t`.
+- `energy_deriv_eq`, `hasDerivAt_energy`, `continuousOn_energy`: `E(t) = ∫₀ᴸ ρG(t)²` is continuous
+  on `[0, ∞)` and satisfies `E' = -2∫₀ᴸ ρG_ξ² + 2εμE`. This uses differentiation under the
+  integral sign and integration by parts.
+- `energy_decay` (**Prop. 4(1), rate**): `E(t) ≤ e^{-2(q₁-q)t} E(0)`.
+- `prop4_startup`: for the cold start-up problem on `[0, L]` (`H(t,0) = 1`, `H(t,L) = 0`,
+  `H(0,ξ) = 0`), `‖H(t) - H_L‖²_ρ ≤ e^{-2(q₁-q)t}‖H_L‖²_ρ`, where `H_L` is the stationary truncated
+  solution. The rate does not depend on `L`, and `H_L → H_sel` by `prop3_truncation`.
+- `prop5_startup_S0`: for `F = ξ` the bound holds unconditionally with `q₁ = 2ε`. For `μ < 2` the
+  cold start-up converges, which is the start-up statement of Prop. 5(2).
+
 ### Proposition 2(a), Kummer basis for `F = ξ`: `KummerBasis.lean`
 - `kummer a b z = Σ (a)_n/((b)_n n!) zⁿ` for `b > 0`. It is entire (`kc_entire`, ratio test), and the
   series can be differentiated termwise (`hasDerivAt_psum`, via `hasDerivAt_tsum_of_isPreconnected`).
@@ -333,8 +353,9 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 | Result | Status | Obstacle |
 |---|---|---|
 | Prop. 4: that `T` is self-adjoint with **purely discrete** spectrum, hence existence of a ground state for a general drift | not formalized | needs self-adjoint unbounded operators and compact resolvents (Rellich), which Mathlib lacks. The eigenvalue identification, simplicity, and the comparison with a ground state are proved (`prop4_eigen`, `prop4_ground`); for `F = ξ` the spectrum `{2kε}` is complete (`prop4_S0`) |
-| Prop. 4(1) and the growth in 4(3): convergence of the start-up problem `H_t = H'' + εFH' + qH` to `H_sel` at rate `e^{-(q₁-q)t}`; growth like `e^{(q-q₁)t}` | not formalized | needs existence and uniqueness for the parabolic problem (semigroup theory or eigenfunction expansion), absent from Mathlib |
-| Prop. 5(2) "`H_sel` is the start-up limit" | not formalized | rests on Prop. 4(1) |
+| Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **partly formalized** | proved for every classical solution on truncated domains `[0, L]`, uniformly in `L` (`energy_decay`, `prop4_startup`, `prop5_startup_S0`). Not formalized: existence of classical solutions (parabolic theory); the problem on `[0, ∞)` in `L²_ρ`; `C¹` convergence via parabolic smoothing |
+| Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | not formalized | on `[0, ∞)` the `φ₁`-component evolves as `e^{(q-q₁)t}`. This needs integration by parts on `[0, ∞)` with decay of the start-up solution, i.e. the unbounded-domain theory |
+| Prop. 5(2) "`H_sel` is the start-up limit" | **partly formalized** | `prop5_startup_S0` (truncated domains, classical solutions), combined with `prop3_truncation` |
 | Prop. 5(2) example `Nu_* = 1.434` at `μ = 2.5` | not formalized | numerical evaluation of `Γ(-1/4)/Γ(-3/4)` (`prop5_S0_all` gives the closed form) |
 | Remark 2 (curved geometries, Levinson's theorem) | not formalized | a remark, not a proposition; needs Levinson's theorem |
 | Prop. 5(3), numerical values `μ* = 0.3967, 0.3198, 0.2546` | not formalized | rigorous numerical evaluation of `ψ` |
