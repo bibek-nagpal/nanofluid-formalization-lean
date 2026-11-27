@@ -409,8 +409,30 @@ Compared with the paper: the paper states convergence "in `L²_ρ` and in `C¹` 
 the rate `e^{-(q₁-q)t}`, and growth of `‖H(t) - H_sel‖_ρ` like `e^{(q-q₁)t}` for `q > q₁`. All of
 these are proved for `F = ξ`. They are also sharpened: there are two-sided `L²_ρ` bounds, and the
 exact asymptotic profile is identified. The solution is constructed explicitly rather than by
-semigroup theory. Not proved: uniqueness of the start-up solution. The paper's semigroup solution
-is unique in `L²_ρ`; the formal results concern the constructed solution.
+semigroup theory. Uniqueness in the corresponding classical class is proved in `Uniqueness.lean`
+(`prop4_S0_wellposed`), so these statements hold for every solution of (4.4) in that class.
+
+### Uniqueness and well-posedness of the start-up problem: `Uniqueness.lean`
+The paper poses (4.4) in `L²_ρ` and speaks of "the" solution. The classical counterpart is
+`StartupClass F ε μ H`. It consists of the classical solutions on `(0, ∞) × [0, ∞)` (`IsHalfSol`:
+`C²` in `ξ`, `C¹` in `t`, `H` and `H_t` locally bounded, `H_t(t, ·)` measurable; no joint
+continuity) with `H(t, 0) = 1`, `∫₀ᴸ ρH(t)² → 0` as `t → 0⁺` for every `L`, and `H(t)` bounded in
+`L²_ρ(0, ∞)` on bounded time intervals.
+- `cutE`, `hasDerivAt_cutE`, `cutE_deriv_le`: the cut-off energy `E_L = ∫₀^{2L} ρφ_L²G²`,
+  `φ_L = 1 - (ξ/2L)²`. Integration by parts and Young's inequality give
+  `E_L' ≤ 2εμE_L + (2/L²)∫₀^{2L}ρG²`. The cut-off removes the boundary term at infinity, so no decay
+  of `G_ξ` is needed.
+- `halfline_unique` (**uniqueness, general drift**): a solution with zero boundary value, zero
+  initial trace and bounded `L²_ρ` norm vanishes. The proof gives `E_L(t) ≤ e^{2εμt}·C t/L²` and
+  lets `L → ∞`.
+- `startup_class_unique`: two members of the start-up class coincide. This holds for every
+  continuous drift, not only `F = ξ`.
+- `abs_heatDir_le_unif`, `Hst_isHalfSol`, `Hst_bdd`, `Hst_mem`: for `F = ξ` the explicit solution
+  belongs to the class. The key estimate is a Gaussian bound uniform as `t → 0⁺`,
+  `|heatDir g τ x| ≤ 2B e^{-(3/4)ax²/(1+4aτ)}`.
+- `prop4_S0_wellposed` (**Prop. 4 for `F = ξ`, well-posed**): the class is nonempty and its
+  members coincide. Every member satisfies the pointwise rate, the two-sided `L²_ρ(0, ∞)` bounds
+  and the exact asymptotic profile.
 
 ### Remark 2 (constant drift): `StartupConstant.lean`
 For `H_t = H'' + bH' + qH` the substitution `H = e^{-bξ/2}e^{-(b²/4-q)t}v` gives the heat equation
@@ -479,7 +501,7 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 | Result | Status | Obstacle |
 |---|---|---|
 | Prop. 4: that `T` is self-adjoint with purely discrete spectrum | not formalized (not needed) | the consequences the paper draws from it are proved without operator theory. These are the existence of a positive ground state and the lowest eigenvalue `q₁ > 0` (`exists_groundState`), the identification and simplicity of eigenvalues (`prop4_eigen`), and the comparison results (`prop4_general`). The higher eigenvalues `q_k` for a general drift are not constructed |
-| Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ` a classical solution of (4.4) on `[0, ∞)` is constructed. It converges in `L²_ρ(0, ∞)` (two-sided bounds) and in `C¹` uniformly, at the sharp rate (`prop4_halfline_S0`). For a general drift the rate is proved for every classical solution on `[0, L]`, uniformly in `L` (`prop4_startup`). Not formalized: uniqueness of the half-line solution; existence for a general drift |
+| Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ` a classical solution of (4.4) on `[0, ∞)` is constructed. It converges in `L²_ρ(0, ∞)` (two-sided bounds) and in `C¹` uniformly, at the sharp rate (`prop4_halfline_S0`). For a general drift the rate is proved for every classical solution on `[0, L]`, uniformly in `L` (`prop4_startup`). Uniqueness in the `L²_ρ`-bounded classical class is proved for every drift (`startup_class_unique`); for `F = ξ` the problem is well-posed (`prop4_S0_wellposed`). Not formalized: existence for a general drift |
 | Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ`: `e^{(q₁-q)t}(H - H_sel) → κφ₁` with `κ ≠ 0`, so the deviation grows like `e^{(q-q₁)t}` at every `ξ > 0` (`startup_asymp`). General drift: `prop4_growth`, `tendsto_muL` on `[0, L]` |
 | Prop. 5(2) "`H_sel` is the start-up limit" | **formalized** | `prop4_halfline_S0`: for `0 ≤ μ < 2` the explicit start-up solution converges to `H_sel`; on truncated domains also `prop5_startup_S0` with `prop3_truncation` |
 | Prop. 5(2) example `Nu_* = 1.434` at `μ = 2.5` | not formalized | numerical evaluation of `Γ(-1/4)/Γ(-3/4)` (`prop5_S0_all` gives the closed form) |

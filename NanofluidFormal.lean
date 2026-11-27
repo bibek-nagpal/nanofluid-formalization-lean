@@ -37,3 +37,4 @@ public import NanofluidFormal.StartupGrowth
 public import NanofluidFormal.HeatKernel
 public import NanofluidFormal.StartupExplicit
 public import NanofluidFormal.StartupConstant
+public import NanofluidFormal.Uniqueness

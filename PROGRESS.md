@@ -34,9 +34,10 @@
 | Prop. 4(1), time-dependent part (spectral gap, energy decay, start-up on [0, L]) | `spectral_gap`, `energy_decay`, `prop4_startup`, `prop5_startup_S0` | `StartupEvolution.lean` | done (classical solutions assumed to exist) |
 | Upstream: Sturm comparison / separation, oscillation criteria, Kneser's theorem | `ODE.sturm_comparison`, `ODE.sturm_separation`, `ODE.kneser_oscillation`, … | `Upstream/Mathlib/Analysis/ODE/Sturm.lean`, `Kneser.lean` | done (lint clean) |
 | Heat kernel on the half-line: Dirichlet kernel, initial trace, decay, large-time asymptotics | `Heat.tendsto_heatDir_trace`, `Heat.abs_heatDir_le`, `Heat.tendsto_heatDir_asymp` | `HeatKernel.lean` | done |
-| Prop. 4 on the half-line for F = ξ: existence of the start-up solution; rate in C¹ and in L²_ρ(0, ∞) (two-sided); exact asymptotics, growth | `startup_exists`, `startup_rate`, `startup_rate_deriv`, `startup_L2`, `startup_L2_lower`, `startup_asymp`, `prop4_halfline_S0` | `StartupExplicit.lean` | done (unconditional; uniqueness not proved) |
+| Prop. 4 on the half-line for F = ξ: existence of the start-up solution; rate in C¹ and in L²_ρ(0, ∞) (two-sided); exact asymptotics, growth | `startup_exists`, `startup_rate`, `startup_rate_deriv`, `startup_L2`, `startup_L2_lower`, `startup_asymp`, `prop4_halfline_S0` | `StartupExplicit.lean` | done (unconditional; unique by `prop4_S0_wellposed`) |
 | Remark 2 (constant drift): start-up existence, convergence to the fast mode for q < b²/4 | `constant_exists`, `constant_rate` | `StartupConstant.lean` | done |
-| Prop. 4: discreteness of the spectrum (general drift); half-line parabolic existence for a general drift; uniqueness | — | — | not formalized |
+| Uniqueness of the start-up solution (any drift, L²_ρ-bounded classical class); well-posedness for F = ξ | `halfline_unique`, `startup_class_unique`, `prop4_S0_wellposed` | `Uniqueness.lean` | done |
+| Prop. 4: discreteness of the spectrum (general drift); half-line parabolic existence for a general drift | — | — | not formalized |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 
 ## Hypotheses made explicit or weakened
@@ -120,14 +121,18 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   bounds for `F = ξ`. Remark 2 (constant drift) is formalized: existence and convergence to the
   fast mode for `q < b²/4` (`StartupConstant`).
 
+- 2026-11-27 (later): **uniqueness.** A cut-off energy `∫₀^{2L} ρφ²G²` gives uniqueness in the
+  `L²_ρ`-bounded classical class for every drift (`halfline_unique`, `startup_class_unique`). The
+  explicit `F = ξ` solution lies in the class (uniform Gaussian bound), so (4.4) is well posed
+  for `F = ξ` (`prop4_S0_wellposed`).
+
 ## Next steps
 1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of
    `FlatDecay.prop2a_tendsto` and `PropTwoB.prop2b_envelope`); check the 200-line proof limit.
 2. Prop. 4 for a general drift, parabolic part: existence of start-up solutions (on `[0, L]` or
    `[0, ∞)`) for a general drift. This needs an eigenfunction expansion or a parametrix, since no
-   explicit transform is available. Uniqueness of the half-line solution for `F = ξ` in a weighted
-   class (energy method on `[0, ∞)` with the Gaussian bounds now available). The ground state is
-   done (`exists_groundState`).
+   explicit transform is available. The ground state (`exists_groundState`) and
+   uniqueness for every drift (`startup_class_unique`) are done.
 3. Upstream: Kummer's equation for `Complex.regularizedHGFun`; Hermite functions with the standard
    normalization; `linear_second_order_unique`; refactor `Digamma.lean` once PR #43556 merges.
 4. Release (needs the user's approval): see `RELEASE.md`.

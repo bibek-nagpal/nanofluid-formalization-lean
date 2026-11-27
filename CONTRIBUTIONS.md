@@ -108,6 +108,11 @@ there for convenience of exposition rather than necessity.
   (`startup_L2`, `startup_L2_lower`). This is stronger than the paper's statement: the limit
   profile is identified as the ground state, so the rate is sharp for `q < q₁`, and growth for
   `q > q₁` holds pointwise and in `L²_ρ`.
+- **Uniqueness of the start-up solution for every drift.** The paper uses semigroup theory in
+  `L²_ρ`. Here a cut-off energy with `φ_L = 1 - (ξ/2L)²` and Young's inequality proves uniqueness among
+  classical solutions bounded in `L²_ρ`. No decay of derivatives at infinity and no joint continuity are
+  assumed (`halfline_unique`, `startup_class_unique`). With existence, (4.4) is well posed for
+  `F = ξ` (`prop4_S0_wellposed`).
 
 - **Prop. 2(a), Kummer basis.** Kummer's function is constructed as a power series. Its ODE is
   proved, `E` and `O` are shown to form a basis, and the paper's claim about which slow components

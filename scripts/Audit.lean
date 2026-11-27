@@ -258,3 +258,13 @@ open Nanofluid
 -- Remark 2, constant drift (StartupConstant)
 #print axioms ConstantDrift.constant_exists
 #print axioms ConstantDrift.constant_rate
+-- Uniqueness and well-posedness of the start-up problem (Uniqueness)
+#print axioms Uniqueness.hasDerivAt_cutE
+#print axioms Uniqueness.cutE_deriv_le
+#print axioms Uniqueness.halfline_unique
+#print axioms Uniqueness.abs_heatDir_le_unif
+#print axioms Uniqueness.Hst_isHalfSol
+#print axioms Uniqueness.Hst_bdd
+#print axioms Uniqueness.startup_class_unique
+#print axioms Uniqueness.Hst_mem
+#print axioms Uniqueness.prop4_S0_wellposed
