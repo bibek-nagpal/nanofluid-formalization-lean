@@ -34,7 +34,7 @@
 | Prop. 4(1), time-dependent part (spectral gap, energy decay, start-up on [0, L]) | `spectral_gap`, `energy_decay`, `prop4_startup`, `prop5_startup_S0` | `StartupEvolution.lean` | done (classical solutions assumed to exist) |
 | Upstream: Sturm comparison / separation, oscillation criteria, Kneser's theorem | `ODE.sturm_comparison`, `ODE.sturm_separation`, `ODE.kneser_oscillation`, … | `Upstream/Mathlib/Analysis/ODE/Sturm.lean`, `Kneser.lean` | done (lint clean) |
 | Heat kernel on the half-line: Dirichlet kernel, initial trace, decay, large-time asymptotics | `Heat.tendsto_heatDir_trace`, `Heat.abs_heatDir_le`, `Heat.tendsto_heatDir_asymp` | `HeatKernel.lean` | done |
-| Prop. 4 on the half-line for F = ξ: existence of the start-up solution, rate, growth | `startup_exists`, `startup_rate`, `startup_asymp`, `prop4_halfline_S0` | `StartupExplicit.lean` | done (unconditional) |
+| Prop. 4 on the half-line for F = ξ: existence of the start-up solution; rate in C¹ and in L²_ρ(0, ∞) (two-sided); exact asymptotics, growth | `startup_exists`, `startup_rate`, `startup_rate_deriv`, `startup_L2`, `startup_L2_lower`, `startup_asymp`, `prop4_halfline_S0` | `StartupExplicit.lean` | done (unconditional; uniqueness not proved) |
 | Prop. 4: discreteness of the spectrum (general drift); half-line parabolic existence for a general drift; uniqueness | — | — | not formalized |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 

@@ -243,3 +243,12 @@ open Nanofluid
 #print axioms Explicit.startup_rate
 #print axioms Explicit.startup_asymp
 #print axioms Explicit.prop4_halfline_S0
+#print axioms Heat.abs_Dx_le
+#print axioms Heat.abs_integral_Dx_le
+#print axioms Heat.gauss_combine
+#print axioms Heat.abs_heatDir_le_gauss
+#print axioms Explicit.startup_rate_deriv
+#print axioms Explicit.gsel_gauss
+#print axioms Explicit.startup_gauss
+#print axioms Explicit.startup_L2
+#print axioms Explicit.startup_L2_lower

@@ -635,4 +635,121 @@ theorem abs_heatDir_le_sup {g : ℝ → ℝ} {M : ℝ}
           (Eventually.of_forall fun y => mul_nonneg hM0 (K_pos hτ _).le)
     _ = M := by rw [integral_const_mul, hKone, mul_one]
 
+
+/-- **Gradient bound.** `|∂_x D(τ, x, y)| ≤ (4πτ)^{-1/2} y/τ` for `y ≥ 0`. This follows from the
+mean value theorem for `h(s) = s e^{-s²/(4τ)}`, whose derivative `(1 - s²/(2τ)) e^{-s²/(4τ)}` is
+bounded by `1`. -/
+lemma abs_Dx_le {τ : ℝ} (hτ : 0 < τ) (x : ℝ) {y : ℝ} (hy : 0 ≤ y) :
+    |Dx τ x y| ≤ A τ * (y / τ) := by
+  set h : ℝ → ℝ := fun s => s * exp (-s ^ 2 / (4 * τ)) with hh
+  set h' : ℝ → ℝ := fun s => (1 - s ^ 2 / (2 * τ)) * exp (-s ^ 2 / (4 * τ)) with hh'
+  have hτ0 := hτ.ne'
+  have hd : ∀ s, HasDerivAt h (h' s) s := fun s => by
+    have := (hasDerivAt_id s).mul ((((hasDerivAt_id s).pow 2).neg.div_const (4 * τ)).exp)
+    refine this.congr_deriv ?_
+    simp only [hh', id, Pi.neg_apply, Pi.pow_apply, Nat.reduceSub, pow_one, Nat.cast_ofNat]
+    field_simp
+    ring
+  have hb : ∀ s, ‖h' s‖ ≤ 1 := fun s => by
+    set u := s ^ 2 / (4 * τ) with hu
+    have hu0 : 0 ≤ u := by positivity
+    have e1 : s ^ 2 / (2 * τ) = 2 * u := by rw [hu]; field_simp; ring
+    have e2 : -s ^ 2 / (4 * τ) = -u := by rw [hu]; ring
+    simp only [hh']
+    rw [Real.norm_eq_abs, e1, e2, abs_mul, abs_of_pos (exp_pos _), exp_neg,
+      ← div_eq_mul_inv, div_le_one (exp_pos u), abs_le]
+    have hq := quadratic_le_exp_of_nonneg hu0
+    constructor <;> nlinarith [sq_nonneg (u - 1)]
+  have hmv := convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le (f := h) (f' := h')
+    (fun s _ => (hd s).hasDerivWithinAt) (fun s _ => hb s) (mem_univ (x - y)) (mem_univ (x + y))
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, show x + y - (x - y) = 2 * y by ring,
+    abs_of_nonneg (by linarith : (0:ℝ) ≤ 2 * y), one_mul] at hmv
+  have hDx : Dx τ x y = A τ / (2 * τ) * (h (x + y) - h (x - y)) := by
+    simp only [Dx, Kz, K, hh]; ring
+  have hA := A_pos hτ
+  rw [hDx, abs_mul, abs_of_pos (by positivity : 0 < A τ / (2 * τ))]
+  calc A τ / (2 * τ) * |h (x + y) - h (x - y)| ≤ A τ / (2 * τ) * (2 * y) :=
+        mul_le_mul_of_nonneg_left hmv (by positivity)
+    _ = A τ * (y / τ) := by field_simp
+
+/-- The gradient of the Dirichlet solution: `|∫_{y>0} ∂_x D(τ, x, y) g(y) dy| ≤ (4πτ)^{-1/2}
+τ⁻¹ ∫ |y g(y)|`, uniformly in `x`. -/
+theorem abs_integral_Dx_le {g : ℝ → ℝ} (hg1 : IntegrableOn (fun y => y * g y) (Ioi 0))
+    {τ : ℝ} (hτ : 0 < τ) (x : ℝ) :
+    |∫ y in Ioi 0, Dx τ x y * g y| ≤ A τ * (1 / τ) * ∫ y in Ioi 0, |y * g y| := by
+  rw [← Real.norm_eq_abs, ← integral_const_mul]
+  refine norm_integral_le_of_norm_le (hg1.abs.const_mul _) ?_
+  refine ae_restrict_of_forall_mem measurableSet_Ioi fun y hy => ?_
+  have hy' : (0:ℝ) < y := hy
+  rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos hy']
+  calc |Dx τ x y| * |g y| ≤ A τ * (y / τ) * |g y| :=
+        mul_le_mul_of_nonneg_right (abs_Dx_le hτ x hy'.le) (abs_nonneg _)
+    _ = A τ * (1 / τ) * (y * |g y|) := by ring
+
+/-! ### Gaussian decay -/
+
+lemma D_le_gauss {τ : ℝ} (hτ : 0 < τ) (x y : ℝ) :
+    D τ x y ≤ A τ * exp (-(x - y) ^ 2 / (4 * τ)) * (x * y / τ) := by
+  rw [D_eq hτ]
+  have h2 : 1 - exp (-(x * y / τ)) ≤ x * y / τ := by linarith [add_one_le_exp (-(x * y / τ))]
+  exact mul_le_mul_of_nonneg_left h2 (by have := A_pos hτ; positivity)
+
+/-- Completing the square: `a x²/(1 + 4aτ) ≤ (x - y)²/(4τ) + a y²`. -/
+lemma gauss_combine {τ a x y : ℝ} (hτ : 0 < τ) (ha : 0 ≤ a) :
+    a * x ^ 2 / (1 + 4 * a * τ) ≤ (x - y) ^ 2 / (4 * τ) + a * y ^ 2 := by
+  rw [div_le_iff₀ (by positivity)]
+  have key : ((x - y) ^ 2 / (4 * τ) + a * y ^ 2) * (1 + 4 * a * τ) - a * x ^ 2 =
+      (x - (1 + 4 * a * τ) * y) ^ 2 / (4 * τ) := by
+    field_simp; ring
+  have : 0 ≤ (x - (1 + 4 * a * τ) * y) ^ 2 / (4 * τ) := by positivity
+  linarith
+
+/-- **Gaussian decay of the Dirichlet solution.** If `|g(y)| ≤ B e^{-ay²}` on `[0, ∞)` and
+`0 ≤ θ < 1`, then `|heatDir g τ x| ≤ (4πτ)^{-1/2}(x/τ) B c e^{-θ a x²/(1 + 4aτ)}` for `x ≥ 0`, with
+`c = ∫_{y>0} y e^{-(1-θ)ay²} dy`. -/
+theorem abs_heatDir_le_gauss {g : ℝ → ℝ} {a B θ : ℝ} (ha : 0 < a) (hθ0 : 0 ≤ θ) (hθ : θ < 1)
+    (hB : ∀ y, 0 ≤ y → |g y| ≤ B * exp (-(a * y ^ 2))) {τ x : ℝ} (hτ : 0 < τ) (hx : 0 ≤ x) :
+    |heatDir g τ x| ≤ A τ * (x / τ) * B * (∫ y in Ioi 0, y * exp (-((1 - θ) * a) * y ^ 2)) *
+      exp (-(θ * (a * x ^ 2 / (1 + 4 * a * τ)))) := by
+  have hc : 0 < (1 - θ) * a := mul_pos (by linarith) ha
+  have hint : IntegrableOn (fun y : ℝ => y * exp (-((1 - θ) * a) * y ^ 2)) (Ioi 0) :=
+    (integrable_mul_exp_neg_mul_sq hc).integrableOn
+  have hB0 : 0 ≤ B := by
+    have := hB 0 le_rfl
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, neg_zero,
+      exp_zero, mul_one] at this
+    linarith [abs_nonneg (g 0)]
+  set E := exp (-(θ * (a * x ^ 2 / (1 + 4 * a * τ)))) with hE
+  have hA := A_pos hτ
+  rw [heatDir, ← Real.norm_eq_abs]
+  have e : A τ * (x / τ) * B * (∫ y in Ioi 0, y * exp (-((1 - θ) * a) * y ^ 2)) * E =
+      ∫ y in Ioi 0, A τ * (x / τ) * B * E * (y * exp (-((1 - θ) * a) * y ^ 2)) := by
+    rw [integral_const_mul]; ring
+  rw [e]
+  refine norm_integral_le_of_norm_le (hint.const_mul _) ?_
+  refine ae_restrict_of_forall_mem measurableSet_Ioi fun y hy => ?_
+  have hy' : (0:ℝ) < y := hy
+  have hD0 := D_nonneg hτ hx hy'.le
+  have hDle := D_le_gauss hτ x y
+  have hgy := hB y hy'.le
+  have hcomb := gauss_combine (x := x) (y := y) hτ ha.le
+  have hexp : exp (-(x - y) ^ 2 / (4 * τ)) * exp (-(a * y ^ 2)) ≤
+      E * exp (-((1 - θ) * a) * y ^ 2) := by
+    rw [← exp_add, hE, ← exp_add]
+    refine exp_le_exp.mpr ?_
+    have hs : 0 ≤ (x - y) ^ 2 / (4 * τ) := by positivity
+    have h1 := mul_le_mul_of_nonneg_left hcomb hθ0
+    have h2 : θ * ((x - y) ^ 2 / (4 * τ)) ≤ (x - y) ^ 2 / (4 * τ) := by nlinarith
+    have e1 : -(x - y) ^ 2 / (4 * τ) = -((x - y) ^ 2 / (4 * τ)) := by ring
+    rw [e1]
+    nlinarith
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hD0]
+  calc D τ x y * |g y|
+      ≤ (A τ * exp (-(x - y) ^ 2 / (4 * τ)) * (x * y / τ)) * (B * exp (-(a * y ^ 2))) :=
+        mul_le_mul hDle hgy (abs_nonneg _) (by positivity)
+    _ = A τ * (x / τ) * B * y * (exp (-(x - y) ^ 2 / (4 * τ)) * exp (-(a * y ^ 2))) := by ring
+    _ ≤ A τ * (x / τ) * B * y * (E * exp (-((1 - θ) * a) * y ^ 2)) :=
+        mul_le_mul_of_nonneg_left hexp (by positivity)
+    _ = A τ * (x / τ) * B * E * (y * exp (-((1 - θ) * a) * y ^ 2)) := by ring
+
 end Nanofluid.Heat

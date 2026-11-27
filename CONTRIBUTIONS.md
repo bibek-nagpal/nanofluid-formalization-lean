@@ -102,9 +102,12 @@ there for convenience of exposition rather than necessity.
   classical solution of (4.4) on `[0, ∞)` (`startup_exists`). The elementary bound
   `0 ≤ D(τ,x,y) ≤ (4πτ)^{-1/2}xy/τ` on the Dirichlet kernel gives the rate `e^{-(q₁-q)t}` directly
   (`startup_rate`). Dominated convergence gives the exact profile
-  `e^{(q₁-q)t}(H - H_sel) → κ ξe^{-εξ²/2}` with `κ ≠ 0` (`startup_asymp`). This is stronger than the
-  paper's statement in one respect: the limit profile is identified as the ground state, so the
-  rate is sharp for `q < q₁`, and growth for `q > q₁` holds at every point.
+  `e^{(q₁-q)t}(H - H_sel) → κ ξe^{-εξ²/2}` with `κ ≠ 0` (`startup_asymp`). A gradient bound gives `C¹`
+  convergence (`startup_rate_deriv`). Gaussian decay obtained by completing the square gives
+  two-sided bounds `c e^{-2(q₁-q)t} ≤ ‖H(t) - H_sel‖²_ρ ≤ C e^{-2(q₁-q)t}` in `L²_ρ(0, ∞)`
+  (`startup_L2`, `startup_L2_lower`). This is stronger than the paper's statement: the limit
+  profile is identified as the ground state, so the rate is sharp for `q < q₁`, and growth for
+  `q > q₁` holds pointwise and in `L²_ρ`.
 
 - **Prop. 2(a), Kummer basis.** Kummer's function is constructed as a power series. Its ODE is
   proved, `E` and `O` are shown to form a basis, and the paper's claim about which slow components

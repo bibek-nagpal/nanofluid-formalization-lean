@@ -23,6 +23,9 @@ an explicit classical solution of the paper's start-up problem (4.4) on `(0, ∞
   `H(t, ξ) → 0` as `t → 0⁺` for every `ξ > 0`, and `∫₀ᴸ ρ H(t)² → 0` (cold start in `L²_ρ`).
 * `startup_rate` (**Prop. 4(1), Prop. 5(2)**): `|H(t, ξ) - H_sel(ξ)| ≤ C ξ e^{-(q₁ - q)t}` for
   `t ≥ ln 2/(2ε)`, `ξ ≥ 0`, with `q₁ = 2ε`.
+* `startup_rate_deriv`: `|∂_ξH(t, ξ) - H_sel'(ξ)| ≤ C e^{-(q₁ - q)t}` (`C¹` convergence; `Nu(t) → Nu_sel`).
+* `startup_L2`, `startup_L2_lower` (**Prop. 4(1) in `L²_ρ(0, ∞)`**):
+  `c e^{-2(q₁ - q)t} ≤ ‖H(t) - H_sel‖²_ρ ≤ C e^{-2(q₁ - q)t}`, via the Gaussian bound `startup_gauss`.
 * `startup_asymp` (**Prop. 4(3)**): `e^{(q₁ - q)t}(H(t, ξ) - H_sel(ξ)) → κ ξ e^{-εξ²/2}` with
   `κ ≠ 0`, the ground state `φ₁ = ξ e^{-εξ²/2}`. So for `q < q₁` the rate is sharp, and for `q > q₁`
   the deviation grows like `e^{(q - q₁)t}` at every `ξ > 0`.
@@ -399,19 +402,11 @@ theorem startup_exists (hε : 0 < ε) (hμ : 0 ≤ μ) (hHs : IsSol (fun ξ => �
         simpa using this)
     simpa using h
 
-/-- **Prop. 4(1) and Prop. 5(2) on the half-line, `F = ξ`: rate of convergence.** With `q = εμ`
-and `q₁ = 2ε`, for `t ≥ ln 2/(2ε)` and `ξ ≥ 0`,
-`|H(t, ξ) - H_sel(ξ)| ≤ C ξ e^{-(q₁ - q) t}`. For `μ < 2` the start-up solution converges to
-`H_sel`, uniformly on compact sets, at the rate of the paper. -/
-theorem startup_rate (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs')
-    (hs0 : Hs 0 = 1) (hso : Hs =o[atTop] fun ξ => (ξ + 0) ^ (-μ)) :
-    ∃ C, ∀ t, log 2 / (2 * ε) ≤ t → ∀ ξ, 0 ≤ ξ →
-      |Hst ε μ Hs t ξ - Hs ξ| ≤ C * ξ * exp (-(2 * ε - ε * μ) * t) := by
-  have hg1 := (moment_gsel hε hHs hs0 hso).1
-  set M₁ := ∫ y in Ioi 0, |y * gsel Hs y| with hM₁
-  have hM₁0 : 0 ≤ M₁ := setIntegral_nonneg measurableSet_Ioi fun y _ => abs_nonneg _
-  have hpe : 0 < √(π / ε) := sqrt_pos.mpr (by positivity)
-  refine ⟨4 * ε * (√(π / ε))⁻¹ * M₁, fun t ht ξ hξ => ?_⟩
+/-- Estimates on the heat time once `e^{2εt} ≥ 2`: `τ ≥ e^{2εt}/(4ε)`, hence
+`(4πτ)^{-1/2} ≤ (√(π/ε) e^{εt})⁻¹` and `1/τ ≤ 4ε e^{-2εt}`. -/
+lemma tau_est (hε : 0 < ε) {t : ℝ} (ht : log 2 / (2 * ε) ≤ t) :
+    0 < t ∧ A (tau ε t) ≤ (√(π / ε) * exp (ε * t))⁻¹ ∧
+      1 / tau ε t ≤ 4 * ε / exp (ε * t) ^ 2 := by
   have ht0 : 0 < t := lt_of_lt_of_le (by have := log_pos one_lt_two; positivity) ht
   set e := exp (ε * t) with he
   have he0 : 0 < e := exp_pos _
@@ -428,19 +423,37 @@ theorem startup_rate (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs'
   have hττ₀ : τ₀ ≤ τ := by
     rw [hτ, tau, he2, hτ₀, div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith
-  have hA : A τ ≤ (√(π / ε) * e)⁻¹ := by
-    refine (A_anti hτ₀0 hττ₀).trans (le_of_eq ?_)
-    rw [A, hτ₀, show 4 * π * (e ^ 2 / (4 * ε)) = π / ε * e ^ 2 by field_simp,
+  refine ⟨ht0, (A_anti hτ₀0 hττ₀).trans (le_of_eq ?_), ?_⟩
+  · rw [A, hτ₀, show 4 * π * (e ^ 2 / (4 * ε)) = π / ε * e ^ 2 by field_simp,
       sqrt_mul (by positivity), sqrt_sq he0.le]
-  have hinv : 1 / τ ≤ 4 * ε / e ^ 2 := by
-    rw [one_div_le (by positivity) (by positivity), one_div_div]
+  · rw [one_div_le (by positivity) (by positivity), one_div_div]
     exact hττ₀
+
+lemma exp_rate (ε μ t : ℝ) :
+    exp (-(2 * ε - ε * μ) * t) = exp (ε * μ * t) / exp (ε * t) ^ 2 := by
+  rw [← exp_nat_mul, ← exp_sub]; ring_nf
+
+/-- **Prop. 4(1) and Prop. 5(2) on the half-line, `F = ξ`: rate of convergence.** With `q = εμ`
+and `q₁ = 2ε`, for `t ≥ ln 2/(2ε)` and `ξ ≥ 0`,
+`|H(t, ξ) - H_sel(ξ)| ≤ C ξ e^{-(q₁ - q) t}`. For `μ < 2` the start-up solution converges to
+`H_sel`, uniformly on compact sets, at the rate of the paper. -/
+theorem startup_rate (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs')
+    (hs0 : Hs 0 = 1) (hso : Hs =o[atTop] fun ξ => (ξ + 0) ^ (-μ)) :
+    ∃ C, ∀ t, log 2 / (2 * ε) ≤ t → ∀ ξ, 0 ≤ ξ →
+      |Hst ε μ Hs t ξ - Hs ξ| ≤ C * ξ * exp (-(2 * ε - ε * μ) * t) := by
+  have hg1 := (moment_gsel hε hHs hs0 hso).1
+  set M₁ := ∫ y in Ioi 0, |y * gsel Hs y| with hM₁
+  have hM₁0 : 0 ≤ M₁ := setIntegral_nonneg measurableSet_Ioi fun y _ => abs_nonneg _
+  have hpe : 0 < √(π / ε) := sqrt_pos.mpr (by positivity)
+  refine ⟨4 * ε * (√(π / ε))⁻¹ * M₁, fun t ht ξ hξ => ?_⟩
+  obtain ⟨ht0, hA, hinv⟩ := tau_est hε ht
+  set e := exp (ε * t) with he
+  have he0 : 0 < e := exp_pos _
+  have hτ0 : 0 < tau ε t := tau_pos hε ht0
   have hU := abs_heatDir_le hg1 hτ0 (mul_nonneg hξ he0.le)
-  have hexp : exp (-(2 * ε - ε * μ) * t) = exp (ε * μ * t) / e ^ 2 := by
-    rw [← he2, ← exp_sub]; ring_nf
   have hdiff : Hst ε μ Hs t ξ - Hs ξ = exp (ε * μ * t) * U ε (gsel Hs) t ξ := by
     rw [Hst]; ring
-  rw [hdiff, abs_mul, abs_of_pos (exp_pos _), hexp]
+  rw [hdiff, abs_mul, abs_of_pos (exp_pos _), exp_rate, ← he]
   have hU' : |U ε (gsel Hs) t ξ| ≤ (√(π / ε) * e)⁻¹ * (ξ * e * (4 * ε / e ^ 2)) * M₁ := by
     refine hU.trans ?_
     refine mul_le_mul_of_nonneg_right (mul_le_mul hA ?_ (by positivity) (by positivity)) hM₁0
@@ -450,6 +463,35 @@ theorem startup_rate (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs'
       ≤ exp (ε * μ * t) * ((√(π / ε) * e)⁻¹ * (ξ * e * (4 * ε / e ^ 2)) * M₁) :=
         mul_le_mul_of_nonneg_left hU' (exp_pos _).le
     _ = 4 * ε * (√(π / ε))⁻¹ * M₁ * ξ * (exp (ε * μ * t) / e ^ 2) := by
+        field_simp
+
+/-- **`C¹` convergence on the half-line, `F = ξ`.** The gradient of the deviation satisfies
+`|∂_ξ H(t, ξ) - H_sel'(ξ)| ≤ C e^{-(q₁ - q) t}` for `t ≥ ln 2/(2ε)`, uniformly in `ξ`. In
+particular the Nusselt number `Nu(t) = -D ∂_ξ H(t, 0)` converges to `Nu_sel = -D H_sel'(0)` for
+`q < q₁`. -/
+theorem startup_rate_deriv (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs')
+    (hs0 : Hs 0 = 1) (hso : Hs =o[atTop] fun ξ => (ξ + 0) ^ (-μ)) :
+    ∃ C, ∀ t, log 2 / (2 * ε) ≤ t → ∀ ξ,
+      |exp (ε * μ * t) * Ux ε (gsel Hs) t ξ| ≤ C * exp (-(2 * ε - ε * μ) * t) := by
+  have hg1 := (moment_gsel hε hHs hs0 hso).1
+  set M₁ := ∫ y in Ioi 0, |y * gsel Hs y| with hM₁
+  have hM₁0 : 0 ≤ M₁ := setIntegral_nonneg measurableSet_Ioi fun y _ => abs_nonneg _
+  have hpe : 0 < √(π / ε) := sqrt_pos.mpr (by positivity)
+  refine ⟨4 * ε * (√(π / ε))⁻¹ * M₁, fun t ht ξ => ?_⟩
+  obtain ⟨ht0, hA, hinv⟩ := tau_est hε ht
+  set e := exp (ε * t) with he
+  have he0 : 0 < e := exp_pos _
+  have hτ0 := tau_pos hε ht0
+  have hI := abs_integral_Dx_le hg1 hτ0 (ξ * e)
+  rw [Ux, ← he, abs_mul, abs_mul, abs_of_pos (exp_pos _), abs_of_pos he0, exp_rate, ← he]
+  have hb : |∫ y in Ioi 0, Dx (tau ε t) (ξ * e) y * gsel Hs y| ≤
+      (√(π / ε) * e)⁻¹ * (4 * ε / e ^ 2) * M₁ :=
+    hI.trans (mul_le_mul_of_nonneg_right (mul_le_mul hA hinv (by positivity) (by positivity))
+      hM₁0)
+  calc exp (ε * μ * t) * (e * |∫ y in Ioi 0, Dx (tau ε t) (ξ * e) y * gsel Hs y|)
+      ≤ exp (ε * μ * t) * (e * ((√(π / ε) * e)⁻¹ * (4 * ε / e ^ 2) * M₁)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hb he0.le) (exp_pos _).le
+    _ = 4 * ε * (√(π / ε))⁻¹ * M₁ * (exp (ε * μ * t) / e ^ 2) := by
         field_simp
 
 lemma tendsto_ratio (hε : 0 < ε) {ξ : ℝ} (hξ : 0 < ξ) :
@@ -531,15 +573,309 @@ theorem startup_asymp (hε : 0 < ε) (hμ2 : μ ≠ 2) (hHs : IsSol (fun ξ => �
 
 end Startup
 
+/-! ### Convergence and growth in `L²_ρ(0, ∞)` -/
+
+section L2
+
+variable {μ : ℝ} {Hs Hs' : ℝ → ℝ}
+
+lemma Phi_lin {ξ : ℝ} (hξ : 0 ≤ ξ) : Nanofluid.FastMode.Phi (fun ξ => ξ + 0) ξ = ξ ^ 2 / 2 := by
+  rw [Nanofluid.FastMode.Phi_eq hξ]; simp [integral_id]
+
+lemma rho_lin {ξ : ℝ} (hξ : 0 ≤ ξ) : rho (fun ξ => ξ + 0) ε ξ = exp (ε / 2 * ξ ^ 2) := by
+  rw [rho, Phi_lin hξ]; ring_nf
+
+/-- `H_sel` has Gaussian decay: `|H_sel(y)| ≤ B e^{-3εy²/8}` on `[0, ∞)`. -/
+lemma gsel_gauss (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs') (hs0 : Hs 0 = 1)
+    (hso : Hs =o[atTop] fun ξ => (ξ + 0) ^ (-μ)) :
+    ∃ B, 0 ≤ B ∧ ∀ y, 0 ≤ y → |gsel Hs y| ≤ B * exp (-(3 * ε / 8 * y ^ 2)) := by
+  have hF := Nanofluid.Shifted.drift_linear 0
+  obtain ⟨B₀, C, hB₀, hC, hb⟩ := fast_bound hF hε hHs (Or.inl (by rw [hs0]; norm_num)) hso
+  have hdec : Tendsto (fun ξ : ℝ => (ξ ^ 2) ^ ((μ - 1) / 2) * exp (-(ε / 8) * ξ ^ 2)) atTop
+      (𝓝 0) :=
+    (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero ((μ - 1) / 2) (ε / 8) (by positivity)).comp
+      (tendsto_pow_atTop two_ne_zero)
+  obtain ⟨X, hX⟩ := eventually_atTop.mp
+    (hb.and ((hdec.eventually (ge_mem_nhds one_pos)).and (eventually_ge_atTop 0)))
+  obtain ⟨C₀, hC₀⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hHs.continuousOn.1.mono (Icc_subset_Ici_self : Icc 0 (max X 0) ⊆ Ici 0))
+  refine ⟨max B₀ (C₀ * exp (3 * ε / 8 * (max X 0) ^ 2)), le_max_of_le_left hB₀.le, fun y hy => ?_⟩
+  rw [gsel, abs_neg, max_eq_left hy]
+  by_cases hyX : y ≤ max X 0
+  · have h1 := hC₀ y ⟨hy, hyX⟩
+    rw [Real.norm_eq_abs] at h1
+    have h2 : 1 ≤ exp (3 * ε / 8 * (max X 0) ^ 2) * exp (-(3 * ε / 8 * y ^ 2)) := by
+      rw [← exp_add]
+      refine one_le_exp ?_
+      have : y ^ 2 ≤ (max X 0) ^ 2 := pow_le_pow_left₀ hy hyX 2
+      nlinarith
+    have hC0 : 0 ≤ C₀ := (abs_nonneg _).trans h1
+    calc |Hs y| ≤ C₀ := h1
+      _ ≤ C₀ * (exp (3 * ε / 8 * (max X 0) ^ 2) * exp (-(3 * ε / 8 * y ^ 2))) :=
+          le_mul_of_one_le_right hC0 h2
+      _ = C₀ * exp (3 * ε / 8 * (max X 0) ^ 2) * exp (-(3 * ε / 8 * y ^ 2)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (exp_pos _).le
+  · push Not at hyX
+    obtain ⟨⟨-, h1, -, -⟩, h2, -⟩ := hX y (le_of_lt (lt_of_le_of_lt (le_max_left _ _) hyX))
+    rw [add_zero, Phi_lin hy] at h1
+    have hpow : (y ^ 2) ^ ((μ - 1) / 2) = y ^ (μ - 1) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hy]
+      congr 1; push_cast; ring
+    rw [hpow] at h2
+    have hsplit : exp (-(ε * (y ^ 2 / 2))) =
+        exp (-(ε / 8) * y ^ 2) * exp (-(3 * ε / 8 * y ^ 2)) := by
+      rw [← exp_add]; ring_nf
+    calc |Hs y| ≤ B₀ * (y ^ (μ - 1) * exp (-(ε * (y ^ 2 / 2)))) := h1
+      _ = B₀ * (y ^ (μ - 1) * exp (-(ε / 8) * y ^ 2)) * exp (-(3 * ε / 8 * y ^ 2)) := by
+          rw [hsplit]; ring
+      _ ≤ B₀ * 1 * exp (-(3 * ε / 8 * y ^ 2)) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h2 hB₀.le) (exp_pos _).le
+      _ ≤ _ := by rw [mul_one]; exact mul_le_mul_of_nonneg_right (le_max_left _ _) (exp_pos _).le
+
+lemma sq_le_X_ratio (hε : 0 < ε) {a : ℝ} (ha : 0 ≤ a) (ha2 : 2 * a ≤ ε) {t : ℝ} (ht : 0 ≤ t)
+    (ξ : ℝ) : ξ ^ 2 ≤ (ξ * exp (ε * t)) ^ 2 / (1 + 4 * a * tau ε t) := by
+  have h1 : 1 ≤ exp (2 * ε * t) := one_le_exp (by positivity)
+  have hτ : 0 ≤ tau ε t := ht.trans (tau_ge hε t)
+  have hden : 1 + 4 * a * tau ε t ≤ exp (2 * ε * t) := by
+    unfold tau
+    rw [show 4 * a * ((exp (2 * ε * t) - 1) / (2 * ε)) = (2 * a / ε) * (exp (2 * ε * t) - 1) by
+      field_simp; ring]
+    have : 2 * a / ε ≤ 1 := by rw [div_le_one hε]; exact ha2
+    have : 0 ≤ 2 * a / ε := by positivity
+    nlinarith
+  have hpos : 0 < 1 + 4 * a * tau ε t := by positivity
+  rw [le_div_iff₀ hpos, mul_pow, ← exp_nat_mul]
+  have e : ((2:ℕ):ℝ) * (ε * t) = 2 * ε * t := by push_cast; ring
+  rw [e]
+  exact mul_le_mul_of_nonneg_left hden (sq_nonneg ξ)
+
+/-- **Gaussian-weighted rate.** `|H(t, ξ) - H_sel(ξ)| ≤ C ξ e^{-(q₁ - q)t} e^{-9εξ²/32}` for
+`t ≥ ln 2/(2ε)` and `ξ ≥ 0`. -/
+theorem startup_gauss (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs')
+    (hs0 : Hs 0 = 1) (hso : Hs =o[atTop] fun ξ => (ξ + 0) ^ (-μ)) :
+    ∃ C, ∀ t, log 2 / (2 * ε) ≤ t → ∀ ξ, 0 ≤ ξ →
+      |Hst ε μ Hs t ξ - Hs ξ| ≤
+        C * ξ * exp (-(2 * ε - ε * μ) * t) * exp (-(9 * ε / 32 * ξ ^ 2)) := by
+  obtain ⟨B, hB0, hB⟩ := gsel_gauss hε hHs hs0 hso
+  set a := 3 * ε / 8 with ha
+  have ha0 : 0 < a := by positivity
+  set I := ∫ y in Ioi 0, y * exp (-((1 - 3 / 4) * a) * y ^ 2) with hI
+  have hI0 : 0 ≤ I :=
+    setIntegral_nonneg measurableSet_Ioi fun y hy => mul_nonneg (le_of_lt hy) (exp_pos _).le
+  have hpe : 0 < √(π / ε) := sqrt_pos.mpr (by positivity)
+  refine ⟨4 * ε * (√(π / ε))⁻¹ * B * I, fun t ht ξ hξ => ?_⟩
+  obtain ⟨ht0, hA, hinv⟩ := tau_est hε ht
+  set e := exp (ε * t) with he
+  have he0 : 0 < e := exp_pos _
+  have hτ0 := tau_pos hε ht0
+  have hU := abs_heatDir_le_gauss (g := gsel Hs) (a := a) (θ := 3 / 4) ha0 (by norm_num)
+    (by norm_num) hB hτ0 (mul_nonneg hξ he0.le)
+  have hX := sq_le_X_ratio hε ha0.le (by rw [ha]; linarith) ht0.le ξ
+  have hE : exp (-(3 / 4 * (a * (ξ * e) ^ 2 / (1 + 4 * a * tau ε t)))) ≤
+      exp (-(9 * ε / 32 * ξ ^ 2)) := by
+    refine exp_le_exp.mpr ?_
+    rw [mul_div_assoc]
+    have := mul_le_mul_of_nonneg_left hX ha0.le
+    rw [ha] at this ⊢
+    nlinarith
+  have hdiff : Hst ε μ Hs t ξ - Hs ξ = exp (ε * μ * t) * U ε (gsel Hs) t ξ := by
+    rw [Hst]; ring
+  rw [hdiff, abs_mul, abs_of_pos (exp_pos _), exp_rate, ← he]
+  have hU' : |U ε (gsel Hs) t ξ| ≤ (√(π / ε) * e)⁻¹ * (ξ * e * (4 * ε / e ^ 2)) * B * I *
+      exp (-(9 * ε / 32 * ξ ^ 2)) := by
+    refine hU.trans ?_
+    refine mul_le_mul (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (mul_le_mul hA ?_ (by positivity) (by positivity)) hB0) hI0) hE (exp_pos _).le
+      (by positivity)
+    rw [div_eq_mul_one_div]
+    exact mul_le_mul_of_nonneg_left hinv (by positivity)
+  calc exp (ε * μ * t) * |U ε (gsel Hs) t ξ|
+      ≤ exp (ε * μ * t) * ((√(π / ε) * e)⁻¹ * (ξ * e * (4 * ε / e ^ 2)) * B * I *
+          exp (-(9 * ε / 32 * ξ ^ 2))) :=
+        mul_le_mul_of_nonneg_left hU' (exp_pos _).le
+    _ = 4 * ε * (√(π / ε))⁻¹ * B * I * ξ * (exp (ε * μ * t) / e ^ 2) *
+          exp (-(9 * ε / 32 * ξ ^ 2)) := by
+        field_simp
+
+lemma continuousOn_Hst (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs') {M : ℝ}
+    (hM : ∀ y, 0 ≤ y → |gsel Hs y| ≤ M) {t : ℝ} (ht : 0 < t) :
+    ContinuousOn (Hst ε μ Hs t) (Ici 0) :=
+  hHs.continuousOn.1.add (continuousOn_const.mul fun ξ _ =>
+    (hasDerivAt_U_x hε (continuous_gsel hHs) hM ht ξ).continuousAt.continuousWithinAt)
+
+/-- **Prop. 4(1) in `L²_ρ(0, ∞)`, `F = ξ`.** For `t ≥ ln 2/(2ε)`, the deviation `H(t) - H_sel` lies in
+`L²_ρ(0, ∞)` and `‖H(t) - H_sel‖²_ρ ≤ C e^{-2(q₁ - q)t}`. -/
+theorem startup_L2 (hε : 0 < ε) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs')
+    (hs0 : Hs 0 = 1) (hso : Hs =o[atTop] fun ξ => (ξ + 0) ^ (-μ)) :
+    ∃ C, ∀ t, log 2 / (2 * ε) ≤ t →
+      IntegrableOn (fun ξ => rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2) (Ioi 0) ∧
+      ∫ ξ in Ioi 0, rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2 ≤
+        C * exp (-(2 * (2 * ε - ε * μ)) * t) := by
+  obtain ⟨C₁, hC₁⟩ := startup_gauss hε hHs hs0 hso
+  obtain ⟨B, hB0, hB⟩ := gsel_gauss hε hHs hs0 hso
+  have hMB : ∀ y, 0 ≤ y → |gsel Hs y| ≤ B := fun y hy => (hB y hy).trans
+    (mul_le_of_le_one_right hB0 (exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity))))
+  have hgi : IntegrableOn (fun ξ : ℝ => (1 + ξ ^ 2) * exp (-ξ ^ 2 / (16 / ε))) (Ioi 0) :=
+    (Nanofluid.Heat.integrable_poly_gauss (by positivity)).integrableOn
+  set J := ∫ ξ in Ioi 0, (1 + ξ ^ 2) * exp (-ξ ^ 2 / (16 / ε)) with hJ
+  refine ⟨C₁ ^ 2 * J, fun t ht => ?_⟩
+  have ht0 : 0 < t := (tau_est hε ht).1
+  set k := exp (-(2 * ε - ε * μ) * t) with hk
+  have hbound : ∀ ξ ∈ Ioi (0:ℝ), ‖rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2‖ ≤
+      C₁ ^ 2 * k ^ 2 * ((1 + ξ ^ 2) * exp (-ξ ^ 2 / (16 / ε))) := by
+    intro ξ hξ
+    have hξ0 : (0:ℝ) ≤ ξ := le_of_lt hξ
+    have h1 := hC₁ t ht ξ hξ0
+    have hsq : (Hst ε μ Hs t ξ - Hs ξ) ^ 2 ≤
+        (C₁ * ξ * k * exp (-(9 * ε / 32 * ξ ^ 2))) ^ 2 := by
+      rw [← sq_abs]
+      exact pow_le_pow_left₀ (abs_nonneg _) h1 2
+    have hρ0 : 0 ≤ rho (fun ξ => ξ + 0) ε ξ := (exp_pos _).le
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hρ0 (sq_nonneg _)), rho_lin hξ0]
+    have hρ := exp_pos (ε / 2 * ξ ^ 2)
+    calc exp (ε / 2 * ξ ^ 2) * (Hst ε μ Hs t ξ - Hs ξ) ^ 2
+        ≤ exp (ε / 2 * ξ ^ 2) * (C₁ * ξ * k * exp (-(9 * ε / 32 * ξ ^ 2))) ^ 2 :=
+          mul_le_mul_of_nonneg_left hsq hρ.le
+      _ = C₁ ^ 2 * k ^ 2 * (ξ ^ 2 * exp (-ξ ^ 2 / (16 / ε))) := by
+          have e1 : exp (-(9 * ε / 32 * ξ ^ 2)) ^ 2 = exp (-(9 * ε / 16 * ξ ^ 2)) := by
+            rw [← exp_nat_mul]; ring_nf
+          have e2 : exp (ε / 2 * ξ ^ 2) * exp (-(9 * ε / 16 * ξ ^ 2)) =
+              exp (-ξ ^ 2 / (16 / ε)) := by
+            rw [← exp_add]; congr 1; field_simp; ring
+          calc exp (ε / 2 * ξ ^ 2) * (C₁ * ξ * k * exp (-(9 * ε / 32 * ξ ^ 2))) ^ 2
+              = C₁ ^ 2 * k ^ 2 * ξ ^ 2 * (exp (ε / 2 * ξ ^ 2) *
+                  exp (-(9 * ε / 32 * ξ ^ 2)) ^ 2) := by ring
+            _ = _ := by rw [e1, e2]; ring
+      _ ≤ C₁ ^ 2 * k ^ 2 * ((1 + ξ ^ 2) * exp (-ξ ^ 2 / (16 / ε))) := by
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          exact mul_le_mul_of_nonneg_right (by linarith) (exp_pos _).le
+  have hcont : ContinuousOn (fun ξ => rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2)
+      (Ioi 0) :=
+    ((continuous_rho (Nanofluid.Shifted.drift_linear 0).cont).continuousOn.mul
+      (((continuousOn_Hst hε hHs hMB ht0).sub hHs.continuousOn.1).pow 2)).mono
+        Ioi_subset_Ici_self
+  have hint := (hgi.const_mul (C₁ ^ 2 * k ^ 2)).mono'
+    (hcont.aestronglyMeasurable measurableSet_Ioi)
+    (ae_restrict_of_forall_mem measurableSet_Ioi hbound)
+  refine ⟨hint, ?_⟩
+  calc ∫ ξ in Ioi 0, rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2
+      ≤ ∫ ξ in Ioi 0, C₁ ^ 2 * k ^ 2 * ((1 + ξ ^ 2) * exp (-ξ ^ 2 / (16 / ε))) :=
+        setIntegral_mono_on hint (hgi.const_mul _) measurableSet_Ioi fun ξ hξ =>
+          (le_abs_self _).trans (by rw [← Real.norm_eq_abs]; exact hbound ξ hξ)
+    _ = C₁ ^ 2 * J * exp (-(2 * (2 * ε - ε * μ)) * t) := by
+        rw [integral_const_mul, hk, ← exp_nat_mul]
+        have : ((2:ℕ):ℝ) * (-(2 * ε - ε * μ) * t) = -(2 * (2 * ε - ε * μ)) * t := by
+          push_cast; ring
+        rw [this]; ring
+
+
+/-- **Sharpness in `L²_ρ(0, ∞)`, `F = ξ`.** For `μ ≠ 2` there is `c > 0` with
+`c e^{-2(q₁ - q)t} ≤ ‖H(t) - H_sel‖²_ρ` for large `t`. With `startup_L2`, the deviation decays
+(`q < q₁`) or grows (`q > q₁`) exactly like `e^{-(q₁ - q)t}` in `L²_ρ`. -/
+theorem startup_L2_lower (hε : 0 < ε) (hμ2 : μ ≠ 2) (hHs : IsSol (fun ξ => ξ + 0) ε μ Hs Hs')
+    (hs0 : Hs 0 = 1) (hso : Hs =o[atTop] fun ξ => (ξ + 0) ^ (-μ)) :
+    ∃ c > 0, ∀ᶠ t in atTop, c * exp (-(2 * (2 * ε - ε * μ)) * t) ≤
+      ∫ ξ in Ioi 0, rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2 := by
+  obtain ⟨C, hC⟩ := startup_rate hε hHs hs0 hso
+  obtain ⟨C₂, hC₂⟩ := startup_L2 hε hHs hs0 hso
+  obtain ⟨B, hB0, hB⟩ := gsel_gauss hε hHs hs0 hso
+  have hMB : ∀ y, 0 ≤ y → |gsel Hs y| ≤ B := fun y hy => (hB y hy).trans
+    (mul_le_of_le_one_right hB0 (exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity))))
+  set κ := -(A 1 * √(2 * ε) ^ 3 / (ε * (2 - μ))) with hκ
+  have hκ0 : κ ≠ 0 := by
+    have h1 := A_pos one_pos
+    have h2 : 0 < √(2 * ε) := sqrt_pos.mpr (by positivity)
+    have h3 : ε * (2 - μ) ≠ 0 := mul_ne_zero hε.ne' (sub_ne_zero.mpr (Ne.symm hμ2))
+    rw [hκ, neg_ne_zero]
+    exact div_ne_zero (by positivity) h3
+  have hρc : Continuous (rho (fun ξ => ξ + 0) ε) :=
+    continuous_rho (Nanofluid.Shifted.drift_linear 0).cont
+  set r := 2 * ε - ε * μ with hr
+  set f : ℝ → ℝ := fun t => ∫ ξ in (0:ℝ)..1,
+    rho (fun ξ => ξ + 0) ε ξ * (exp (r * t) * (Hst ε μ Hs t ξ - Hs ξ)) ^ 2 with hf
+  set L := ∫ ξ in (0:ℝ)..1, rho (fun ξ => ξ + 0) ε ξ * (κ * (ξ * exp (-(ε / 2 * ξ ^ 2)))) ^ 2
+    with hL
+  have hLpos : 0 < L := by
+    have hc : Continuous fun ξ => rho (fun ξ => ξ + 0) ε ξ *
+        (κ * (ξ * exp (-(ε / 2 * ξ ^ 2)))) ^ 2 := by
+      exact hρc.mul (by fun_prop)
+    refine intervalIntegral.intervalIntegral_pos_of_pos_on (hc.intervalIntegrable _ _)
+      (fun ξ hξ => mul_pos (exp_pos _) (lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2
+        (mul_ne_zero hκ0 (mul_pos hξ.1 (exp_pos _)).ne'))))) one_pos
+  have hflim : Tendsto f atTop (𝓝 L) := by
+    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
+      (fun ξ => rho (fun ξ => ξ + 0) ε ξ * (C * ξ) ^ 2) ?_ ?_
+      ((hρc.mul (by fun_prop)).intervalIntegrable _ _) ?_
+    · filter_upwards [eventually_gt_atTop 0] with t ht
+      have hcont := continuousOn_Hst hε hHs hMB ht
+      refine (((hρc.continuousOn.mul ((continuousOn_const.mul (hcont.sub
+        hHs.continuousOn.1)).pow 2)).mono ?_).aestronglyMeasurable measurableSet_uIoc)
+      rw [uIoc_of_le zero_le_one]; exact fun x hx => le_of_lt hx.1
+    · filter_upwards [eventually_ge_atTop (log 2 / (2 * ε))] with t ht
+      refine Eventually.of_forall fun ξ hξ => ?_
+      rw [uIoc_of_le zero_le_one] at hξ
+      have hξ0 : 0 ≤ ξ := le_of_lt hξ.1
+      have h1 := hC t ht ξ hξ0
+      have h2 : |exp (r * t) * (Hst ε μ Hs t ξ - Hs ξ)| ≤ C * ξ := by
+        rw [abs_mul, abs_of_pos (exp_pos _)]
+        calc exp (r * t) * |Hst ε μ Hs t ξ - Hs ξ|
+            ≤ exp (r * t) * (C * ξ * exp (-r * t)) :=
+              mul_le_mul_of_nonneg_left h1 (exp_pos _).le
+          _ = C * ξ := by
+              rw [show exp (r * t) * (C * ξ * exp (-r * t)) =
+                C * ξ * (exp (r * t) * exp (-r * t)) by ring, ← exp_add,
+                show r * t + -r * t = 0 by ring, exp_zero, mul_one]
+      have hρ0 : 0 ≤ rho (fun ξ => ξ + 0) ε ξ := (exp_pos _).le
+      rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hρ0, abs_pow]
+      exact mul_le_mul_of_nonneg_left (by
+        rw [← sq_abs (C * ξ)]
+        exact pow_le_pow_left₀ (abs_nonneg _) (h2.trans (le_abs_self _)) 2) hρ0
+    · refine Eventually.of_forall fun ξ hξ => ?_
+      rw [uIoc_of_le zero_le_one] at hξ
+      have := ((startup_asymp hε hμ2 hHs hs0 hso hξ.1).pow 2).const_mul
+        (rho (fun ξ => ξ + 0) ε ξ)
+      exact this
+  refine ⟨L / 2, half_pos hLpos, ?_⟩
+  filter_upwards [hflim.eventually (lt_mem_nhds (half_lt_self hLpos)),
+    eventually_ge_atTop (log 2 / (2 * ε))] with t h1 h2
+  obtain ⟨hint, -⟩ := hC₂ t h2
+  have hsub : ∫ ξ in Ioc 0 1, rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2 ≤
+      ∫ ξ in Ioi 0, rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2 :=
+    setIntegral_mono_set hint
+      (ae_restrict_of_forall_mem measurableSet_Ioi fun ξ _ =>
+        mul_nonneg (exp_pos _).le (sq_nonneg _))
+      (Eventually.of_forall fun x (hx : x ∈ Ioc (0:ℝ) 1) => Ioc_subset_Ioi_self hx)
+  have hft : f t = exp (2 * r * t) *
+      ∫ ξ in Ioc 0 1, rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2 := by
+    simp only [hf]
+    rw [intervalIntegral.integral_of_le zero_le_one, ← integral_const_mul]
+    congr 1; funext ξ
+    rw [mul_pow, ← exp_nat_mul]
+    have : ((2:ℕ):ℝ) * (r * t) = 2 * r * t := by push_cast; ring
+    rw [this]; ring
+  have he := exp_pos (2 * r * t)
+  have hexp : exp (-(2 * r) * t) * exp (2 * r * t) = 1 := by rw [← exp_add]; ring_nf; simp
+  calc L / 2 * exp (-(2 * r) * t) ≤ f t * exp (-(2 * r) * t) :=
+        mul_le_mul_of_nonneg_right h1.le (exp_pos _).le
+    _ = ∫ ξ in Ioc 0 1, rho (fun ξ => ξ + 0) ε ξ * (Hst ε μ Hs t ξ - Hs ξ) ^ 2 := by
+        rw [hft, mul_comm, ← mul_assoc, hexp, one_mul]
+    _ ≤ _ := hsub
+
+end L2
+
 /-- **Proposition 4 (start-up selection) on the half-line for `F = ξ`, unconditional.** Let
 `ε > 0`, `q = εμ` with `μ ≥ 0` not a resonance (`μ ∉ {2, 4, 6, …}`), and `q₁ = 2ε`. Then the
 selected solution `H_sel` exists, and the cold start-up problem (4.4) has a classical solution
 `H` on `(0, ∞) × [0, ∞)` with `H(t, 0) = 1`, cold initial state (pointwise for `ξ > 0` and in
 `L²_ρ(0, L)`), such that
-* `|H(t, ξ) - H_sel(ξ)| ≤ C ξ e^{-(q₁ - q)t}` for `t ≥ ln 2/(2ε)`;
+* `|H(t, ξ) - H_sel(ξ)| ≤ C ξ e^{-(q₁ - q)t}` and `|∂_ξ H(t, ξ) - H_sel'(ξ)| ≤ C' e^{-(q₁ - q)t}`
+  for `t ≥ ln 2/(2ε)`;
 * `e^{(q₁ - q)t}(H(t, ξ) - H_sel(ξ)) → κ ξ e^{-εξ²/2}` for every `ξ > 0`, with `κ ≠ 0`;
-* for `q < q₁`, `H(t, ξ) → H_sel(ξ)` for every `ξ ≥ 0`;
-* for `q > q₁`, `|H(t, ξ) - H_sel(ξ)| → ∞` for every `ξ > 0`. -/
+* for `q < q₁`, `H(t, ξ) → H_sel(ξ)` and `∂_ξ H(t, ξ) → H_sel'(ξ)` for every `ξ ≥ 0` (in
+  particular `Nu(t) → Nu_sel`, the case `ξ = 0`);
+* for `q > q₁`, `|H(t, ξ) - H_sel(ξ)| → ∞` for every `ξ > 0`;
+* in `L²_ρ(0, ∞)`: `c e^{-2(q₁ - q)t} ≤ ‖H(t) - H_sel‖²_ρ ≤ C e^{-2(q₁ - q)t}` for large `t`, so the
+  deviation converges (`q < q₁`) or grows (`q > q₁`) in `L²_ρ` exactly at the rate `e^{-(q₁ - q)t}`. -/
 theorem prop4_halfline_S0 {μ : ℝ} (hε : 0 < ε) (hμ : 0 ≤ μ) (hres : ∀ k : ℕ, μ ≠ 2 * (k + 1)) :
     ∃ Hs Hs' : ℝ → ℝ, IsSol (fun ξ => ξ + 0) ε μ Hs Hs' ∧ Hs 0 = 1 ∧
       (Hs =o[atTop] fun ξ => (ξ + 0) ^ (-μ)) ∧
@@ -553,16 +889,28 @@ theorem prop4_halfline_S0 {μ : ℝ} (hε : 0 < ε) (hμ : 0 ≤ μ) (hres : ∀
         (𝓝[>] 0) (𝓝 0)) ∧
       (∃ C, ∀ t, log 2 / (2 * ε) ≤ t → ∀ ξ, 0 ≤ ξ →
         |H t ξ - Hs ξ| ≤ C * ξ * exp (-(2 * ε - ε * μ) * t)) ∧
+      (∃ C, ∀ t, log 2 / (2 * ε) ≤ t → ∀ ξ,
+        |Hx t ξ - Hs' ξ| ≤ C * exp (-(2 * ε - ε * μ) * t)) ∧
       (∃ κ ≠ 0, ∀ ξ, 0 < ξ → Tendsto (fun t => exp ((2 * ε - ε * μ) * t) * (H t ξ - Hs ξ))
         atTop (𝓝 (κ * (ξ * exp (-(ε / 2 * ξ ^ 2)))))) ∧
-      (μ < 2 → ∀ ξ, 0 ≤ ξ → Tendsto (fun t => H t ξ) atTop (𝓝 (Hs ξ))) ∧
-      (2 < μ → ∀ ξ, 0 < ξ → Tendsto (fun t => |H t ξ - Hs ξ|) atTop atTop) := by
+      (μ < 2 → ∀ ξ, 0 ≤ ξ → Tendsto (fun t => H t ξ) atTop (𝓝 (Hs ξ)) ∧
+        Tendsto (fun t => Hx t ξ) atTop (𝓝 (Hs' ξ))) ∧
+      (2 < μ → ∀ ξ, 0 < ξ → Tendsto (fun t => |H t ξ - Hs ξ|) atTop atTop) ∧
+      (∃ C, ∀ t, log 2 / (2 * ε) ≤ t →
+        IntegrableOn (fun ξ => rho (fun ξ => ξ + 0) ε ξ * (H t ξ - Hs ξ) ^ 2) (Ioi 0) ∧
+        ∫ ξ in Ioi 0, rho (fun ξ => ξ + 0) ε ξ * (H t ξ - Hs ξ) ^ 2 ≤
+          C * exp (-(2 * (2 * ε - ε * μ)) * t)) ∧
+      (∃ c > 0, ∀ᶠ t in atTop, c * exp (-(2 * (2 * ε - ε * μ)) * t) ≤
+        ∫ ξ in Ioi 0, rho (fun ξ => ξ + 0) ε ξ * (H t ξ - Hs ξ) ^ 2) := by
   have hsel := (Nanofluid.HermiteAll.prop5_S0_all (c := ε) (D := 1) hε one_pos hμ).2 hres
   simp only [div_one] at hsel
   obtain ⟨Hs, Hs', hHs, hs0, hso, -, -⟩ := hsel
   have hμ2 : μ ≠ 2 := by have := hres 0; norm_num at this; exact this
   obtain ⟨hpde, hbc, htr, hL2⟩ := startup_exists hε hμ hHs hs0 hso
   obtain ⟨C, hC⟩ := startup_rate hε hHs hs0 hso
+  obtain ⟨C', hC'⟩ := startup_rate_deriv hε hHs hs0 hso
+  have hL2up := startup_L2 hε hHs hs0 hso
+  have hL2low := startup_L2_lower hε hμ2 hHs hs0 hso
   set κ := -(A 1 * √(2 * ε) ^ 3 / (ε * (2 - μ))) with hκ
   have hκ0 : κ ≠ 0 := by
     have h1 := A_pos one_pos
@@ -576,19 +924,25 @@ theorem prop4_halfline_S0 {μ : ℝ} (hε : 0 < ε) (hμ : 0 ≤ μ) (hres : ∀
     fun t ξ => ε * μ * exp (ε * μ * t) * U ε (gsel Hs) t ξ +
       exp (ε * μ * t) * (Uxx ε (gsel Hs) t ξ + ε * ξ * Ux ε (gsel Hs) t ξ),
     fun t ht ξ hξ => hpde t ht ξ hξ, hbc, htr, hL2, ⟨C, hC⟩,
+    ⟨C', fun t ht ξ => by simpa only [add_sub_cancel_left] using hC' t ht ξ⟩,
     ⟨κ, hκ0, fun ξ hξ => startup_asymp hε hμ2 hHs hs0 hso hξ⟩, fun h2 ξ hξ => ?_,
-    fun h2 ξ hξ => ?_⟩
+    fun h2 ξ hξ => ?_, hL2up, hL2low⟩
   · -- convergence for `μ < 2`
-    have hdec : Tendsto (fun t => C * ξ * exp (-(2 * ε - ε * μ) * t)) atTop (𝓝 0) := by
-      have hk : 0 < 2 * ε - ε * μ := by nlinarith
-      have h0 : Tendsto (fun t => exp (-(2 * ε - ε * μ) * t)) atTop (𝓝 0) :=
-        (tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hk)).congr fun t => by
-          simp only [Function.comp_apply, id, neg_mul]
-      simpa using h0.const_mul (C * ξ)
-    have h := squeeze_zero_norm' (eventually_atTop.mpr ⟨log 2 / (2 * ε), fun t ht => by
-      rw [Real.norm_eq_abs]; exact hC t ht ξ hξ⟩) hdec
-    have := h.add (tendsto_const_nhds (x := Hs ξ))
-    simpa using this
+    have hk : 0 < 2 * ε - ε * μ := by nlinarith
+    have h0 : Tendsto (fun t => exp (-(2 * ε - ε * μ) * t)) atTop (𝓝 0) :=
+      (tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hk)).congr fun t => by
+        simp only [Function.comp_apply, id, neg_mul]
+    have h : Tendsto (fun t => Hst ε μ Hs t ξ - Hs ξ) atTop (𝓝 0) :=
+      squeeze_zero_norm' (a := fun t => C * ξ * exp (-(2 * ε - ε * μ) * t))
+        (eventually_atTop.mpr ⟨log 2 / (2 * ε), fun t ht => by
+          rw [Real.norm_eq_abs]; exact hC t ht ξ hξ⟩) (by simpa using h0.const_mul (C * ξ))
+    have h' : Tendsto (fun t => exp (ε * μ * t) * Ux ε (gsel Hs) t ξ) atTop (𝓝 0) :=
+      squeeze_zero_norm' (a := fun t => C' * exp (-(2 * ε - ε * μ) * t))
+        (eventually_atTop.mpr ⟨log 2 / (2 * ε), fun t ht => by
+          rw [Real.norm_eq_abs]; exact hC' t ht ξ⟩) (by simpa using h0.const_mul C')
+    refine ⟨?_, ?_⟩
+    · simpa using h.add (tendsto_const_nhds (x := Hs ξ))
+    · simpa [add_comm] using h'.add (tendsto_const_nhds (x := Hs' ξ))
   · -- growth for `μ > 2`
     have hlim := (startup_asymp hε hμ2 hHs hs0 hso hξ).abs
     have hpos : 0 < |κ * (ξ * exp (-(ε / 2 * ξ ^ 2)))| :=
