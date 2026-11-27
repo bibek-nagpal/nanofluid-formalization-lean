@@ -37,6 +37,7 @@
 | Prop. 4 on the half-line for F = ξ: existence of the start-up solution; rate in C¹ and in L²_ρ(0, ∞) (two-sided); exact asymptotics, growth | `startup_exists`, `startup_rate`, `startup_rate_deriv`, `startup_L2`, `startup_L2_lower`, `startup_asymp`, `prop4_halfline_S0` | `StartupExplicit.lean` | done (unconditional; unique by `prop4_S0_wellposed`) |
 | Remark 2 (constant drift): start-up existence, convergence to the fast mode for q < b²/4 | `constant_exists`, `constant_rate` | `StartupConstant.lean` | done |
 | Uniqueness of the start-up solution (any drift, L²_ρ-bounded classical class); well-posedness for F = ξ | `halfline_unique`, `startup_class_unique`, `prop4_S0_wellposed` | `Uniqueness.lean` | done |
+| Prop. 5 numerical values: Nu_* = 1.434 at μ = 2.5; μ* = 0.3967, 0.3198, 0.2546 | `prop5_example`, `prop5_3_values` | `NuNumeric.lean`, `MuStarNumeric.lean` | done (rigorous enclosures) |
 | Prop. 4: discreteness of the spectrum (general drift); half-line parabolic existence for a general drift | — | — | not formalized |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 

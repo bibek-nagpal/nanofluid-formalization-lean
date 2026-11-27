@@ -434,6 +434,21 @@ continuity) with `H(t, 0) = 1`, `∫₀ᴸ ρH(t)² → 0` as `t → 0⁺` for e
   members coincide. Every member satisfies the pointwise rate, the two-sided `L²_ρ(0, ∞)` bounds
   and the exact asymptotic profile.
 
+### Prop. 5: the numerical values, `NuNumeric.lean`, `MuStarNumeric.lean`
+- `NuStar_five_halves_eq`, `Gamma_quarter_bounds`, `NuStar_five_halves`, `prop5_example`
+  (**Prop. 5(2), "`Nu_* = 1.434` at `μ = 2.5`, `ε = D = 1`"**). The value is
+  `Nu_* = √2 Γ(-1/4)/Γ(-3/4) = 6π/Γ(1/4)²`, by the recurrence and the reflection formula.
+  `Γ(1/4)` is enclosed by the Bohr–Mollerup log-convexity bounds
+  `Γ(n)(n-1)^x ≤ Γ(n+x) ≤ Γ(n)n^x` with `n = 2401 = 7⁴`, `x = 1/4`. The result is
+  `1.4338 < Nu_* < 1.4342`, and the selected solution at this `μ` takes negative values.
+- `halfShift_bounds`, `gfun_bounds`, `prop5_3_values` (**Prop. 5(3), "`μ* = 0.3967, 0.3198, 0.2546`"**).
+  `ψ(b+½) - ψ(b) = Σ 1/(2(b+k)(b+k+½))` is bracketed with explicit telescoping tail bounds. The
+  roots of `g = A₆/D` for `A₆/D = 1, 0.7, 0.5` lie in `(0.39665, 0.39675)`, `(0.31975, 0.31985)`
+  and `(0.25455, 0.25465)`, so they round to the stated values.
+- The final comparisons between integers or rationals with thousands of digits are checked by the
+  Lean kernel (`decide +kernel`). This is ordinary kernel reduction: `native_decide` and
+  `Lean.ofReduceBool` are not used, and the axiom audit shows only the standard axioms.
+
 ### Remark 2 (constant drift): `StartupConstant.lean`
 For `H_t = H'' + bH' + qH` the substitution `H = e^{-bξ/2}e^{-(b²/4-q)t}v` gives the heat equation
 on the half-line with the same Dirichlet condition. With `s = √(b²/4 - q)`, the fast mode is
@@ -504,9 +519,9 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 | Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ` a classical solution of (4.4) on `[0, ∞)` is constructed. It converges in `L²_ρ(0, ∞)` (two-sided bounds) and in `C¹` uniformly, at the sharp rate (`prop4_halfline_S0`). For a general drift the rate is proved for every classical solution on `[0, L]`, uniformly in `L` (`prop4_startup`). Uniqueness in the `L²_ρ`-bounded classical class is proved for every drift (`startup_class_unique`); for `F = ξ` the problem is well-posed (`prop4_S0_wellposed`). Not formalized: existence for a general drift |
 | Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ`: `e^{(q₁-q)t}(H - H_sel) → κφ₁` with `κ ≠ 0`, so the deviation grows like `e^{(q-q₁)t}` at every `ξ > 0` (`startup_asymp`). General drift: `prop4_growth`, `tendsto_muL` on `[0, L]` |
 | Prop. 5(2) "`H_sel` is the start-up limit" | **formalized** | `prop4_halfline_S0`: for `0 ≤ μ < 2` the explicit start-up solution converges to `H_sel`; on truncated domains also `prop5_startup_S0` with `prop3_truncation` |
-| Prop. 5(2) example `Nu_* = 1.434` at `μ = 2.5` | not formalized | numerical evaluation of `Γ(-1/4)/Γ(-3/4)` (`prop5_S0_all` gives the closed form) |
+| Prop. 5(2) example `Nu_* = 1.434` at `μ = 2.5` | **formalized** | `prop5_example`: `1.4338 < Nu_* < 1.4342` (rigorous enclosure of `Γ(1/4)`) |
 | Remark 1 (curved geometries, Levinson's theorem) | not formalized | a remark, not a proposition; needs Levinson's theorem |
-| Prop. 5(3), numerical values `μ* = 0.3967, 0.3198, 0.2546` | not formalized | rigorous numerical evaluation of `ψ` |
+| Prop. 5(3), numerical values `μ* = 0.3967, 0.3198, 0.2546` | **formalized** | `prop5_3_values`: the roots round to the stated four decimals (rigorous series bounds for `ψ`) |
 | Cor. 2 for `S > 0` (`Q_μ > 0`) | **open** | the paper offers numerical evidence only; no proof exists |
 | Prop. 6, existence for `M > 0` | **open** | stated as open in the paper |
 | Numerical tables and benchmarks | out of scope | computations, not theorems |

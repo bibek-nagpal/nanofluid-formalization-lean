@@ -268,3 +268,11 @@ open Nanofluid
 #print axioms Uniqueness.startup_class_unique
 #print axioms Uniqueness.Hst_mem
 #print axioms Uniqueness.prop4_S0_wellposed
+-- Prop. 5 numerical values (NuNumeric, MuStarNumeric)
+#print axioms NuNumeric.Gamma_quarter_bounds
+#print axioms NuNumeric.NuStar_five_halves_eq
+#print axioms NuNumeric.NuStar_five_halves
+#print axioms NuNumeric.prop5_example
+#print axioms MuStar.halfShift_bounds
+#print axioms MuStar.gfun_bounds
+#print axioms MuStar.prop5_3_values

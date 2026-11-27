@@ -38,3 +38,5 @@ public import NanofluidFormal.HeatKernel
 public import NanofluidFormal.StartupExplicit
 public import NanofluidFormal.StartupConstant
 public import NanofluidFormal.Uniqueness
+public import NanofluidFormal.NuNumeric
+public import NanofluidFormal.MuStarNumeric
