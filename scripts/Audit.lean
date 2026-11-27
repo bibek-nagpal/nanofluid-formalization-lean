@@ -276,3 +276,11 @@ open Nanofluid
 #print axioms MuStar.halfShift_bounds
 #print axioms MuStar.gfun_bounds
 #print axioms MuStar.prop5_3_values
+-- Prop. 4, discreteness of the spectrum for a general drift (Spectrum)
+#print axioms Spectrum.zeros_tail_subsingleton
+#print axioms Spectrum.zeros_spacing
+#print axioms Spectrum.zero_count_bound
+#print axioms Spectrum.tail_zero
+#print axioms Spectrum.zeros_card_lt
+#print axioms Spectrum.eigen_finite_below
+#print axioms Spectrum.prop4_discrete
