@@ -185,3 +185,6 @@ open Nanofluid
 #print axioms ODE.kneser_nonoscillation
 #print axioms ODE.kneser_oscillation
 #print axioms ODE.kneser_oscillation_unbounded
+#print axioms ODE.tendsto_div_of_hasDerivWithinAt
+#print axioms ODE.hasDerivAt_picone
+#print axioms ODE.sturm_picone

@@ -66,7 +66,8 @@ and figures are the original research materials).
 - `README.md`, `RELEASE.md`, `AI_DISCLOSURE.md`, `LICENSE` (Apache-2.0), `release/` — release material.
 - `Upstream/` — Mathlib-style contribution candidates (separate Lake library `Upstream`):
   `GlobalExistence.lean` (global ODE existence), `Sturm.lean` (Sturm comparison and separation,
-  oscillation criteria), `Kneser.lean` (Kneser's oscillation theorem).
+  oscillation criteria), `SturmPicone.lean` (Sturm–Picone theorem, variable `P`), `Kneser.lean`
+  (Kneser's oscillation theorem).
 - `CONTRIBUTIONS.md`, `UPSTREAM.md` — strengthenings/new proofs; upstream status and checklist.
 - `NanofluidFormal.lean` — root import file.
 - `scripts/Audit.lean` — axiom audit of the headline theorems (add every new headline theorem).

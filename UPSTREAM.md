@@ -153,6 +153,18 @@ equations.
    - `pos_or_neg_of_ne_zero`.
 4. Add an entry to `docs/references.bib` for `hartman2002`.
 5. Natural follow-ups:
-   - the Sturm–Picone theorem (`P₁ ≥ P₂`);
+   - done: the Sturm–Picone theorem (`P₁ ≥ P₂`), see below;
    - the Prüfer transformation and zero counting;
    - the Sturm oscillation theorem for Dirichlet eigenfunctions.
+
+**Sturm–Picone theorem** (`Upstream/Mathlib/Analysis/ODE/SturmPicone.lean`, 2026-11-27).
+`ODE.sturm_picone`: let `(u, U)` solve `(P₁u')' + Q₁u = 0` and `(v, V)` solve `(P₂v')' + Q₂v = 0` on
+`[a, b]`, with `P₁ ≥ P₂ > 0` and `Q₁ ≤ Q₂`. If `a < b` are consecutive zeros of `u`, then `v`
+vanishes in `(a, b)` or `v = k u`.
+- Only `P₂` and `Q₂` need to be continuous; `P₁` and `Q₁` are arbitrary.
+- Picone's identity is proved as a derivative identity (`hasDerivAt_picone`), so no integration
+  is needed.
+- The endpoint behaviour uses the derivative-quotient limit `f/g → f'/g'`
+  (`tendsto_div_of_hasDerivWithinAt`). This is a one-sided l'Hôpital-type fact at a common zero,
+  which may already exist in Mathlib in another form; check before upstreaming.
+- Lint is clean (41 declarations in `Upstream`), and the axioms are standard.
