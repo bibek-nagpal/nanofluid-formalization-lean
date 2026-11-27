@@ -354,6 +354,51 @@ spectrum of `T`. Here they are constructed by shooting.
   `μ_L → μ₁`: for `q > q₁` and large `L`, the deviation grows at an exponential rate approaching
   `2(q - q₁)`.
 
+### The heat kernel on the half-line: `HeatKernel.lean`
+General results, independent of the paper. `K(τ, z) = (4πτ)^{-1/2} e^{-z²/(4τ)}` is the
+Gauss–Weierstrass kernel. `D(τ, x, y) = K(τ, x-y) - K(τ, x+y)` is the Dirichlet kernel of
+`(0, ∞)`, by the method of images. `heatDir g τ x = ∫_{y>0} D(τ, x, y) g(y) dy`.
+- `hasDerivAt_K_comp`: along any curve `(τ(s), z(s))` with `τ > 0`, `K` has derivative
+  `K_zz τ' + K_z z'`. In particular `K_τ = K_zz`, so the heat equation holds for the kernel by
+  construction.
+- `kernel_bound`, `hasDerivAt_integral_Ioi`: Gaussian bounds `C(1+y²)e^{-y²/(8b)}` for `K`, `K_z`,
+  `K_zz`, uniform for `τ ∈ [a, b]` and bounded shifts. They justify differentiating `heatDir` under
+  the integral sign.
+- `D_nonneg`, `D_le`: `0 ≤ D(τ, x, y) ≤ (4πτ)^{-1/2} xy/τ` for `x, y ≥ 0`. This follows from
+  `D = K(τ, x-y)(1 - e^{-xy/τ})`.
+- `abs_heatDir_le_sup`: `|heatDir g τ x| ≤ sup |g|`. `abs_heatDir_le`: decay
+  `|heatDir g τ x| ≤ (4πτ)^{-1/2}(x/τ) ∫|y g(y)|`.
+- `tendsto_heatDir_trace` (**initial trace**): `heatDir g τ x → g(x₀)` as `τ → 0⁺`, `x → x₀ > 0`.
+  The proof rescales, `∫ K(τ, x-y) h(y) dy = ∫ K(1, u) h(x - √τ u) du` (`integral_K_mul`), and then
+  uses dominated convergence.
+- `tendsto_heatDir_asymp` (**large-time asymptotics**): if `x/√τ → c`, then
+  `(τ^{3/2}/x) heatDir g τ x → e^{-c²/4}(4π)^{-1/2} ∫ y g(y)`.
+
+### Proposition 4 on the half-line for `F = ξ`, existence: `StartupExplicit.lean`
+In the variables `x = ξ e^{εt}`, `τ = (e^{2εt} - 1)/(2ε)`, the operator `∂_t - ∂_ξ² - εξ∂_ξ`
+becomes the heat operator. So the deviation from `H_sel` is a half-line heat solution in disguise.
+- `hasDerivAt_U_x`, `hasDerivAt_U_xx`, `hasDerivAt_U_t`: `U(t, ξ) = heatDir g (τ(t)) (ξ e^{εt})`
+  is a classical solution of `U_t = U_ξξ + εξU_ξ` for `t > 0`, with `U(t, 0) = 0`.
+- `startup_exists` (**existence for (4.4)**): `H = H_sel + e^{qt} U` with `g = -H_sel` is a
+  classical solution on `(0, ∞) × [0, ∞)` with `H(t, 0) = 1`. Its initial state is cold:
+  `H(t, ξ) → 0` as `t → 0⁺` for `ξ > 0`, and `∫₀ᴸ ρH(t)² → 0` for every `L`.
+- `moment_gsel`: `∫₀^∞ y H_sel(y) dy = 1/(ε(2 - μ))`. This is `⟨H_sel, φ₁⟩_ρ` with `ρφ₁ = ξ`, by
+  `inner_eq`.
+- `startup_rate` (**Prop. 4(1), Prop. 5(2)**): `|H(t, ξ) - H_sel(ξ)| ≤ C ξ e^{-(q₁ - q)t}` for
+  `t ≥ ln 2/(2ε)`, with `q₁ = 2ε`. The bound is pointwise and uniform on compact sets.
+- `startup_asymp` (**Prop. 4(3)**): `e^{(q₁-q)t}(H(t, ξ) - H_sel(ξ)) → κ ξ e^{-εξ²/2}` with
+  `κ = -(4π)^{-1/2}(2ε)^{3/2}/(ε(2-μ)) ≠ 0`. The limit profile is the ground state `φ₁`.
+- `prop4_halfline_S0` (**Prop. 4 on the half-line, unconditional for `F = ξ`**): for every
+  non-resonant `μ ≥ 0`, `H_sel` exists and the start-up problem has a classical solution with
+  all of the above. If `q < q₁` it converges to `H_sel` at every `ξ ≥ 0`. If `q > q₁`,
+  `|H(t, ξ) - H_sel(ξ)| → ∞` at every `ξ > 0`, exponentially at the rate `q - q₁`.
+
+Compared with the paper: the paper states convergence "in `L²_ρ` and in `C¹` on compact sets" for
+the solution posed in `L²_ρ`. Here convergence, with the sharp rate, is pointwise and uniform on
+compact sets, and the exact asymptotic profile is proved. The solution is constructed explicitly
+rather than by semigroup theory. Not proved: uniqueness of the start-up solution (the paper also
+relies on uniqueness in `L²_ρ`), and convergence in `L²_ρ(0, ∞)` and in `C¹`.
+
 ### Proposition 2(a), Kummer basis for `F = ξ`: `KummerBasis.lean`
 - `kummer a b z = Σ (a)_n/((b)_n n!) zⁿ` for `b > 0`. It is entire (`kc_entire`, ratio test), and the
   series can be differentiated termwise (`hasDerivAt_psum`, via `hasDerivAt_tsum_of_isPreconnected`).
@@ -406,9 +451,9 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 | Result | Status | Obstacle |
 |---|---|---|
 | Prop. 4: that `T` is self-adjoint with purely discrete spectrum | not formalized (not needed) | the consequences the paper draws from it are proved without operator theory. These are the existence of a positive ground state and the lowest eigenvalue `q₁ > 0` (`exists_groundState`), the identification and simplicity of eigenvalues (`prop4_eigen`), and the comparison results (`prop4_general`). The higher eigenvalues `q_k` for a general drift are not constructed |
-| Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **partly formalized** | proved for every classical solution on truncated domains `[0, L]`, uniformly in `L` (`energy_decay`, `prop4_startup`, `prop5_startup_S0`). Not formalized: existence of classical solutions (parabolic theory); the problem on `[0, ∞)` in `L²_ρ`; `C¹` convergence via parabolic smoothing |
-| Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | **formalized on truncated domains** | `prop4_growth` and `tendsto_muL` give exponential growth at a rate approaching `2(q - q₁)` in the energy (`q - q₁` in the norm) for classical start-up solutions on `[0, L]`, `L` large. Not formalized: the half-line problem |
-| Prop. 5(2) "`H_sel` is the start-up limit" | **partly formalized** | `prop5_startup_S0` (truncated domains, classical solutions), combined with `prop3_truncation` |
+| Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ` a classical solution of (4.4) on `[0, ∞)` is constructed and converges pointwise, uniformly on compact sets, at the sharp rate (`prop4_halfline_S0`). For a general drift the rate is proved for every classical solution on `[0, L]`, uniformly in `L` (`prop4_startup`). Not formalized: uniqueness of the half-line solution; convergence in `L²_ρ(0, ∞)` and in `C¹`; existence for a general drift |
+| Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ`: `e^{(q₁-q)t}(H - H_sel) → κφ₁` with `κ ≠ 0`, so the deviation grows like `e^{(q-q₁)t}` at every `ξ > 0` (`startup_asymp`). General drift: `prop4_growth`, `tendsto_muL` on `[0, L]` |
+| Prop. 5(2) "`H_sel` is the start-up limit" | **formalized** | `prop4_halfline_S0`: for `0 ≤ μ < 2` the explicit start-up solution converges to `H_sel`; on truncated domains also `prop5_startup_S0` with `prop3_truncation` |
 | Prop. 5(2) example `Nu_* = 1.434` at `μ = 2.5` | not formalized | numerical evaluation of `Γ(-1/4)/Γ(-3/4)` (`prop5_S0_all` gives the closed form) |
 | Remark 2 (curved geometries, Levinson's theorem) | not formalized | a remark, not a proposition; needs Levinson's theorem |
 | Prop. 5(3), numerical values `μ* = 0.3967, 0.3198, 0.2546` | not formalized | rigorous numerical evaluation of `ψ` |

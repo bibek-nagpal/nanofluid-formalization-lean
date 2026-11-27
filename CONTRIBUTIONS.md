@@ -96,6 +96,15 @@ there for convenience of exposition rather than necessity.
   ground state evolves exactly as `e^{ε(μ-μ_L)t}`, and `μ_L → μ₁`. The paper's "grows like
   `e^{(q-q₁)t}`" is thus proved for classical solutions (`prop4_growth`, `tendsto_muL`). The
   hypothesis `q ≠ q_L` turns out to be automatic.
+- **Prop. 4 on the half-line for `F = ξ`: existence, sharp rate and exact asymptotics, without
+  semigroup theory.** The change of variables `x = ξe^{εt}`, `τ = (e^{2εt} - 1)/(2ε)` turns the
+  start-up equation into the heat equation. The method of images then gives an explicit
+  classical solution of (4.4) on `[0, ∞)` (`startup_exists`). The elementary bound
+  `0 ≤ D(τ,x,y) ≤ (4πτ)^{-1/2}xy/τ` on the Dirichlet kernel gives the rate `e^{-(q₁-q)t}` directly
+  (`startup_rate`). Dominated convergence gives the exact profile
+  `e^{(q₁-q)t}(H - H_sel) → κ ξe^{-εξ²/2}` with `κ ≠ 0` (`startup_asymp`). This is stronger than the
+  paper's statement in one respect: the limit profile is identified as the ground state, so the
+  rate is sharp for `q < q₁`, and growth for `q > q₁` holds at every point.
 
 - **Prop. 2(a), Kummer basis.** Kummer's function is constructed as a power series. Its ODE is
   proved, `E` and `O` are shown to form a basis, and the paper's claim about which slow components

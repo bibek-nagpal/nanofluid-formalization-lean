@@ -223,3 +223,23 @@ open Nanofluid
 #print axioms Evolution.pairing_sq_le
 #print axioms Growth.prop4_growth
 #print axioms GroundStateExistence.groundState_sInf
+-- Heat kernel and the Dirichlet problem on the half-line (HeatKernel)
+#print axioms Heat.hasDerivAt_K_comp
+#print axioms Heat.kernel_bound
+#print axioms Heat.hasDerivAt_integral_Ioi
+#print axioms Heat.D_nonneg
+#print axioms Heat.D_le
+#print axioms Heat.abs_heatDir_le
+#print axioms Heat.abs_heatDir_le_sup
+#print axioms Heat.integral_K_mul
+#print axioms Heat.tendsto_heatDir_trace
+#print axioms Heat.tendsto_heatDir_asymp
+-- Explicit cold start-up for F = xi on the half-line (StartupExplicit)
+#print axioms Explicit.hasDerivAt_U_x
+#print axioms Explicit.hasDerivAt_U_xx
+#print axioms Explicit.hasDerivAt_U_t
+#print axioms Explicit.moment_gsel
+#print axioms Explicit.startup_exists
+#print axioms Explicit.startup_rate
+#print axioms Explicit.startup_asymp
+#print axioms Explicit.prop4_halfline_S0

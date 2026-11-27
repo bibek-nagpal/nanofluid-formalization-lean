@@ -33,7 +33,9 @@
 | Ground-state existence; Prop. 4 unconditional for a general drift | `exists_groundState`, `prop4_general` | `GroundStateExistence.lean` | done |
 | Prop. 4(1), time-dependent part (spectral gap, energy decay, start-up on [0, L]) | `spectral_gap`, `energy_decay`, `prop4_startup`, `prop5_startup_S0` | `StartupEvolution.lean` | done (classical solutions assumed to exist) |
 | Upstream: Sturm comparison / separation, oscillation criteria, Kneser's theorem | `ODE.sturm_comparison`, `ODE.sturm_separation`, `ODE.kneser_oscillation`, … | `Upstream/Mathlib/Analysis/ODE/Sturm.lean`, `Kneser.lean` | done (lint clean) |
-| Prop. 4: discreteness of the spectrum (general drift), parabolic convergence | — | — | not formalized (unbounded operators, parabolic evolution) |
+| Heat kernel on the half-line: Dirichlet kernel, initial trace, decay, large-time asymptotics | `Heat.tendsto_heatDir_trace`, `Heat.abs_heatDir_le`, `Heat.tendsto_heatDir_asymp` | `HeatKernel.lean` | done |
+| Prop. 4 on the half-line for F = ξ: existence of the start-up solution, rate, growth | `startup_exists`, `startup_rate`, `startup_asymp`, `prop4_halfline_S0` | `StartupExplicit.lean` | done (unconditional) |
+| Prop. 4: discreteness of the spectrum (general drift); half-line parabolic existence for a general drift; uniqueness | — | — | not formalized |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 
 ## Hypotheses made explicit or weakened
@@ -104,6 +106,14 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   for `t > 0` only, and the cold initial state is an `L²_ρ` trace `∫₀ᴸ ρH(t)² → 0`. New lemmas:
   `continuousOn_param_integral`, `tendsto_pairing_zero`, `tendsto_energy_sub`, `isHeatSolOn_sub`.
   `energy_decay` and `pairing_evolution` now take an initial limit.
+
+- 2026-11-27 (later): **parabolic existence for F = ξ.** `HeatKernel.lean` covers the heat kernel, the
+  Dirichlet kernel of the half-line, differentiation under the integral sign, the initial trace,
+  the bounds, and the large-time asymptotics. `StartupExplicit.lean` uses the Ornstein–Uhlenbeck
+  change of variables to construct a classical solution of the cold start-up problem (4.4) on
+  `[0, ∞)`. It proves pointwise convergence at the sharp rate `e^{-(q₁-q)t}` and the exact
+  asymptotic profile `κφ₁`, `κ ≠ 0`, hence growth for `q > q₁`. `prop4_halfline_S0` is
+  unconditional.
 
 ## Next steps
 1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of

@@ -65,6 +65,8 @@ and figures are the original research materials).
 - `NanofluidFormal/StartupEvolution.lean` — Prop. 4(1): spectral gap, energy decay of start-up solutions.
 - `NanofluidFormal/GroundStateExistence.lean` — ground state by shooting; Prop. 4 for a general drift.
 - `NanofluidFormal/StartupGrowth.lean` — Prop. 4(3): truncated ground state, growth for q > q₁.
+- `NanofluidFormal/HeatKernel.lean` — heat kernel, Dirichlet problem on the half-line (general).
+- `NanofluidFormal/StartupExplicit.lean` — Prop. 4 on the half-line for F = ξ: existence, rate, growth.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — Palomar registration files.
 - `README.md`, `RELEASE.md`, `AI_DISCLOSURE.md`, `LICENSE` (Apache-2.0), `release/` — release material.
 - `Upstream/` — Mathlib-style contribution candidates (separate Lake library `Upstream`):
