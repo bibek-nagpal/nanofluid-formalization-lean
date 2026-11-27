@@ -29,6 +29,7 @@
 | Prop. 4, stationary part (eigenvalues, simplicity, ground-state comparison, F = ξ spectrum) | `prop4_eigen`, `prop4_ground`, `prop4_S0` | `StartupSpectral.lean` | done |
 | Prop. 2(a), Kummer basis and slow components | `kummer_ode`, `kummer_basis`, `kummer_slow` | `KummerBasis.lean` | done |
 | Palomar challenge (headline statements) | `NanofluidChallenge.*` | `Challenge.lean`, `Solution.lean` | done |
+| Upstream: Sturm comparison / separation, oscillation criteria, Kneser's theorem | `ODE.sturm_comparison`, `ODE.sturm_separation`, `ODE.kneser_oscillation`, … | `Upstream/Mathlib/Analysis/ODE/Sturm.lean`, `Kneser.lean` | done (lint clean) |
 | Prop. 4: discreteness of the spectrum (general drift), parabolic convergence | — | — | not formalized (unbounded operators, parabolic evolution) |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 
@@ -77,6 +78,11 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   (`KummerBasis`). Release preparation: module system, Apache-2.0 headers, `LICENSE`,
   `Challenge.lean`/`Solution.lean`/`comparator.json`, `formalization.yaml`, Lean Pool card draft,
   `README.md`, `RELEASE.md`, `AI_DISCLOSURE.md`.
+
+- 2026-11-27: general Sturm–Liouville theory as a Mathlib candidate (`Upstream/…/Sturm.lean`):
+  Wronskian identity, uniqueness from any point, simple and isolated zeros, the Sturm comparison
+  theorem with equality case, the Sturm separation theorem, π/m oscillation and spacing criteria,
+  nonoscillation for Q ≤ 0; Kneser's oscillation theorem (`Kneser.lean`).
 
 ## Next steps
 1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of

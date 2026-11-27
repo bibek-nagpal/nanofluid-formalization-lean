@@ -90,3 +90,69 @@ global", first page of results only.
   for `(pu')' + qu = 0` before review.
 - **`GlobalODE.linear_second_order_unique`.** This short corollary of Grönwall uniqueness could be
   added to the global-existence PR as a follow-up.
+
+## 5. Sturm–Liouville comparison and oscillation theory (ready for review, 2026-11-27)
+
+**Files:** `Upstream/Mathlib/Analysis/ODE/Sturm.lean`, `Upstream/Mathlib/Analysis/ODE/Kneser.lean`.
+Both are module-system files with Mathlib-only imports, apart from `Kneser.lean` importing
+`Sturm.lean`. They are independent of the nanofluid project.
+
+**Setting.** The equation is `(P u')' + Q u = 0`, with `P > 0` and `P`, `Q` continuous. It is
+stated as the system `u' = U/P`, `U' = -Q u` for `u` and its quasi-derivative `U = P u'`, so `P`
+need not be differentiable. Derivatives are taken within `[a, b]`, i.e. one-sided at the
+endpoints. The predicate is `ODE.IsSturmSolOn P Q s u U`.
+
+**Results.**
+- **Wronskian identity:** `(U v - u V)' = (Q₂ - Q₁) u v` (`hasDerivWithinAt_wronskian`). For a
+  single equation the Wronskian is constant (`wronskian_eq`).
+- **Uniqueness and zeros:**
+  - uniqueness from data at any point of `[a, b]`, via Grönwall for `u² + U²`
+    (`eq_zero_of_eq_zero`, `eqOn_of_eq`);
+  - zeros of nontrivial solutions are simple (`quasiDeriv_ne_zero`) and isolated, with a first
+    zero after each zero (`exists_next_zero`).
+- **Sturm comparison theorem** (`sturm_comparison`): assume `Q₁ ≤ Q₂`, and that `u` has
+  consecutive zeros `a < b`. Then `v` vanishes in `(a, b)`, or else `Q₁ = Q₂` on `[a, b]` and
+  `v = k u`. This is the sharp form, with the equality case.
+- **Sturm separation theorem** (`sturm_separation`): between consecutive zeros of `u`, a linearly
+  independent `v` has exactly one zero.
+- **Oscillation criteria for `u'' + Q u = 0`:**
+  - `Q ≥ m²` ⇒ a zero in every `[a, a + π/m]` (`exists_zero_of_le_Q`);
+  - `Q ≤ m²` ⇒ consecutive zeros are at least `π/m` apart (`le_sub_of_Q_le`).
+- **Nonoscillation:** `Q ≤ 0` ⇒ at most one zero (`subsingleton_zeros_of_Q_nonpos`), for general
+  `P`.
+- **Kneser's theorem:**
+  - `t²Q ≤ 1/4` ⇒ at most one zero on `[t₀, ∞)` (`kneser_nonoscillation`);
+  - `t²Q ≥ c > 1/4` ⇒ a zero in every `[T, T e^{π/√(c-1/4)}]` (`kneser_oscillation`), hence
+    unbounded zeros (`kneser_oscillation_unbounded`);
+  - the comparison functions `√t` and `√t sin(ω log(t/T))` are verified explicitly.
+
+**Checks done.**
+- The files build with no warnings.
+- `#lint in Upstream` reports 0 errors over 37 declarations with 15 linters.
+- Every theorem uses only the axioms `propext`, `Classical.choice`, `Quot.sound`.
+- Lines are at most 100 characters.
+
+**Relation to Mathlib.** A search of `leanprover-community/mathlib4` PRs for "Sturm" (first page)
+found only polynomial Sturm sequences: #43954 (merged), #46274 (merged), #42558 (closed) and
+#46276 (open, WIP). No PR on ODE comparison or oscillation theory was found. Mathlib has
+Grönwall-based uniqueness for first-order systems, but no Wronskian theory for second-order
+equations.
+
+**Before opening a PR.**
+1. Re-run the PR search, including Zulip, for "Sturm comparison", "oscillation" and "Wronskian".
+2. Discuss the formulation on Zulip `#mathlib4 > ODE` before opening the PR. The open questions
+   are:
+   - quasi-derivative pairs versus `deriv`;
+   - `HasDerivWithinAt` on `Icc` versus `HasDerivAt` on an open set;
+   - whether `IsSturmSolOn` should be a structure.
+3. The helper lemmas in `Sturm.lean` are general one-variable calculus facts and may already exist
+   or belong elsewhere:
+   - `monotoneOn_Icc_of_hasDerivWithinAt`, `antitoneOn_Icc_of_hasDerivWithinAt`;
+   - `nonneg_of_hasDerivWithinAt_left`;
+   - `nonneg_endpoints_of_pos`;
+   - `pos_or_neg_of_ne_zero`.
+4. Add an entry to `docs/references.bib` for `hartman2002`.
+5. Natural follow-ups:
+   - the Sturm–Picone theorem (`P₁ ≥ P₂`);
+   - the Prüfer transformation and zero counting;
+   - the Sturm oscillation theorem for Dirichlet eigenfunctions.

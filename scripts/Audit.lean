@@ -174,3 +174,14 @@ open Nanofluid
 #print axioms NanofluidChallenge.ground_state_comparison
 #print axioms NanofluidChallenge.exact_selected
 #print axioms NanofluidChallenge.eigenvalues_linear
+-- Upstream: Sturm comparison/separation, Kneser
+#print axioms ODE.IsSturmSolOn.eq_zero_of_eq_zero
+#print axioms ODE.exists_next_zero
+#print axioms ODE.sturm_comparison
+#print axioms ODE.sturm_separation
+#print axioms ODE.exists_zero_of_le_Q
+#print axioms ODE.le_sub_of_Q_le
+#print axioms ODE.subsingleton_zeros_of_Q_nonpos
+#print axioms ODE.kneser_nonoscillation
+#print axioms ODE.kneser_oscillation
+#print axioms ODE.kneser_oscillation_unbounded
