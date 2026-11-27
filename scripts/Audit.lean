@@ -199,3 +199,12 @@ open Nanofluid
 #print axioms Evolution.energy_decay
 #print axioms Evolution.prop4_startup
 #print axioms Evolution.prop5_startup_S0
+-- Ground-state existence, Prop. 4 for a general drift (GroundStateExistence)
+#print axioms GroundStateExistence.two_scale_tail
+#print axioms GroundStateExistence.pos_of_tail
+#print axioms GroundStateExistence.sol_close
+#print axioms GroundStateExistence.dsol_close
+#print axioms GroundStateExistence.exists_zero_of_large
+#print axioms GroundStateExistence.no_zero_of_nonpos
+#print axioms GroundStateExistence.exists_groundState
+#print axioms GroundStateExistence.prop4_general

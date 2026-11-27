@@ -29,6 +29,7 @@
 | Prop. 4, stationary part (eigenvalues, simplicity, ground-state comparison, F = ξ spectrum) | `prop4_eigen`, `prop4_ground`, `prop4_S0` | `StartupSpectral.lean` | done |
 | Prop. 2(a), Kummer basis and slow components | `kummer_ode`, `kummer_basis`, `kummer_slow` | `KummerBasis.lean` | done |
 | Palomar challenge (headline statements) | `NanofluidChallenge.*` | `Challenge.lean`, `Solution.lean` | done |
+| Ground-state existence; Prop. 4 unconditional for a general drift | `exists_groundState`, `prop4_general` | `GroundStateExistence.lean` | done |
 | Prop. 4(1), time-dependent part (spectral gap, energy decay, start-up on [0, L]) | `spectral_gap`, `energy_decay`, `prop4_startup`, `prop5_startup_S0` | `StartupEvolution.lean` | done (classical solutions assumed to exist) |
 | Upstream: Sturm comparison / separation, oscillation criteria, Kneser's theorem | `ODE.sturm_comparison`, `ODE.sturm_separation`, `ODE.kneser_oscillation`, … | `Upstream/Mathlib/Analysis/ODE/Sturm.lean`, `Kneser.lean` | done (lint clean) |
 | Prop. 4: discreteness of the spectrum (general drift), parabolic convergence | — | — | not formalized (unbounded operators, parabolic evolution) |
@@ -89,6 +90,10 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
 - 2026-11-27 (later): Lyapunov's inequality (upstream); Picone's inequality `∫(PG'² - QG²) ≥ 0`
   (upstream); Prop. 4 time-dependent part: spectral gap, energy identity, energy decay at rate
   `e^{-2(q₁-q)t}` for classical start-up solutions on `[0, L]` (`StartupEvolution`).
+
+- 2026-11-27 (later): ground-state existence for a general drift by shooting (uniform
+  slow-mode tail bounds, Grönwall continuous dependence, Sturm–Picone oscillation); Prop. 4
+  unconditional (`GroundStateExistence`).
 
 ## Next steps
 1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of

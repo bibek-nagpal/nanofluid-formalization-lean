@@ -81,6 +81,14 @@ there for convenience of exposition rather than necessity.
     uniformly in `L` (`spectral_gap`, `energy_decay`, `prop4_startup`).
 
   For `F = ξ` this is unconditional (`prop5_startup_S0`).
+- **Ground state for a general drift, without spectral theory.** The paper takes `q₁` from discreteness
+  of the spectrum of `T`. Here a positive ground state with `q₁ > 0` is constructed by shooting, using:
+  - Sturm–Picone oscillation for large `μ`;
+  - nonoscillation for `μ ≤ 0`;
+  - Grönwall continuous dependence on `μ`;
+  - slow-mode tail bounds uniform in `μ` (`exists_groundState`).
+
+  Hence Prop. 4 holds unconditionally for every drift satisfying `Drift` (`prop4_general`).
 - **Prop. 2(a), Kummer basis.** Kummer's function is constructed as a power series. Its ODE is
   proved, `E` and `O` are shown to form a basis, and the paper's claim about which slow components
   vanish is proved (`kummer_basis`, `kummer_slow`).

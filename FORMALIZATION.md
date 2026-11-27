@@ -301,6 +301,32 @@ Prop. 3.
 - `prop5_startup_S0`: for `F = ξ` the bound holds unconditionally with `q₁ = 2ε`. For `μ < 2` the
   cold start-up converges, which is the start-up statement of Prop. 5(2).
 
+### Existence of the ground state; Proposition 4 for a general drift: `GroundStateExistence.lean`
+The paper takes the lowest eigenvalue `q₁` and its positive eigenfunction from discreteness of the
+spectrum of `T`. Here they are constructed by shooting.
+- `dsol F ε μ`: the solution with `y(0) = 0`, `y'(0) = 1`. Let `μ₁ = inf S`, where `S` is the set
+  of `μ` for which `y_μ` vanishes in `(0, ∞)`.
+- `exists_zero_of_large`: `S` is nonempty. For large `μ`, `y_μ` vanishes in `[1, 2]`, by the
+  Sturm–Picone theorem against `sin`; only `P₂ = ρ` and `Q₂ = εμρ` need to be continuous.
+- `no_zero_of_nonpos`: no `μ ≤ 0` lies in `S` (nonoscillation for `Q ≤ 0`).
+- `sol_close`, `dsol_close`: continuous dependence of `y_μ` on `μ`, uniformly on `[0, T]`
+  (Grönwall for `(y_μ - y_{μ₀})² + (y_μ' - y_{μ₀}')²`).
+- `Drift.setup_unif`, `two_scale_tail`, `pos_of_tail`: the slow-mode estimates of `SlowMode.lean`
+  hold with constants uniform in `|μ| ≤ R`, and with a pointwise tail bound
+  `|w(x) - w(X)| ≤ |V(X)| + 2BM/X` for `x ≥ X`. So a solution whose slow variable dominates at `X`
+  stays positive on `[X, ∞)`.
+- `exists_groundState`: `y_{μ₁}` is a positive ground state, with `μ₁ > 0`. The argument has four
+  steps:
+  - `y_{μ₁} ≥ 0` as a limit of positive `y_μ` with `μ < μ₁`;
+  - `y_{μ₁} > 0`, because zeros are simple;
+  - if the slow amplitude of `y_{μ₁}` were positive, the uniform tail bound and continuous
+    dependence would make `y_μ > 0` for all `μ` near `μ₁`, contradicting `μ₁ = inf S`;
+  - `μ₁ ≠ 0`, because `y_0` is increasing.
+- `prop4_general` (**Proposition 4 for a general drift, unconditional**), with `q₁ = εμ₁ > 0`:
+  - `q₁` is the lowest eigenvalue, with a positive eigenfunction;
+  - `H_sel > 0` for `q < q₁`, and every selected solution changes sign for `q > q₁`;
+  - the cold start-up on `[0, L]` converges at rate `e^{-(q₁-q)t}`, uniformly in `L`.
+
 ### Proposition 2(a), Kummer basis for `F = ξ`: `KummerBasis.lean`
 - `kummer a b z = Σ (a)_n/((b)_n n!) zⁿ` for `b > 0`. It is entire (`kc_entire`, ratio test), and the
   series can be differentiated termwise (`hasDerivAt_psum`, via `hasDerivAt_tsum_of_isPreconnected`).
@@ -352,7 +378,7 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 ## Limitations: what is not formalized, and why
 | Result | Status | Obstacle |
 |---|---|---|
-| Prop. 4: that `T` is self-adjoint with **purely discrete** spectrum, hence existence of a ground state for a general drift | not formalized | needs self-adjoint unbounded operators and compact resolvents (Rellich), which Mathlib lacks. The eigenvalue identification, simplicity, and the comparison with a ground state are proved (`prop4_eigen`, `prop4_ground`); for `F = ξ` the spectrum `{2kε}` is complete (`prop4_S0`) |
+| Prop. 4: that `T` is self-adjoint with purely discrete spectrum | not formalized (not needed) | the consequences the paper draws from it are proved without operator theory. These are the existence of a positive ground state and the lowest eigenvalue `q₁ > 0` (`exists_groundState`), the identification and simplicity of eigenvalues (`prop4_eigen`), and the comparison results (`prop4_general`). The higher eigenvalues `q_k` for a general drift are not constructed |
 | Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **partly formalized** | proved for every classical solution on truncated domains `[0, L]`, uniformly in `L` (`energy_decay`, `prop4_startup`, `prop5_startup_S0`). Not formalized: existence of classical solutions (parabolic theory); the problem on `[0, ∞)` in `L²_ρ`; `C¹` convergence via parabolic smoothing |
 | Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | not formalized | on `[0, ∞)` the `φ₁`-component evolves as `e^{(q-q₁)t}`. This needs integration by parts on `[0, ∞)` with decay of the start-up solution, i.e. the unbounded-domain theory |
 | Prop. 5(2) "`H_sel` is the start-up limit" | **partly formalized** | `prop5_startup_S0` (truncated domains, classical solutions), combined with `prop3_truncation` |
