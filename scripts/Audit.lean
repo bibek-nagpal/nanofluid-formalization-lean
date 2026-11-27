@@ -199,6 +199,10 @@ open Nanofluid
 #print axioms Evolution.energy_decay
 #print axioms Evolution.prop4_startup
 #print axioms Evolution.prop5_startup_S0
+#print axioms Evolution.continuousOn_param_integral
+#print axioms Evolution.tendsto_pairing_zero
+#print axioms Evolution.tendsto_energy_sub
+#print axioms Evolution.isHeatSolOn_sub
 -- Ground-state existence, Prop. 4 for a general drift (GroundStateExistence)
 #print axioms GroundStateExistence.two_scale_tail
 #print axioms GroundStateExistence.pos_of_tail
@@ -216,6 +220,6 @@ open Nanofluid
 #print axioms Growth.tendsto_muL
 #print axioms Growth.pairing_deriv_eq
 #print axioms Growth.pairing_evolution
-#print axioms Growth.pairing_sq_le
+#print axioms Evolution.pairing_sq_le
 #print axioms Growth.prop4_growth
 #print axioms GroundStateExistence.groundState_sInf

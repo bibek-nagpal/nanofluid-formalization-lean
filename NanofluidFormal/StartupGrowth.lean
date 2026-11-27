@@ -16,8 +16,8 @@ Proposition 4(3) of the paper: growth of the start-up solution for `q > q₁`, o
   `(0, L]}`, the solution `φ_L = y_{μ_L}` satisfies `φ_L(L) = 0` and `φ_L > 0` on `(0, L)`.
 * `groundState_le_muL`, `tendsto_muL`: `μ₁ ≤ μ_L` and `μ_L → μ₁` as `L → ∞`, where `μ₁` is the
   ground state of the half-line (`GroundStateExistence.groundState_sInf`).
-* `inner_evolution`: for classical solutions of `G_t = G'' + εFG' + εμG` on `[0, L]` with
-  `G(t, 0) = G(t, L) = 0`, `⟨G(t), φ_L⟩_ρ = e^{ε(μ - μ_L) t} ⟨G(0), φ_L⟩_ρ`.
+* `pairing_evolution`: for classical solutions of `G_t = G'' + εFG' + εμG` on `[0, L]` with
+  `G(t, 0) = G(t, L) = 0`, `⟨G(t), φ_L⟩_ρ = e^{ε(μ - μ_L) t} ⟨G(0⁺), φ_L⟩_ρ`.
 * `prop4_growth` (**Proposition 4(3)**): for the cold start-up problem on `[0, L]`,
   `∫₀ᴸ ρ (H(t) - H_L)² ≥ c e^{2ε(μ - μ_L) t}` with `c > 0` (a stationary `H_L` cannot exist at
   `μ = μ_L`). As `μ_L → μ₁`, for
@@ -252,29 +252,11 @@ section Inner
 
 variable {μ μL L : ℝ} {G Gx Gxx Gt : ℝ → ℝ → ℝ} {w : ℝ → ℝ}
 
-/-- The weighted pairing `t ↦ ∫₀ᴸ w G(t)` is continuous on `[0, ∞)`. -/
+/-- The weighted pairing `t ↦ ∫₀ᴸ w G(t)` is continuous on `(0, ∞)`. -/
 theorem continuousOn_pairing (hL : 0 ≤ L) (hw : ContinuousOn w (Icc 0 L))
     (hG : IsHeatSolOn F ε μ L G Gx Gxx Gt) :
-    ContinuousOn (fun t => ∫ ξ in (0:ℝ)..L, w ξ * G t ξ) (Ici 0) := by
-  set c : ℝ × ℝ → ℝ × ℝ := fun p => (max p.1 0, max 0 (min p.2 L)) with hc
-  have hcc : Continuous c := (continuous_fst.max continuous_const).prodMk
-    (continuous_const.max (continuous_snd.min continuous_const))
-  have hcmem : ∀ p, c p ∈ Ici (0:ℝ) ×ˢ Icc 0 L := fun p =>
-    ⟨mem_Ici.mpr (le_max_right _ _), le_max_left _ _, max_le hL (min_le_right _ _)⟩
-  have hGe : Continuous (Function.uncurry G ∘ c) := hG.cont.comp_continuous hcc hcmem
-  have hwe : Continuous fun ξ : ℝ => w (max 0 (min ξ L)) :=
-    hw.comp_continuous (continuous_const.max (continuous_id.min continuous_const))
-      fun ξ => ⟨le_max_left _ _, max_le hL (min_le_right _ _)⟩
-  have hint : Continuous fun x =>
-      ∫ ξ in (0:ℝ)..L, w (max 0 (min ξ L)) * (Function.uncurry G ∘ c) (x, ξ) :=
-    intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-      ((hwe.comp continuous_snd).mul hGe) 0 L
-  refine hint.continuousOn.congr fun t ht => ?_
-  refine intervalIntegral.integral_congr fun ξ hξ => ?_
-  rw [uIcc_of_le hL] at hξ
-  have ht' : (0:ℝ) ≤ t := ht
-  simp only [Function.comp_apply, Function.uncurry_apply_pair, hc, max_eq_left ht',
-    min_eq_left hξ.2, max_eq_right hξ.1]
+    ContinuousOn (fun t => ∫ ξ in (0:ℝ)..L, w ξ * G t ξ) (Ioi 0) :=
+  continuousOn_param_integral (Φ := id) hL hw continuous_id hG.cont
 
 /-- The weighted pairing is differentiable for `t > 0`, with derivative `∫₀ᴸ w G_t`. -/
 theorem hasDerivAt_pairing (hL : 0 ≤ L) (hw : ContinuousOn w (Icc 0 L))
@@ -289,13 +271,13 @@ theorem hasDerivAt_pairing (hL : 0 ≤ L) (hw : ContinuousOn w (Icc 0 L))
     (hw.comp continuousOn_snd fun p (hp : p ∈ K) => hp.2).mul (hG.cont_t.mono hKsub2)
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod isCompact_Icc).exists_bound_of_continuousOn hKc
   have hs : Ioo (t / 2) (2 * t) ∈ 𝓝 t := Ioo_mem_nhds (by linarith) (by linarith)
-  have hmeas : ∀ x, 0 ≤ x → AEStronglyMeasurable (fun ξ => w ξ * G x ξ)
+  have hmeas : ∀ x, 0 < x → AEStronglyMeasurable (fun ξ => w ξ * G x ξ)
       (volume.restrict (Ι (0:ℝ) L)) := fun x hx =>
     ((hw.mul (hG.continuousOn_slice hx)).mono hIoc).aestronglyMeasurable measurableSet_uIoc
   have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun x ξ => w ξ * G x ξ) (F' := fun x ξ => w ξ * Gt x ξ) (bound := fun _ => C) hs
-    (Eventually.mono (Ioi_mem_nhds ht) fun x hx => hmeas x (le_of_lt hx))
-    ((hw.mul (hG.continuousOn_slice ht.le)).intervalIntegrable_of_Icc hL)
+    (Eventually.mono (Ioi_mem_nhds ht) fun x hx => hmeas x hx)
+    ((hw.mul (hG.continuousOn_slice ht)).intervalIntegrable_of_Icc hL)
     (((hw.mul (hG.continuousOn_slice_t ht)).mono hIoc).aestronglyMeasurable measurableSet_uIoc)
     (Eventually.of_forall fun ξ hξ x hx => by
       have := hC (x, ξ) ⟨⟨hx.1.le, hx.2.le⟩, hIoc hξ⟩
@@ -318,8 +300,8 @@ theorem pairing_deriv_eq (hFc : ContinuousOn F (Ici 0)) (hL : 0 < L) {φ φ' : �
   have hFcL : ContinuousOn F (Icc 0 L) := hFc.mono Icc_subset_Ici_self
   have hφc : ContinuousOn φ (Icc 0 L) := hφ.continuousOn.1.mono Icc_subset_Ici_self
   have hφ'c : ContinuousOn φ' (Icc 0 L) := hφ.continuousOn.2.mono Icc_subset_Ici_self
-  have hGc := hG.continuousOn_slice ht.le
-  have hGxc := hG.cont_x t ht.le
+  have hGc := hG.continuousOn_slice ht
+  have hGxc := hG.cont_x t ht
   have hGtc := hG.continuousOn_slice_t ht
   have hGxxc : ContinuousOn (Gxx t) (Icc 0 L) := by
     have hc : ContinuousOn (fun ξ => Gt t ξ - ε * F ξ * Gx t ξ - ε * μ * G t ξ) (Icc 0 L) :=
@@ -341,7 +323,7 @@ theorem pairing_deriv_eq (hFc : ContinuousOn F (Ici 0)) (hL : 0 < L) {φ φ' : �
     (by rw [uIcc_of_le hL.le]; exact hφc) (by rw [uIcc_of_le hL.le]; exact hρc.mul hGxc)
     (fun ξ hξ => (hφ.hasDerivAt (hIoo hξ).1).1)
     (fun ξ hξ => ((hasDerivAt_rho (ε := ε) hFc (hIoo hξ).1.le).mul
-      (((hG.space t ht.le ξ (Ioo_subset_Icc_self (hIoo hξ))).2).hasDerivAt
+      (((hG.space t ht ξ (Ioo_subset_Icc_self (hIoo hξ))).2).hasDerivAt
         (hnhds (hIoo hξ)))).congr_deriv (by simp only [hv']))
     (hφ'c.intervalIntegrable_of_Icc hL.le) (hv'c.intervalIntegrable_of_Icc hL.le)
   rw [hφ0, hφL, zero_mul, zero_mul, sub_zero, zero_sub] at hp1
@@ -350,13 +332,13 @@ theorem pairing_deriv_eq (hFc : ContinuousOn F (Ici 0)) (hL : 0 < L) {φ φ' : �
     (u := G t) (v := fun ξ => rho F ε ξ * φ' ξ) (u' := Gx t)
     (v' := fun ξ => -(ε * μL * rho F ε ξ * φ ξ))
     (by rw [uIcc_of_le hL.le]; exact hGc) (by rw [uIcc_of_le hL.le]; exact hρc.mul hφ'c)
-    (fun ξ hξ => ((hG.space t ht.le ξ (Ioo_subset_Icc_self (hIoo hξ))).1).hasDerivAt
+    (fun ξ hξ => ((hG.space t ht ξ (Ioo_subset_Icc_self (hIoo hξ))).1).hasDerivAt
       (hnhds (hIoo hξ)))
     (fun ξ hξ => (((hφ.toSturm hFc L) ξ (Ioo_subset_Icc_self (hIoo hξ))).2.hasDerivAt
       (hnhds (hIoo hξ))).congr_deriv (by ring))
     (hGxc.intervalIntegrable_of_Icc hL.le)
     (((continuousOn_const.mul hρc).mul hφc).neg.intervalIntegrable_of_Icc hL.le)
-  rw [(hG.bc t ht.le).1, (hG.bc t ht.le).2, zero_mul, zero_mul, sub_zero, zero_sub] at hp2
+  rw [(hG.bc t ht).1, (hG.bc t ht).2, zero_mul, zero_mul, sub_zero, zero_sub] at hp2
   -- assemble
   have hcongr : ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * Gt t ξ =
       ∫ ξ in (0:ℝ)..L, (φ ξ * v' ξ + ε * μ * (rho F ε ξ * φ ξ * G t ξ)) := by
@@ -379,18 +361,19 @@ theorem pairing_deriv_eq (hFc : ContinuousOn F (Ici 0)) (hL : 0 < L) {φ φ' : �
   rw [e1, ← neg_eq_iff_eq_neg.mpr hp2, e2]
   ring
 
-/-- **Exact growth law.** Under the hypotheses of `pairing_deriv_eq`,
-`I(t) = e^{ε(μ - μ_L) t} I(0)` for `t ≥ 0`. -/
+/-- **Exact growth law.** Under the hypotheses of `pairing_deriv_eq`, if the pairing
+`I(t) = ∫₀ᴸ ρ φ G(t)` tends to `I₀` as `t → 0⁺`, then `I(t) = e^{ε(μ - μ_L) t} I₀` for `t > 0`. -/
 theorem pairing_evolution (hFc : ContinuousOn F (Ici 0)) (hL : 0 < L) {φ φ' : ℝ → ℝ}
     (hφ : IsSol F ε μL φ φ') (hφ0 : φ 0 = 0) (hφL : φ L = 0)
-    (hG : IsHeatSolOn F ε μ L G Gx Gxx Gt) {t : ℝ} (ht : 0 ≤ t) :
-    ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * G t ξ =
-      exp (ε * (μ - μL) * t) * ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * G 0 ξ := by
+    (hG : IsHeatSolOn F ε μ L G Gx Gxx Gt) {I₀ : ℝ}
+    (hI₀ : Tendsto (fun t => ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * G t ξ) (𝓝[>] 0) (𝓝 I₀))
+    {t : ℝ} (ht : 0 < t) :
+    ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * G t ξ = exp (ε * (μ - μL) * t) * I₀ := by
   set c := ε * (μ - μL) with hc
   set I : ℝ → ℝ := fun s => ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * G s ξ with hI
   have hw : ContinuousOn (fun ξ => rho F ε ξ * φ ξ) (Icc 0 L) :=
     (continuous_rho hFc).continuousOn.mul (hφ.continuousOn.1.mono Icc_subset_Ici_self)
-  have hIc : ContinuousOn I (Ici 0) := continuousOn_pairing (w := fun ξ => rho F ε ξ * φ ξ)
+  have hIc : ContinuousOn I (Ioi 0) := continuousOn_pairing (w := fun ξ => rho F ε ξ * φ ξ)
     hL.le hw hG
   have hId : ∀ s, 0 < s → HasDerivAt I (c * I s) s := fun s hs => by
     have h := hasDerivAt_pairing (w := fun ξ => rho F ε ξ * φ ξ) hL.le hw hG hs
@@ -399,85 +382,58 @@ theorem pairing_evolution (hFc : ContinuousOn F (Ici 0)) (hL : 0 < L) {φ φ' : 
   set g : ℝ → ℝ := fun s => I s * exp (-(c * s)) with hg
   have hgd : ∀ s, 0 < s → HasDerivAt g 0 s := fun s hs =>
     ((hId s hs).mul (((hasDerivAt_id s).const_mul c).neg.exp)).congr_deriv (by simp; ring)
-  have hgc : ContinuousOn g (Ici 0) :=
-    hIc.mul (continuous_exp.comp (continuous_const.mul continuous_id).neg).continuousOn
-  have hmono : MonotoneOn g (Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) hgc ?_ ?_
-    · rw [interior_Ici]; exact fun s hs => (hgd s hs).differentiableAt.differentiableWithinAt
-    · rw [interior_Ici]; intro s hs; rw [(hgd s hs).deriv]
-  have hanti : AntitoneOn g (Ici 0) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Ici 0) hgc ?_ ?_
-    · rw [interior_Ici]; exact fun s hs => (hgd s hs).differentiableAt.differentiableWithinAt
-    · rw [interior_Ici]; intro s hs; rw [(hgd s hs).deriv]
-  have heq : g t = g 0 := le_antisymm (hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr ht) ht)
-    (hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr ht) ht)
-  simp only [hg, mul_zero, neg_zero, exp_zero, mul_one] at heq
-  have he := exp_pos (c * t)
+  have hec : Continuous fun s : ℝ => exp (-(c * s)) :=
+    continuous_exp.comp (continuous_const.mul continuous_id).neg
+  have hgc : ContinuousOn g (Ioi 0) := hIc.mul hec.continuousOn
+  have hmono : MonotoneOn g (Ioi 0) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ioi 0) hgc ?_ ?_
+    · rw [interior_Ioi]; exact fun s hs => (hgd s hs).differentiableAt.differentiableWithinAt
+    · rw [interior_Ioi]; intro s hs; rw [(hgd s hs).deriv]
+  have hanti : AntitoneOn g (Ioi 0) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Ioi 0) hgc ?_ ?_
+    · rw [interior_Ioi]; exact fun s hs => (hgd s hs).differentiableAt.differentiableWithinAt
+    · rw [interior_Ioi]; intro s hs; rw [(hgd s hs).deriv]
+  have hconst : ∀ s, 0 < s → g s = g t := fun s hs => by
+    rcases le_total s t with h | h
+    · exact le_antisymm (hmono hs ht h) (hanti hs ht h)
+    · exact le_antisymm (hanti ht hs h) (hmono ht hs h)
+  have hglim : Tendsto g (𝓝[>] 0) (𝓝 I₀) := by
+    have h1 : Tendsto (fun s => exp (-(c * s))) (𝓝[>] (0:ℝ)) (𝓝 1) := by
+      have := (hec.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi (0:ℝ)))
+      simpa using this
+    simpa using hI₀.mul h1
+  have hgt : I t * exp (-(c * t)) = I₀ := by
+    have h2 : Tendsto g (𝓝[>] 0) (𝓝 (g t)) := by
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      exact (hconst s hs).symm
+    exact tendsto_nhds_unique h2 hglim
   calc I t = I t * exp (-(c * t)) * exp (c * t) := by
         rw [mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one]
-    _ = exp (c * t) * I 0 := by rw [heq]; ring
+    _ = exp (c * t) * I₀ := by rw [← hgt]; ring
 
 end Inner
 
-/-- A pairing `∫ ρ φ G` is controlled by the weighted norms: `I² ≤ (∫ρφ²)(∫ρG²)`. -/
-theorem pairing_sq_le {L : ℝ} (hL : 0 ≤ L) {φ G : ℝ → ℝ} {ρ : ℝ → ℝ}
-    (hρ : ∀ ξ ∈ Icc 0 L, 0 ≤ ρ ξ) (hρc : ContinuousOn ρ (Icc 0 L))
-    (hφc : ContinuousOn φ (Icc 0 L)) (hGc : ContinuousOn G (Icc 0 L))
-    (hA : 0 < ∫ ξ in (0:ℝ)..L, ρ ξ * φ ξ ^ 2) :
-    (∫ ξ in (0:ℝ)..L, ρ ξ * φ ξ * G ξ) ^ 2 ≤
-      (∫ ξ in (0:ℝ)..L, ρ ξ * φ ξ ^ 2) * ∫ ξ in (0:ℝ)..L, ρ ξ * G ξ ^ 2 := by
-  set I := ∫ ξ in (0:ℝ)..L, ρ ξ * φ ξ * G ξ
-  set A := ∫ ξ in (0:ℝ)..L, ρ ξ * φ ξ ^ 2
-  set E := ∫ ξ in (0:ℝ)..L, ρ ξ * G ξ ^ 2
-  have iI : IntervalIntegrable (fun ξ => ρ ξ * φ ξ * G ξ) volume 0 L :=
-    ((hρc.mul hφc).mul hGc).intervalIntegrable_of_Icc hL
-  have iA : IntervalIntegrable (fun ξ => ρ ξ * φ ξ ^ 2) volume 0 L :=
-    (hρc.mul (hφc.pow 2)).intervalIntegrable_of_Icc hL
-  have iE : IntervalIntegrable (fun ξ => ρ ξ * G ξ ^ 2) volume 0 L :=
-    (hρc.mul (hGc.pow 2)).intervalIntegrable_of_Icc hL
-  -- `0 ≤ ∫ ρ (λφ - G)² = λ² A - 2λ I + E`
-  have key : ∀ l : ℝ, 0 ≤ l ^ 2 * A - 2 * l * I + E := by
-    intro l
-    have h0 : 0 ≤ ∫ ξ in (0:ℝ)..L, ρ ξ * (l * φ ξ - G ξ) ^ 2 :=
-      intervalIntegral.integral_nonneg hL fun ξ hξ => mul_nonneg (hρ ξ hξ) (sq_nonneg _)
-    have e : ∫ ξ in (0:ℝ)..L, ρ ξ * (l * φ ξ - G ξ) ^ 2 = l ^ 2 * A - 2 * l * I + E := by
-      have h1 : ∫ ξ in (0:ℝ)..L, ρ ξ * (l * φ ξ - G ξ) ^ 2 =
-          ∫ ξ in (0:ℝ)..L, (l ^ 2 * (ρ ξ * φ ξ ^ 2) - 2 * l * (ρ ξ * φ ξ * G ξ) +
-            ρ ξ * G ξ ^ 2) :=
-        intervalIntegral.integral_congr fun ξ _ => by ring
-      rw [h1, intervalIntegral.integral_add ((iA.const_mul _).sub (iI.const_mul _)) iE,
-        intervalIntegral.integral_sub (iA.const_mul _) (iI.const_mul _),
-        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-    linarith
-  have h := key (I / A)
-  have hA0 := hA.ne'
-  have : 0 ≤ (E * A - I ^ 2) / A := by
-    have e : (I / A) ^ 2 * A - 2 * (I / A) * I + E = (E * A - I ^ 2) / A := by
-      field_simp; ring
-    rwa [e] at h
-  have := (div_nonneg_iff.mp this).resolve_right (fun h => absurd h.2 (not_le.mpr hA))
-  nlinarith [this.1]
-
-
 /-- **Proposition 4(3), growth on `[0, L]`.** Let `L ≥ 2`, let `μ_L` be the lowest Dirichlet
-eigen-parameter on `[0, L]`. Let `H` be a classical cold start-up solution on
-`[0, L]` (`H(t, 0) = 1`, `H(t, L) = 0`, `H(0, ξ) = 0`), and let `H_L` be the stationary solution
-with `H_L(0) = 1`, `H_L(L) = 0`. Then there is `c > 0` with
-`c e^{2ε(μ - μ_L) t} ≤ ∫₀ᴸ ρ (H(t) - H_L)²` for all `t ≥ 0`.
-Since `μ_L → μ₁` (`tendsto_muL`), for `q > q₁` and large `L` the deviation grows at an exponential
-rate approaching `2(q - q₁)`. -/
+eigen-parameter on `[0, L]`. Let `H` be a classical cold start-up solution on `(0, ∞) × [0, L]`
+(`H(t, 0) = 1`, `H(t, L) = 0` for `t > 0`, and `∫₀ᴸ ρ H(t)² → 0` as `t → 0⁺`, as in
+`Evolution.prop4_startup`), and let `H_L` be the stationary solution with `H_L(0) = 1`,
+`H_L(L) = 0`. Then there is `c > 0` with `c e^{2ε(μ - μ_L) t} ≤ ∫₀ᴸ ρ (H(t) - H_L)²` for all
+`t > 0`. Since `μ_L → μ₁` (`tendsto_muL`), for `q > q₁` and large `L` the deviation grows at an
+exponential rate approaching `2(q - q₁)`. -/
 theorem prop4_growth (hF : Drift F F' δ) (hε : 0 < ε) {μ L : ℝ} (hL : 2 ≤ L)
     {K K' : ℝ → ℝ} (hK : IsSol F ε μ K K') (hK0 : K 0 = 1) (hKL : K L = 0)
     {H Hx Hxx Ht : ℝ → ℝ → ℝ}
-    (hspace : ∀ t, 0 ≤ t → ∀ ξ ∈ Icc 0 L,
+    (hspace : ∀ t, 0 < t → ∀ ξ ∈ Icc 0 L,
       HasDerivWithinAt (H t) (Hx t ξ) (Icc 0 L) ξ ∧ HasDerivWithinAt (Hx t) (Hxx t ξ) (Icc 0 L) ξ)
     (htime : ∀ ξ ∈ Icc 0 L, ∀ t, 0 < t → HasDerivAt (fun s => H s ξ) (Ht t ξ) t)
     (hpde : ∀ t, 0 < t → ∀ ξ ∈ Icc 0 L, Ht t ξ = Hxx t ξ + ε * F ξ * Hx t ξ + ε * μ * H t ξ)
-    (hbc : ∀ t, 0 ≤ t → H t 0 = 1 ∧ H t L = 0) (hic : ∀ ξ ∈ Icc 0 L, H 0 ξ = 0)
-    (hcont : ContinuousOn (Function.uncurry H) (Ici 0 ×ˢ Icc 0 L))
+    (hbc : ∀ t, 0 < t → H t 0 = 1 ∧ H t L = 0)
+    (hinit : Tendsto (fun t => ∫ ξ in (0:ℝ)..L, rho F ε ξ * H t ξ ^ 2) (𝓝[>] 0) (𝓝 0))
+    (hcont : ContinuousOn (Function.uncurry H) (Ioi 0 ×ˢ Icc 0 L))
     (hcont_t : ContinuousOn (Function.uncurry Ht) (Ioi 0 ×ˢ Icc 0 L))
-    (hcont_x : ∀ t, 0 ≤ t → ContinuousOn (Hx t) (Icc 0 L)) :
-    ∃ c > 0, ∀ t, 0 ≤ t →
+    (hcont_x : ∀ t, 0 < t → ContinuousOn (Hx t) (Icc 0 L)) :
+    ∃ c > 0, ∀ t, 0 < t →
       c * exp (2 * (ε * (μ - muL F ε L)) * t) ≤ ∫ ξ in (0:ℝ)..L, rho F ε ξ * (H t ξ - K ξ) ^ 2 := by
   have hFc := hF.cont
   have hL0 : 0 < L := by linarith
@@ -490,20 +446,11 @@ theorem prop4_growth (hF : Drift F F' δ) (hε : 0 < ε) {μ L : ℝ} (hL : 2 �
   have hφc : ContinuousOn φ (Icc 0 L) := hφ.continuousOn.1.mono Icc_subset_Ici_self
   have hKc := hK.continuousOn
   have hKcL : ContinuousOn K (Icc 0 L) := hKc.1.mono Icc_subset_Ici_self
+  have hHc : ∀ t, 0 < t → ContinuousOn (H t) (Icc 0 L) := fun t ht =>
+    hcont.comp (continuousOn_const.prodMk continuousOn_id) fun _ hξ => ⟨mem_Ioi.mpr ht, hξ⟩
   -- the deviation `G = H - H_L`
-  have hGsol : IsHeatSolOn F ε μ L (fun t ξ => H t ξ - K ξ) (fun t ξ => Hx t ξ - K' ξ)
-      (fun t ξ => Hxx t ξ - (-(ε * F ξ * K' ξ) - ε * μ * K ξ)) Ht := by
-    refine ⟨fun t ht ξ hξ => ?_, fun ξ hξ t ht => ?_, fun t ht ξ hξ => ?_, fun t ht => ?_, ?_,
-      hcont_t, fun t ht => ?_⟩
-    · exact ⟨(hspace t ht ξ hξ).1.sub ((hK ξ hξ.1).1.mono Icc_subset_Ici_self),
-        (hspace t ht ξ hξ).2.sub ((hK ξ hξ.1).2.mono Icc_subset_Ici_self)⟩
-    · exact (htime ξ hξ t ht).sub_const _
-    · rw [hpde t ht ξ hξ]; ring
-    · simp [(hbc t ht).1, (hbc t ht).2, hK0, hKL]
-    · exact hcont.sub ((hKc.1.mono Icc_subset_Ici_self).comp continuousOn_snd
-        fun p hp => hp.2)
-    · exact (hcont_x t ht).sub (hKc.2.mono Icc_subset_Ici_self)
-  -- the initial pairing: `∫ ρ φ H_L = ρ(0) / (ε (μ_L - μ))`, by the Wronskian identity
+  have hGsol := isHeatSolOn_sub hK hK0 hKL hspace htime hpde hbc hcont hcont_t hcont_x
+  -- the pairing `∫ ρ φ H_L = ρ(0) / (ε (μ_L - μ))` is nonzero, by the Wronskian identity
   have hftc := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hL0.le
     ((W_continuousOn hFc hφ hK).mono Icc_subset_Ici_self)
     (fun x hx => (hasDerivAt_W hFc hφ hK hx.1).hasDerivWithinAt)
@@ -513,38 +460,40 @@ theorem prop4_growth (hF : Drift F F' δ) (hε : 0 < ε) {μ L : ℝ} (hL : 2 �
   have hW0 : W F ε φ φ' K K' 0 = rho F ε 0 := by simp [W, hK0, hφ0, hφ1]
   rw [hWL, hW0, zero_sub] at hftc
   set J := ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * K ξ with hJ
-  have hρ0 := exp_pos (ε * FastMode.Phi F 0)
   have hJne : J ≠ 0 := by
     intro h; rw [h, mul_zero] at hftc
     have : (0:ℝ) < rho F ε 0 := exp_pos _
     linarith
-  set I0 := ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * (fun t ξ => H t ξ - K ξ) 0 ξ with hI0
-  have hI0eq : I0 = -J := by
-    rw [hI0, hJ, ← intervalIntegral.integral_neg]
-    refine intervalIntegral.integral_congr fun ξ hξ => ?_
-    rw [uIcc_of_le hL0.le] at hξ
-    simp only [hic ξ hξ]
-    ring
-  have hI0ne : I0 ≠ 0 := by rw [hI0eq]; exact neg_ne_zero.mpr hJne
+  -- the initial pairing of the deviation is `-J`
+  have hI0 : Tendsto (fun t => ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * (H t ξ - K ξ)) (𝓝[>] 0)
+      (𝓝 (-J)) := by
+    have h := (tendsto_pairing_zero hFc hL0.le hHc hφc hinit).sub (tendsto_const_nhds (x := J))
+    rw [zero_sub] at h
+    refine h.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have iP : IntervalIntegrable (fun ξ => rho F ε ξ * φ ξ * H t ξ) volume 0 L :=
+      ((hρc.mul hφc).mul (hHc t ht)).intervalIntegrable_of_Icc hL0.le
+    have iJ : IntervalIntegrable (fun ξ => rho F ε ξ * φ ξ * K ξ) volume 0 L :=
+      ((hρc.mul hφc).mul hKcL).intervalIntegrable_of_Icc hL0.le
+    rw [hJ, ← intervalIntegral.integral_sub iP iJ]
+    exact intervalIntegral.integral_congr fun ξ _ => by ring
   -- the weighted norm of `φ` is positive
   have hA : 0 < ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ ^ 2 :=
     intervalIntegral.intervalIntegral_pos_of_pos_on
       ((hρc.mul (hφc.pow 2)).intervalIntegrable_of_Icc hL0.le)
       (fun ξ hξ => mul_pos (exp_pos _) (pow_pos (hφpos ξ hξ) 2)) hL0
   set A := ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ ^ 2 with hAdef
-  refine ⟨I0 ^ 2 / A, div_pos (pow_pos (abs_pos.mpr hI0ne) 2 |>.trans_eq (sq_abs _)) hA,
-    fun t ht => ?_⟩
-  have hev := pairing_evolution hFc hL0 hφ hφ0 hφL hGsol ht
+  have hJ2 : 0 < J ^ 2 := lt_of_le_of_ne (sq_nonneg J) (Ne.symm (pow_ne_zero 2 hJne))
+  refine ⟨J ^ 2 / A, div_pos hJ2 hA, fun t ht => ?_⟩
+  have hev := pairing_evolution hFc hL0 hφ hφ0 hφL hGsol hI0 ht
   have hcs := pairing_sq_le (ρ := rho F ε) (φ := φ) (G := fun ξ => H t ξ - K ξ) hL0.le
-    (fun ξ _ => (exp_pos _).le) hρc hφc ((hGsol.continuousOn_slice ht)) hA
+    (fun ξ _ => (exp_pos _).le) hρc hφc (hGsol.continuousOn_slice ht)
   beta_reduce at hev hcs
   rw [hev] at hcs
   have he : exp (ε * (μ - μL) * t) ^ 2 = exp (2 * (ε * (μ - μL)) * t) := by
     rw [← exp_nat_mul]; ring_nf
-  rw [mul_pow, he] at hcs
+  rw [mul_pow, he, neg_sq] at hcs
   rw [div_mul_eq_mul_div, div_le_iff₀ hA]
-  have e : I0 = ∫ ξ in (0:ℝ)..L, rho F ε ξ * φ ξ * (H 0 ξ - K ξ) := rfl
-  rw [e]
   linarith
 
 end Nanofluid.Growth

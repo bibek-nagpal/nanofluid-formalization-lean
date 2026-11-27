@@ -80,7 +80,10 @@ there for convenience of exposition rather than necessity.
   - energy decay `‖G(t)‖²_ρ ≤ e^{-2(q₁-q)t}‖G(0)‖²_ρ` for every classical solution on `[0, L]`,
     uniformly in `L` (`spectral_gap`, `energy_decay`, `prop4_startup`).
 
-  For `F = ξ` this is unconditional (`prop5_startup_S0`).
+  For `F = ξ` this holds with the explicit `q₁ = 2ε` (`prop5_startup_S0`). The start-up
+  initial condition is imposed in `L²_ρ`, as in the paper. An earlier version imposed it
+  pointwise together with continuity at `t = 0`. That made the hypotheses contradictory at the
+  corner `(0, 0)` and the theorems vacuous; see the correction note in `FORMALIZATION.md`.
 - **Ground state for a general drift, without spectral theory.** The paper takes `q₁` from discreteness
   of the spectrum of `T`. Here a positive ground state with `q₁ > 0` is constructed by shooting, using:
   - Sturm–Picone oscillation for large `μ`;

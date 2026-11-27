@@ -97,6 +97,14 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   unconditional (`GroundStateExistence`). Prop. 4(3) growth on truncated domains: Dirichlet
   ground state on `[0, L]`, `μ_L → μ₁`, exact evolution of the projection (`StartupGrowth`).
 
+- 2026-11-27 (later): **correction of a vacuity bug.** The cold start-up theorems
+  (`prop4_startup`, `prop5_startup_S0`, `prop4_growth`, part 4 of `prop4_general`) assumed
+  continuity on `[0, ∞) × [0, L]` together with `H(t, 0) = 1` and `H(0, ξ) = 0`. These are
+  contradictory at `(0, 0)`, so the theorems were vacuous. `IsHeatSolOn` now requires everything
+  for `t > 0` only, and the cold initial state is an `L²_ρ` trace `∫₀ᴸ ρH(t)² → 0`. New lemmas:
+  `continuousOn_param_integral`, `tendsto_pairing_zero`, `tendsto_energy_sub`, `isHeatSolOn_sub`.
+  `energy_decay` and `pairing_evolution` now take an initial limit.
+
 ## Next steps
 1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of
    `FlatDecay.prop2a_tendsto` and `PropTwoB.prop2b_envelope`); check the 200-line proof limit.

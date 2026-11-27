@@ -288,18 +288,29 @@ Prop. 3.
   `εμ₁ ∫₀ᴸ ρG² ≤ ∫₀ᴸ ρG'²` for every `L > 0` and every `C¹` function `G` with
   `G(0) = G(L) = 0`. The proof is Picone's inequality (`ODE.integral_quadratic_nonneg`,
   `Upstream/…/PiconeInequality.lean`), so no spectral theory is needed.
-- `IsHeatSolOn`: classical solutions of `G_t = G'' + εFG' + εμG` on `[0, L] × [0, ∞)` with
-  Dirichlet conditions. Regularity is the classical one: `C²` in `ξ`, `C¹` in `t`, and joint
-  continuity of `G` and `G_t`.
+- `IsHeatSolOn`: classical solutions of `G_t = G'' + εFG' + εμG` on `(0, ∞) × [0, L]` with
+  Dirichlet conditions for `t > 0`. Regularity is the classical one: `C²` in `ξ`, `C¹` in `t`, and
+  joint continuity of `G` and `G_t`, all for `t > 0` only.
 - `energy_deriv_eq`, `hasDerivAt_energy`, `continuousOn_energy`: `E(t) = ∫₀ᴸ ρG(t)²` is continuous
-  on `[0, ∞)` and satisfies `E' = -2∫₀ᴸ ρG_ξ² + 2εμE`. This uses differentiation under the
+  on `(0, ∞)` and satisfies `E' = -2∫₀ᴸ ρG_ξ² + 2εμE`. This uses differentiation under the
   integral sign and integration by parts.
-- `energy_decay` (**Prop. 4(1), rate**): `E(t) ≤ e^{-2(q₁-q)t} E(0)`.
-- `prop4_startup`: for the cold start-up problem on `[0, L]` (`H(t,0) = 1`, `H(t,L) = 0`,
-  `H(0,ξ) = 0`), `‖H(t) - H_L‖²_ρ ≤ e^{-2(q₁-q)t}‖H_L‖²_ρ`, where `H_L` is the stationary truncated
-  solution. The rate does not depend on `L`, and `H_L → H_sel` by `prop3_truncation`.
-- `prop5_startup_S0`: for `F = ξ` the bound holds unconditionally with `q₁ = 2ε`. For `μ < 2` the
-  cold start-up converges, which is the start-up statement of Prop. 5(2).
+- `energy_decay` (**Prop. 4(1), rate**): if `E(t) → E₀` as `t → 0⁺`, then
+  `E(t) ≤ e^{-2(q₁-q)t} E₀` for `t > 0`.
+- `prop4_startup`: for the cold start-up problem on `[0, L]` (`H(t,0) = 1`, `H(t,L) = 0` for
+  `t > 0`, and `∫₀ᴸ ρH(t)² → 0` as `t → 0⁺`), `‖H(t) - H_L‖²_ρ ≤ e^{-2(q₁-q)t}‖H_L‖²_ρ` for `t > 0`,
+  where `H_L` is the stationary truncated solution. The rate does not depend on `L`, and
+  `H_L → H_sel` by `prop3_truncation`. `tendsto_pairing_zero` and `tendsto_energy_sub` turn the
+  initial condition into `‖H(t) - H_L‖²_ρ → ‖H_L‖²_ρ`.
+- `prop5_startup_S0`: for `F = ξ` the bound holds with `q₁ = 2ε`. For `μ < 2` the cold start-up
+  converges, which is the start-up statement of Prop. 5(2).
+
+**Correction (2026-11-27).** An earlier version of these theorems assumed `H` continuous on
+`[0, ∞) × [0, L]` with `H(t, 0) = 1` for `t ≥ 0` and `H(0, ξ) = 0`. These hypotheses contradict each
+other at the corner `(0, 0)` (`H(0, 0)` would be both `1` and `0`), so no function satisfied them
+and the theorems were vacuously true. The present version fixes this. It poses the equation, the
+boundary conditions and all regularity for `t > 0` only. It imposes the cold initial state as an
+`L²_ρ` trace, `∫₀ᴸ ρH(t)² → 0`, which is the sense the paper uses ("posed in `L²_ρ`"). The same
+correction applies to `prop4_growth` and to part 4 of `prop4_general`.
 
 ### Existence of the ground state; Proposition 4 for a general drift: `GroundStateExistence.lean`
 The paper takes the lowest eigenvalue `q₁` and its positive eigenfunction from discreteness of the
@@ -333,12 +344,13 @@ spectrum of `T`. Here they are constructed by shooting.
 - `truncGround`: the Dirichlet ground state on `[0, L]`, with `μ_L = inf {μ : y_μ` vanishes in
   `(0, L]}`. It satisfies `φ_L(L) = 0` and `φ_L > 0` on `(0, L)`.
 - `groundState_le_muL`, `tendsto_muL`: `μ₁ ≤ μ_L` and `μ_L → μ₁`.
-- `pairing_evolution`: for every classical solution of the deviation problem on `[0, L]`, the
-  projection satisfies exactly `⟨G(t), φ_L⟩_ρ = e^{ε(μ-μ_L)t}⟨G(0), φ_L⟩_ρ`. This is proved by two
-  integrations by parts.
-- `prop4_growth` (**Prop. 4(3)**): for the cold start-up problem,
-  `∫₀ᴸ ρ (H(t) - H_L)² ≥ c e^{2ε(μ-μ_L)t}` with `c > 0`. The constant comes from
-  `⟨H_L, φ_L⟩_ρ = ρ(0)/(ε(μ_L - μ)) ≠ 0` (Wronskian identity) and Cauchy–Schwarz. With
+- `pairing_evolution`: for every classical solution of the deviation problem on `(0, ∞) × [0, L]`
+  whose projection tends to `I₀` as `t → 0⁺`, the projection satisfies exactly
+  `⟨G(t), φ_L⟩_ρ = e^{ε(μ-μ_L)t} I₀`. This is proved by two integrations by parts.
+- `prop4_growth` (**Prop. 4(3)**): for the cold start-up problem (initial condition in `L²_ρ`),
+  `∫₀ᴸ ρ (H(t) - H_L)² ≥ c e^{2ε(μ-μ_L)t}` for `t > 0`, with `c > 0`. The constant comes from
+  `⟨H_L, φ_L⟩_ρ = ρ(0)/(ε(μ_L - μ)) ≠ 0` (Wronskian identity) and Cauchy–Schwarz. The initial
+  projection of the deviation is `-⟨H_L, φ_L⟩_ρ` by `tendsto_pairing_zero`. With
   `μ_L → μ₁`: for `q > q₁` and large `L`, the deviation grows at an exponential rate approaching
   `2(q - q₁)`.
 

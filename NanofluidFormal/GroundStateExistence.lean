@@ -809,9 +809,10 @@ is `μ₁ > 0` such that, with `q₁ = εμ₁`:
 1. `q₁` is a Dirichlet eigenvalue with a positive eigenfunction, and the lowest one;
 2. for `q < q₁` the selected problem has a solution, positive on `[0, ∞)`;
 3. for `q > q₁` every selected solution changes sign;
-4. for every `μ` and `L > 0`, every classical cold start-up solution `H` on `[0, L]` satisfies
-   `∫₀ᴸ ρ (H(t) - H_L)² ≤ e^{-2(q₁ - q) t} ∫₀ᴸ ρ H_L²`, where `H_L` is the stationary solution with
-   `H_L(0) = 1`, `H_L(L) = 0`.
+4. for every `μ` and `L > 0`, every classical cold start-up solution `H` on `(0, ∞) × [0, L]`
+   (initial condition in `L²_ρ`, as in `Evolution.prop4_startup`) satisfies
+   `∫₀ᴸ ρ (H(t) - H_L)² ≤ e^{-2(q₁ - q) t} ∫₀ᴸ ρ H_L²` for `t > 0`, where `H_L` is the stationary
+   solution with `H_L(0) = 1`, `H_L(L) = 0`.
 The paper derives these from discreteness of the spectrum of `T`; here the ground state is
 constructed by shooting (`exists_groundState`). -/
 theorem prop4_general (hF : Drift F F' δ) (hε : 0 < ε) :
@@ -823,21 +824,22 @@ theorem prop4_general (hF : Drift F F' δ) (hε : 0 < ε) :
         (H =o[atTop] fun ξ => (ξ + δ) ^ (-μ)) → ∃ ξ, 0 < ξ ∧ H ξ < 0) ∧
       ∀ μ L : ℝ, 0 < L → ∀ {K K' : ℝ → ℝ}, IsSol F ε μ K K' → K 0 = 1 → K L = 0 →
         ∀ {H Hx Hxx Ht : ℝ → ℝ → ℝ},
-        (∀ t, 0 ≤ t → ∀ ξ ∈ Icc 0 L, HasDerivWithinAt (H t) (Hx t ξ) (Icc 0 L) ξ ∧
+        (∀ t, 0 < t → ∀ ξ ∈ Icc 0 L, HasDerivWithinAt (H t) (Hx t ξ) (Icc 0 L) ξ ∧
           HasDerivWithinAt (Hx t) (Hxx t ξ) (Icc 0 L) ξ) →
         (∀ ξ ∈ Icc 0 L, ∀ t, 0 < t → HasDerivAt (fun s => H s ξ) (Ht t ξ) t) →
         (∀ t, 0 < t → ∀ ξ ∈ Icc 0 L, Ht t ξ = Hxx t ξ + ε * F ξ * Hx t ξ + ε * μ * H t ξ) →
-        (∀ t, 0 ≤ t → H t 0 = 1 ∧ H t L = 0) → (∀ ξ ∈ Icc 0 L, H 0 ξ = 0) →
-        ContinuousOn (Function.uncurry H) (Ici 0 ×ˢ Icc 0 L) →
+        (∀ t, 0 < t → H t 0 = 1 ∧ H t L = 0) →
+        Tendsto (fun t => ∫ ξ in (0:ℝ)..L, rho F ε ξ * H t ξ ^ 2) (𝓝[>] 0) (𝓝 0) →
+        ContinuousOn (Function.uncurry H) (Ioi 0 ×ˢ Icc 0 L) →
         ContinuousOn (Function.uncurry Ht) (Ioi 0 ×ˢ Icc 0 L) →
-        (∀ t, 0 ≤ t → ContinuousOn (Hx t) (Icc 0 L)) → ∀ t, 0 ≤ t →
+        (∀ t, 0 < t → ContinuousOn (Hx t) (Icc 0 L)) → ∀ t, 0 < t →
         ∫ ξ in (0:ℝ)..L, rho F ε ξ * (H t ξ - K ξ) ^ 2 ≤
           exp (-(2 * (ε * (μ₁ - μ)) * t)) * ∫ ξ in (0:ℝ)..L, rho F ε ξ * K ξ ^ 2 := by
   obtain ⟨μ₁, hμ₁, hg⟩ := exists_groundState hF hε
   obtain ⟨h1, h2, h3, h4, -⟩ := prop4_ground hF hε hg
   refine ⟨μ₁, hμ₁, _, _, hg, h1, h2, h3, h4, fun μ L hL K K' hK hK0 hKL H Hx Hxx Ht hspace htime
-    hpde hbc hic hcont hcont_t hcont_x t ht => ?_⟩
-  exact Nanofluid.Evolution.prop4_startup hF hg hL hK hK0 hKL hspace htime hpde hbc hic hcont
+    hpde hbc hinit hcont hcont_t hcont_x t ht => ?_⟩
+  exact Nanofluid.Evolution.prop4_startup hF hg hL hK hK0 hKL hspace htime hpde hbc hinit hcont
     hcont_t hcont_x ht
 
 end Nanofluid.GroundStateExistence
