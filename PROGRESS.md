@@ -137,10 +137,13 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
 ## Next steps
 1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of
    `FlatDecay.prop2a_tendsto` and `PropTwoB.prop2b_envelope`); check the 200-line proof limit.
-2. Prop. 4 for a general drift, parabolic part: existence of start-up solutions (on `[0, L]` or
-   `[0, ∞)`) for a general drift. This needs an eigenfunction expansion or a parametrix, since no
-   explicit transform is available. The ground state (`exists_groundState`) and
-   uniqueness for every drift (`startup_class_unique`) are done.
+2. The one open mathematical item: existence of start-up solutions for a general drift (on
+   `[0, L]` or `[0, ∞)`). Uniqueness and all a priori results are proved. Existence needs
+   Sturm–Liouville completeness (a spectral theorem for compact self-adjoint operators), a
+   parametrix or Duhamel fixed point around the Ornstein–Uhlenbeck kernel, or a Galerkin scheme with
+   compactness. Each is a large new development. The remarks not formalized (Remark 1, the
+   `q > b²/4` clause of Remark 2, Remark 3, the probabilistic representation) are listed in the
+   manuscript audit in `FORMALIZATION.md`.
 3. Upstream: Kummer's equation for `Complex.regularizedHGFun`; Hermite functions with the standard
    normalization; `linear_second_order_unique`; refactor `Digamma.lean` once PR #43556 merges.
 4. Release (needs the user's approval): see `RELEASE.md`.

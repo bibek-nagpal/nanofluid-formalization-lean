@@ -7,9 +7,16 @@ The formalization covers:
 - the sensitivity bound (Prop. 1, Cor. 1);
 - the mode structure and non-uniqueness of the far-field problem (Prop. 2);
 - the selected problem and its truncations, for a general drift (Prop. 3);
-- the Sturm–Liouville part of the start-up selection (Prop. 4);
+- the start-up selection (Prop. 4):
+  - the spectrum for a general drift (infinitely many simple eigenvalues, no finite
+    accumulation, positive ground state);
+  - positivity and sign change;
+  - uniqueness of the start-up solution for every drift;
+  - for `F = ξ`, existence, convergence in `C¹` and `L²_ρ(0, ∞)` at the sharp rate, and growth;
+  - for a general drift, convergence and growth of every classical solution on truncated domains;
 - the exact selected solution for every order (Prop. 5), with Hermite functions of every real
-  order and the Kummer basis;
+  order, the Kummer basis, and rigorous enclosures of the numerical values stated in the paper;
+- Remark 2 (constant drift);
 - the far-field non-existence results (Props. 6, 7);
 - the closure and pressure-elimination observations.
 
