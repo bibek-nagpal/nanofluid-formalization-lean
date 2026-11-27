@@ -27,6 +27,11 @@ Sturm oscillation theory, without operator theory.
   many eigenvalues satisfy `μ ≤ M`. The least one is `μ₁`, with a positive eigenfunction, and all
   eigenvalues are simple. So the eigenvalues form an increasing sequence without finite
   accumulation points.
+* `Zc_mono`, `exists_Zc_ge`, `tail_near`, `Zc_locally_const`, `muK_eigen`: the zero count `Z(μ)` of
+  `y_μ` is nondecreasing and unbounded, and it is locally constant wherever `y_μ` is not fast.
+  Hence each threshold `μ_k = inf {μ : Z(μ) ≥ k}` is an eigenvalue.
+* `eigen_infinite`, `prop4_spectrum` (**Prop. 4, the spectrum**): the eigenvalues form an infinite
+  sequence `q₁ < q₂ < ⋯ → ∞` of simple eigenvalues.
 -/
 
 @[expose] public section
@@ -660,5 +665,499 @@ lemma Zc_nonpos (hF : Drift F F' δ) (hε : 0 < ε) {μ : ℝ} (hμ : μ ≤ 0) 
     simp only [zeros, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
     exact fun ht h0 => no_zero_of_nonpos hF.cont hε hμ ht h0
   rw [Zc, this, Set.ncard_empty]
+
+/-- **The far field is stable.** If the slow amplitude `ℓ` of `y_{μ₀}` has sign `σ = ±1`, then for
+some `X ≥ X₁` and all `μ` near `μ₀`, `σ y_μ > 0` on `[X, ∞)`. This is the tail argument of
+`groundState_sInf`, with the uniform tail criterion `pos_of_tail` and continuous dependence on
+`μ`. -/
+lemma tail_near (hF : Drift F F' δ) (hε : 0 < ε) {μ₀ ℓ σ : ℝ}
+    (hℓ : Tendsto (fun ξ => (ξ + δ) ^ μ₀ * (dsol F ε μ₀).1 ξ) atTop (𝓝 ℓ))
+    (hℓ' : Tendsto (fun ξ => (ξ + δ) ^ (μ₀ + 1) * (dsol F ε μ₀).2 ξ) atTop (𝓝 (-(μ₀ * ℓ))))
+    (hpos : 0 < σ * ℓ) (X₁ : ℝ) :
+    ∃ X, X₁ ≤ X ∧ 0 < X ∧ ∃ r > 0, ∀ μ, |μ - μ₀| < r → ∀ x, X ≤ x →
+      0 < σ * (dsol F ε μ).1 x := by
+  have hFc := hF.cont
+  set L := σ * ℓ with hL
+  obtain ⟨X₀, B, hX₀, hB, hXδ, htail⟩ := pos_of_tail hF hε (R := |μ₀| + 1) (by positivity)
+  set y : ℝ → ℝ := fun x => σ * (dsol F ε μ₀).1 x with hydef
+  set y' : ℝ → ℝ := fun x => σ * (dsol F ε μ₀).2 x with hy'def
+  have hℓy : Tendsto (fun ξ => (ξ + δ) ^ μ₀ * y ξ) atTop (𝓝 L) := by
+    have := hℓ.const_mul σ
+    refine this.congr fun ξ => ?_
+    simp only [hydef]; ring
+  have hℓy' : Tendsto (fun ξ => (ξ + δ) ^ (μ₀ + 1) * y' ξ) atTop (𝓝 (-(μ₀ * L))) := by
+    have := hℓ'.const_mul σ
+    rw [show σ * -(μ₀ * ℓ) = -(μ₀ * L) by rw [hL]; ring] at this
+    refine this.congr fun ξ => ?_
+    simp only [hy'def]; ring
+  have hxd : Tendsto (fun ξ : ℝ => ξ + δ) atTop atTop :=
+    tendsto_atTop_add_const_right _ δ tendsto_id
+  have hTV : Tendsto (fun X => (X + δ) * tailV δ μ₀ X (y X) (y' X)) atTop (𝓝 0) := by
+    have h := hℓy'.add (hℓy.const_mul μ₀)
+    rw [show -(μ₀ * L) + μ₀ * L = 0 by ring] at h
+    refine h.congr' (eventually_atTop.mpr ⟨1 - δ, fun X hX => ?_⟩)
+    have hp : 0 < X + δ := by linarith
+    simp only [tailV]
+    rw [Real.rpow_add_one hp.ne']
+    field_simp
+  have hV : Tendsto (fun X => tailV δ μ₀ X (y X) (y' X)) atTop (𝓝 0) := by
+    have h := hTV.mul (hxd.inv_tendsto_atTop)
+    rw [zero_mul] at h
+    refine h.congr' (eventually_atTop.mpr ⟨1 - δ, fun X hX => ?_⟩)
+    have hp : 0 < X + δ := by linarith
+    show (X + δ) * tailV δ μ₀ X (y X) (y' X) * (X + δ)⁻¹ = tailV δ μ₀ X (y X) (y' X)
+    field_simp
+  have hXV : Tendsto (fun X => X * |tailV δ μ₀ X (y X) (y' X)|) atTop (𝓝 0) := by
+    have h := (hTV.sub (hV.const_mul δ)).abs
+    rw [mul_zero, sub_zero, abs_zero] at h
+    refine h.congr' (eventually_atTop.mpr ⟨1, fun X hX => ?_⟩)
+    have hX0 : 0 < X := by linarith
+    rw [show (X + δ) * tailV δ μ₀ X (y X) (y' X) - δ * tailV δ μ₀ X (y X) (y' X) =
+      X * tailV δ μ₀ X (y X) (y' X) by ring, abs_mul, abs_of_pos hX0]
+  have hexp : Tendsto (fun X : ℝ => exp ((1 + B) / (2 * X))) atTop (𝓝 1) := by
+    have h : Tendsto (fun X : ℝ => (1 + B) / (2 * X)) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop (tendsto_id.const_mul_atTop two_pos)
+    have h2 := (continuous_exp.tendsto 0).comp h
+    rw [exp_zero] at h2
+    exact h2
+  have herr : Tendsto (fun X => tailErr δ B μ₀ X (y X) (y' X)) atTop (𝓝 0) := by
+    have hnum : Tendsto (fun X => 2 * (B * ((|tailW δ μ₀ X (y X)| +
+        X * |tailV δ μ₀ X (y X) (y' X)|) * exp ((1 + B) / (2 * X))))) atTop
+        (𝓝 (2 * (B * ((|L| + 0) * 1)))) :=
+      ((((hℓy.abs.add hXV).mul hexp).const_mul B).const_mul 2)
+    have h := hV.abs.add (hnum.div_atTop tendsto_id)
+    rw [abs_zero, zero_add] at h
+    exact h
+  obtain ⟨X, hX⟩ := eventually_atTop.mp (((herr.eventually (gt_mem_nhds
+    (show (0:ℝ) < L / 4 by positivity))).and (hℓy.eventually (lt_mem_nhds
+    (show 3 * L / 4 < L by linarith)))).and (eventually_ge_atTop (max (max X₀ 1) X₁)))
+  obtain ⟨⟨hXerr, hXw⟩, hXge⟩ := hX X le_rfl
+  have hXX₀ : X₀ ≤ X := ((le_max_left _ _).trans (le_max_left _ _)).trans hXge
+  have hX1 : 1 ≤ X := ((le_max_right _ _).trans (le_max_left _ _)).trans hXge
+  have hXX₁ : X₁ ≤ X := (le_max_right _ _).trans hXge
+  have hX0 : 0 < X := by linarith
+  have hXδp : 0 < X + δ := hXδ X hXX₀
+  obtain ⟨hc1, hc2⟩ := continuousAt_dsol hFc hε.le μ₀ hX0.le
+  have hc1' : ContinuousAt (fun μ => σ * (dsol F ε μ).1 X) μ₀ := continuousAt_const.mul hc1
+  have hc2' : ContinuousAt (fun μ => σ * (dsol F ε μ).2 X) μ₀ := continuousAt_const.mul hc2
+  have hpw : ContinuousAt (fun μ : ℝ => (X + δ) ^ μ) μ₀ :=
+    Real.continuousAt_const_rpow hXδp.ne'
+  have hWc : ContinuousAt (fun μ => tailW δ μ X (σ * (dsol F ε μ).1 X)) μ₀ := hpw.mul hc1'
+  have hVc : ContinuousAt
+      (fun μ => tailV δ μ X (σ * (dsol F ε μ).1 X) (σ * (dsol F ε μ).2 X)) μ₀ :=
+    hpw.mul (hc2'.add ((continuousAt_id.mul hc1').div_const _))
+  have hEc : ContinuousAt
+      (fun μ => tailErr δ B μ X (σ * (dsol F ε μ).1 X) (σ * (dsol F ε μ).2 X)) μ₀ :=
+    hVc.abs.add (((((hWc.abs.add (continuousAt_const.mul hVc.abs)).mul
+      continuousAt_const).const_mul B).const_mul 2).div_const X)
+  have hev1 : ∀ᶠ μ in 𝓝 μ₀,
+      tailErr δ B μ X (σ * (dsol F ε μ).1 X) (σ * (dsol F ε μ).2 X) <
+        tailW δ μ X (σ * (dsol F ε μ).1 X) := by
+    filter_upwards [hEc.eventually (gt_mem_nhds (show tailErr δ B μ₀ X (y X) (y' X) < L / 2
+      by linarith)), hWc.eventually (lt_mem_nhds (show L / 2 < tailW δ μ₀ X (y X) by
+        simp only [tailW]; linarith))] with μ h1 h2
+    linarith
+  obtain ⟨ρ₁, hρ₁, hρ₁'⟩ := Metric.eventually_nhds_iff.mp hev1
+  refine ⟨X, hXX₁, hX0, min ρ₁ 1, lt_min hρ₁ one_pos, fun μ hμ x hx => ?_⟩
+  have hμ1 : |μ - μ₀| < ρ₁ := hμ.trans_le (min_le_left _ _)
+  have hμ2 : |μ - μ₀| < 1 := hμ.trans_le (min_le_right _ _)
+  have hR : |μ| ≤ |μ₀| + 1 := by
+    have := abs_sub_abs_le_abs_sub μ μ₀; linarith
+  obtain ⟨hys, -, -⟩ := dsol_spec (ε := ε) hFc μ
+  have hcond := hρ₁' (show dist μ μ₀ < ρ₁ by rwa [Real.dist_eq])
+  exact htail μ hR (H := fun x => σ * (dsol F ε μ).1 x) (H' := fun x => σ * (dsol F ε μ).2 x)
+    (H'' := fun x => σ * (-(ε * F x * (dsol F ε μ).2 x) - ε * μ * (dsol F ε μ).1 x))
+    (fun x hx => (hys.hasDerivAt hx).1.const_mul σ)
+    (fun x hx => (hys.hasDerivAt hx).2.const_mul σ) (fun x _ => by ring) X hXX₀
+    (by simpa only [tailErr, tailV, tailW] using hcond) x (mem_Ici.mpr hx)
+
+/-- A sign change on `[a, b]` gives a zero in `(a, b)`. -/
+lemma exists_zero_of_mul_neg {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b)) (h : f a * f b < 0) : ∃ c ∈ Ioo a b, f c = 0 := by
+  have hfa : f a ≠ 0 := fun h0 => by rw [h0, zero_mul] at h; exact lt_irrefl _ h
+  rcases lt_or_gt_of_ne hfa with ha | ha
+  · have hb : 0 < f b := by nlinarith
+    obtain ⟨c, hc, hfc⟩ := intermediate_value_Ioo hab hf ⟨ha, hb⟩
+    exact ⟨c, hc, hfc⟩
+  · have hb : f b < 0 := by nlinarith
+    obtain ⟨c, hc, hfc⟩ := intermediate_value_Ioo' hab hf ⟨hb, ha⟩
+    exact ⟨c, hc, hfc⟩
+
+/-- **Local constancy of the zero count.** If `y_{μ₀}` is not fast (its slow amplitude is not
+zero), the number of zeros of `y_μ` in `(0, ∞)` is constant for `μ` near `μ₀`. In the far field
+there are no zeros (`tail_near`). On `[0, X]`, each zero of `y_{μ₀}` is simple, and a `C¹`-close
+`y_μ` has exactly one zero in a small window around it and none elsewhere. -/
+theorem Zc_locally_const (hF : Drift F F' δ) (hε : 0 < ε) {μ₀ : ℝ}
+    (hslow : ¬ ((dsol F ε μ₀).1 =o[atTop] fun ξ => (ξ + δ) ^ (-μ₀))) :
+    ∃ r > 0, ∀ μ, |μ - μ₀| < r → Zc F ε μ = Zc F ε μ₀ := by
+  have hFc := hF.cont
+  obtain ⟨hy₀, hy₀0, hy₀1⟩ := dsol_spec (ε := ε) hFc μ₀
+  set y₀ := (dsol F ε μ₀).1 with hy₀def
+  set y₀' := (dsol F ε μ₀).2 with hy₀'def
+  obtain ⟨ℓ, hℓ, hℓ'⟩ := hy₀.limit hF hε
+  have hℓ0 : ℓ ≠ 0 := by
+    rintro rfl
+    exact hslow (isLittleO_iff_tendsto.mpr hℓ)
+  set σ : ℝ := if 0 < ℓ then 1 else -1 with hσ
+  have hσℓ : 0 < σ * ℓ := by
+    by_cases h : 0 < ℓ
+    · simp only [hσ, h, ↓reduceIte, one_mul]
+    · simp only [hσ, h, ↓reduceIte]
+      push Not at h
+      have := lt_of_le_of_ne h hℓ0
+      linarith
+  obtain ⟨X, -, hX0, r₁, hr₁, htl⟩ := tail_near hF hε hℓ hℓ' hσℓ 1
+  have hne_tail : ∀ μ, |μ - μ₀| < r₁ → ∀ x, X ≤ x → (dsol F ε μ).1 x ≠ 0 :=
+    fun μ hμ x hx h0 => by
+      have := htl μ hμ x hx; rw [h0, mul_zero] at this; exact lt_irrefl _ this
+  have hZfin := dsol_zeros_finite hF hε μ₀
+  set Z₀ := zeros y₀ with hZ₀
+  have hZX : ∀ z ∈ Z₀, z < X := fun z hz => by
+    by_contra h
+    push Not at h
+    exact hne_tail μ₀ (by simp [hr₁]) z h hz.2
+  -- the zeros of `y₀` are simple
+  have hsimple : ∀ z ∈ Z₀, y₀' z ≠ 0 := fun z hz h0 => by
+    have hsol := hy₀.toSturm hFc (z + 1)
+    have hρc : ContinuousOn (rho F ε) (Icc 0 (z + 1)) := (continuous_rho hFc).continuousOn
+    have := hsol.quasiDeriv_ne_zero (fun t _ => (exp_pos _).ne') hρc (continuousOn_const.mul hρc)
+      (IsSol.exists_ne hFc hy₀ (by rw [hy₀1]; exact one_ne_zero) le_rfl (by linarith [hz.1]))
+      ⟨hz.1.le, by linarith⟩ hz.2
+    exact this (by rw [h0, mul_zero])
+  have hy₀'c := hy₀.continuousOn.2
+  -- the window size `h`
+  have E2 : ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ t ∈ Icc 0 h, 1 / 2 ≤ y₀' t := by
+    obtain ⟨δ₀, hδ₀, hδ₀'⟩ := Metric.continuousWithinAt_iff.mp (hy₀'c 0 (mem_Ici.mpr le_rfl))
+      (1 / 2) (by norm_num)
+    filter_upwards [Ioo_mem_nhdsGT hδ₀] with h hh t ht
+    have := hδ₀' (mem_Ici.mpr ht.1) (by rw [Real.dist_eq, sub_zero, abs_of_nonneg ht.1]; linarith
+      [ht.2, hh.2])
+    rw [Real.dist_eq, hy₀1, abs_lt] at this
+    linarith [this.1]
+  have E3 : ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ z ∈ Z₀, 2 * h < z ∧ z + h ≤ X ∧
+      ∀ t ∈ Icc (z - h) (z + h), |y₀' t - y₀' z| ≤ |y₀' z| / 2 := by
+    refine (hZfin.eventually_all).mpr fun z hz => ?_
+    have hz0 := hz.1
+    have hzX := hZX z hz
+    have hd : 0 < |y₀' z| / 2 := by have := abs_pos.mpr (hsimple z hz); linarith
+    obtain ⟨δz, hδz, hδz'⟩ := Metric.continuousWithinAt_iff.mp (hy₀'c z (mem_Ici.mpr hz0.le))
+      (|y₀' z| / 2) hd
+    have hm : 0 < min (min (z / 2) (X - z)) δz := lt_min (lt_min (by linarith) (by linarith)) hδz
+    filter_upwards [Ioo_mem_nhdsGT hm] with h hh
+    have h1 := hh.2.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+    have h2 := hh.2.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+    have h3 := hh.2.trans_le (min_le_right _ _)
+    refine ⟨by linarith, by linarith, fun t ht => ?_⟩
+    have := hδz' (x := t) (mem_Ici.mpr (by linarith [ht.1, hh.1])) (by
+      rw [Real.dist_eq, abs_lt]; constructor <;> linarith [ht.1, ht.2])
+    rw [Real.dist_eq] at this
+    exact this.le
+  have E4 : ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ p ∈ Z₀ ×ˢ Z₀, p.1 ≠ p.2 → 3 * h < |p.1 - p.2| := by
+    refine ((hZfin.prod hZfin).eventually_all).mpr fun p _ => ?_
+    by_cases hp : p.1 = p.2
+    · exact Eventually.of_forall fun _ h => absurd hp h
+    · have : 0 < |p.1 - p.2| / 3 := by
+        have := abs_pos.mpr (sub_ne_zero.mpr hp); linarith
+      filter_upwards [Ioo_mem_nhdsGT this] with h hh _
+      linarith [hh.2]
+  obtain ⟨h, ⟨⟨⟨hhX, hh0⟩, hhz⟩, hhp⟩, hhpos⟩ :=
+    (((((show ∀ᶠ h in 𝓝[>] (0:ℝ), h ∈ Ioo 0 X from Ioo_mem_nhdsGT hX0).and E2).and E3).and E4).and self_mem_nhdsWithin).exists
+  have hhX' : h < X := hhX.2
+  have hh0' : 0 < h := hhpos
+  -- the compact set away from the zeros
+  set K := Icc h X ∩ ⋂ z ∈ Z₀, {t : ℝ | h ≤ |t - z|} with hK
+  have hKc : IsCompact K := isCompact_Icc.inter_right
+    (isClosed_biInter fun z _ => isClosed_le continuous_const
+      ((continuous_id.sub continuous_const).abs))
+  have hmemK : ∀ t, t ∈ K ↔ t ∈ Icc h X ∧ ∀ z ∈ Z₀, h ≤ |t - z| := fun t => by
+    simp only [hK, mem_inter_iff, mem_iInter₂, mem_ofPred_eq]
+  have hKne : ∀ t ∈ K, y₀ t ≠ 0 := fun t ht h0 => by
+    obtain ⟨ht1, ht2⟩ := (hmemK t).mp ht
+    have := ht2 t ⟨hh0'.trans_le ht1.1, h0⟩
+    rw [sub_self, abs_zero] at this
+    linarith
+  have hKsub : K ⊆ Ici 0 := fun t ht => mem_Ici.mpr (hh0'.le.trans ((hmemK t).mp ht).1.1)
+  obtain ⟨c', hc', hc'K⟩ : ∃ c' > 0, ∀ t ∈ K, c' ≤ |y₀ t| := by
+    rcases K.eq_empty_or_nonempty with hE | hE
+    · exact ⟨1, one_pos, fun t ht => by rw [hE] at ht; exact absurd ht (notMem_empty t)⟩
+    · obtain ⟨tm, htm, hmin⟩ := hKc.exists_isMinOn hE
+        ((hy₀.continuousOn.1.mono hKsub).abs)
+      exact ⟨|y₀ tm|, abs_pos.mpr (hKne tm htm), fun t ht => hmin ht⟩
+  -- the closeness `η`
+  have Eη : ∀ᶠ η in 𝓝[>] (0:ℝ), ∀ z ∈ Z₀, η ≤ |y₀' z| / 4 :=
+    (hZfin.eventually_all).mpr fun z hz => by
+      have : 0 < |y₀' z| / 4 := by have := abs_pos.mpr (hsimple z hz); linarith
+      filter_upwards [Ioo_mem_nhdsGT this] with η hη using hη.2.le
+  have hmin2 : 0 < min (c' / 2) (1 / 4) := lt_min (by linarith) (by norm_num)
+  obtain ⟨η, ⟨hηz, hηc⟩, hηpos⟩ := ((Eη.and (Ioo_mem_nhdsGT hmin2)).and self_mem_nhdsWithin).exists
+  have hη0 : 0 < η := hηpos
+  have hηc' : η ≤ c' / 2 := hηc.2.le.trans (min_le_left _ _)
+  have hη4 : η ≤ 1 / 4 := hηc.2.le.trans (min_le_right _ _)
+  obtain ⟨r₂, hr₂, hclose⟩ := dsol_close hFc hε.le μ₀ hX0.le hη0
+  refine ⟨min r₁ r₂, lt_min hr₁ hr₂, fun μ hμ => ?_⟩
+  have hμ1 : |μ - μ₀| < r₁ := hμ.trans_le (min_le_left _ _)
+  have hμ2 : |μ - μ₀| < r₂ := hμ.trans_le (min_le_right _ _)
+  obtain ⟨hy, hy0, -⟩ := dsol_spec (ε := ε) hFc μ
+  set y := (dsol F ε μ).1 with hydef
+  set y' := (dsol F ε μ).2 with hy'def
+  have hcl : ∀ t ∈ Icc 0 X, |y t - y₀ t| ≤ η ∧ |y' t - y₀' t| ≤ η := hclose μ hμ2
+  have hyd : ∀ x, 0 < x → HasDerivAt y (y' x) x := fun x hx => (hy.hasDerivAt hx).1
+  have hy₀d : ∀ x, 0 < x → HasDerivAt y₀ (y₀' x) x := fun x hx => (hy₀.hasDerivAt hx).1
+  have hzX : ∀ w ∈ zeros y, w < X := fun w hw => by
+    by_contra hc; push Not at hc; exact hne_tail μ hμ1 w hc hw.2
+  clear_value y y' y₀ y₀'
+  -- no zeros in `(0, h]`
+  have hA : ∀ w ∈ zeros y, h < w := fun w hw => by
+    by_contra hc
+    push Not at hc
+    obtain ⟨c, hc1, hc2⟩ := exists_hasDerivAt_eq_zero hw.1
+      (hy.continuousOn.1.mono fun t ht => mem_Ici.mpr ht.1) (by rw [hy0, hw.2])
+      (fun x hx => hyd x hx.1)
+    have h1 := hh0 c ⟨hc1.1.le, (hc1.2.trans_le hc).le⟩
+    have h2 := (hcl c ⟨hc1.1.le, by linarith [hc1.2]⟩).2
+    rw [hc2, abs_le] at h2
+    linarith [h2.1]
+  -- no zeros on `K`
+  have hB : ∀ t ∈ K, y t ≠ 0 := fun t ht h0 => by
+    have h1 := hc'K t ht
+    have h2 := (hcl t ⟨hKsub ht, ((hmemK t).mp ht).1.2⟩).1
+    rw [h0, zero_sub, abs_neg] at h2
+    linarith
+  -- every zero lies in a window
+  have hC : ∀ w ∈ zeros y, ∃ z ∈ Z₀, |w - z| < h := fun w hw => by
+    by_contra hc
+    push Not at hc
+    exact hB w ((hmemK w).mpr ⟨⟨(hA w hw).le, (hzX w hw).le⟩, hc⟩) hw.2
+  -- windows lie in `(0, X]`
+  have hwin_sub : ∀ z ∈ Z₀, ∀ t ∈ Icc (z - h) (z + h), 0 < t ∧ t ≤ X := fun z hz t ht => by
+    obtain ⟨h1, h2, -⟩ := hhz z hz
+    exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  -- the derivative does not vanish on a window
+  have hder : ∀ z ∈ Z₀, ∀ t ∈ Icc (z - h) (z + h), y' t ≠ 0 := fun z hz t ht h0 => by
+    obtain ⟨-, -, h3⟩ := hhz z hz
+    have e1 := h3 t ht
+    have e2 := (hcl t ⟨(hwin_sub z hz t ht).1.le, (hwin_sub z hz t ht).2⟩).2
+    rw [h0, zero_sub, abs_neg] at e2
+    have e3 := hηz z hz
+    have e4 : |y₀' z| ≤ |y₀' t| + |y₀' t - y₀' z| := by
+      have := abs_sub_abs_le_abs_sub (y₀' z) (y₀' t)
+      rw [abs_sub_comm] at this; linarith
+    have := abs_pos.mpr (hsimple z hz)
+    linarith
+  -- at most one zero in a window (Rolle)
+  have huniq : ∀ z ∈ Z₀, ∀ a ∈ Ioo (z - h) (z + h), ∀ b ∈ Ioo (z - h) (z + h),
+      y a = 0 → y b = 0 → a = b := by
+    intro z hz a ha b hb hya hyb
+    by_contra hne
+    have key : ∀ a b, a ∈ Ioo (z - h) (z + h) → b ∈ Ioo (z - h) (z + h) → a < b →
+        y a = 0 → y b = 0 → False := by
+      intro a b ha hb hab hya hyb
+      obtain ⟨c, hc1, hc2⟩ := exists_hasDerivAt_eq_zero hab
+        (hy.continuousOn.1.mono fun t ht => mem_Ici.mpr
+          (hwin_sub z hz t ⟨by linarith [ha.1, ht.1], by linarith [hb.2, ht.2]⟩).1.le)
+        (by rw [hya, hyb])
+        (fun x hx => hyd x (hwin_sub z hz x ⟨by linarith [ha.1, hx.1], by
+          linarith [hb.2, hx.2]⟩).1)
+      exact hder z hz c ⟨by linarith [ha.1, hc1.1], by linarith [hb.2, hc1.2]⟩ hc2
+    rcases lt_or_gt_of_ne hne with h1 | h1
+    · exact key a b ha hb h1 hya hyb
+    · exact key b a hb ha h1 hyb hya
+  -- exactly one zero: existence by a sign change
+  have hexist : ∀ z ∈ Z₀, ∃ w ∈ Ioo (z - h) (z + h), y w = 0 := by
+    intro z hz
+    obtain ⟨hz2h, hzhX, hz3⟩ := hhz z hz
+    -- the endpoints lie in `K`
+    have hend : ∀ s, (s = z - h ∨ s = z + h) → s ∈ K := by
+      intro s hs
+      refine (hmemK s).mpr ⟨⟨by rcases hs with rfl | rfl <;> linarith,
+        by rcases hs with rfl | rfl <;> linarith⟩, fun z' hz' => ?_⟩
+      by_cases hzz : z' = z
+      · subst hzz; rcases hs with rfl | rfl <;> simp [abs_of_pos hh0']
+      · have h3 := hhp (z, z') ⟨hz, hz'⟩ (Ne.symm hzz)
+        have h4 : |z - z'| ≤ |s - z'| + |s - z| := by
+          have := abs_sub_le z s z'
+          rw [abs_sub_comm z s] at this; linarith
+        have h5 : |s - z| = h := by
+          rcases hs with rfl | rfl <;> simp [abs_of_pos hh0']
+        simp only at h3
+        linarith
+    have hKa := hend (z - h) (Or.inl rfl)
+    have hKb := hend (z + h) (Or.inr rfl)
+    -- `y₀` changes sign across the window
+    obtain ⟨c₁, hc₁, hc₁'⟩ := exists_hasDerivAt_eq_slope y₀ y₀' (by linarith : z < z + h)
+      (hy₀.continuousOn.1.mono fun t ht => mem_Ici.mpr (by linarith [ht.1, hz.1]))
+      (fun x hx => hy₀d x (by linarith [hx.1, hz.1]))
+    obtain ⟨c₂, hc₂, hc₂'⟩ := exists_hasDerivAt_eq_slope y₀ y₀' (by linarith : z - h < z)
+      (hy₀.continuousOn.1.mono fun t ht => mem_Ici.mpr (by linarith [ht.1]))
+      (fun x hx => hy₀d x (by linarith [hx.1]))
+    rw [hz.2] at hc₁' hc₂'
+    have hp1 := hz3 c₁ ⟨by linarith [hc₁.1], hc₁.2.le⟩
+    have hp2 := hz3 c₂ ⟨hc₂.1.le, by linarith [hc₂.2]⟩
+    have hdz := hsimple z hz
+    have hsq : 0 < y₀' z ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hdz))
+    have hsq' : |y₀' z| * |y₀' z| = y₀' z ^ 2 := by rw [abs_mul_abs_self, sq]
+    have hsame_sign : ∀ c, |y₀' c - y₀' z| ≤ |y₀' z| / 2 → 0 < y₀' c * y₀' z := by
+      intro c hc
+      have e : y₀' c * y₀' z = y₀' z ^ 2 + (y₀' c - y₀' z) * y₀' z := by ring
+      have hb : -(|y₀' c - y₀' z| * |y₀' z|) ≤ (y₀' c - y₀' z) * y₀' z := by
+        rw [← abs_mul]; exact neg_abs_le _
+      have hb2 : |y₀' c - y₀' z| * |y₀' z| ≤ |y₀' z| / 2 * |y₀' z| :=
+        mul_le_mul_of_nonneg_right hc (abs_nonneg _)
+      rw [e]
+      nlinarith [hb, hb2, hsq', hsq]
+    have hq1 := hsame_sign c₁ hp1
+    have hq2 := hsame_sign c₂ hp2
+    have hq : 0 < y₀' c₁ * y₀' c₂ := by
+      have h12 := mul_pos hq1 hq2
+      by_contra hle
+      push Not at hle
+      have e : y₀' c₁ * y₀' z * (y₀' c₂ * y₀' z) = (y₀' c₁ * y₀' c₂) * y₀' z ^ 2 := by ring
+      rw [e] at h12
+      nlinarith [mul_nonpos_iff.mpr (Or.inr ⟨hle, hsq.le⟩)]
+    have hhne : h ≠ 0 := hh0'.ne'
+    have hval1 : y₀ (z + h) = h * y₀' c₁ := by
+      rw [hc₁', show z + h - z = h by ring, sub_zero]
+      field_simp
+    have hval2 : y₀ (z - h) = -(h * y₀' c₂) := by
+      rw [hc₂', show z - (z - h) = h by ring, zero_sub]
+      field_simp
+    have hy₀sign : y₀ (z - h) * y₀ (z + h) < 0 := by
+      rw [hval1, hval2]
+      have := mul_pos (mul_pos hh0' hh0') hq
+      nlinarith [this]
+    -- `y` has the same signs at the endpoints
+    have hsame : ∀ s ∈ K, 0 < y s * y₀ s := fun s hs => by
+      have h1 := hc'K s hs
+      have h2 := (hcl s ⟨hKsub hs, ((hmemK s).mp hs).1.2⟩).1
+      have e : y s * y₀ s = y₀ s ^ 2 + (y s - y₀ s) * y₀ s := by ring
+      have h4 : -(η * |y₀ s|) ≤ (y s - y₀ s) * y₀ s := by
+        have : |(y s - y₀ s) * y₀ s| ≤ η * |y₀ s| := by
+          rw [abs_mul]; exact mul_le_mul_of_nonneg_right h2 (abs_nonneg _)
+        linarith [neg_abs_le ((y s - y₀ s) * y₀ s)]
+      have h3 : y₀ s ^ 2 = |y₀ s| * |y₀ s| := by rw [abs_mul_abs_self, sq]
+      have h5 : 0 < |y₀ s| * (|y₀ s| - η) := mul_pos (by linarith) (by linarith)
+      rw [mul_sub] at h5
+      rw [e]
+      linarith [h3, h4, h5]
+    have hya := hsame _ hKa
+    have hyb := hsame _ hKb
+    have hysign : y (z - h) * y (z + h) < 0 := by
+      have key : (y (z - h) * y (z + h)) * (y₀ (z - h) * y₀ (z + h)) =
+          (y (z - h) * y₀ (z - h)) * (y (z + h) * y₀ (z + h)) := by ring
+      have hpos := mul_pos hya hyb
+      rw [← key] at hpos
+      rcases pos_and_pos_or_neg_and_neg_of_mul_pos hpos with ⟨-, h2⟩ | ⟨h1, -⟩
+      · exact absurd h2 (not_lt.mpr hy₀sign.le)
+      · exact h1
+    exact exists_zero_of_mul_neg (by linarith)
+      (hy.continuousOn.1.mono fun t ht => mem_Ici.mpr
+        (hwin_sub z hz t ⟨ht.1, ht.2⟩).1.le) hysign
+  -- counting
+  choose! g hg using hexist
+  have hgZ : ∀ z ∈ Z₀, g z ∈ zeros y := fun z hz =>
+    ⟨(hwin_sub z hz (g z) ⟨(hg z hz).1.1.le, (hg z hz).1.2.le⟩).1, (hg z hz).2⟩
+  have hinj : InjOn g Z₀ := by
+    intro z hz z' hz' hgz
+    by_contra hne
+    have h3 := hhp (z, z') ⟨hz, hz'⟩ hne
+    simp only at h3
+    have h1 := (hg z hz).1
+    have h2 := (hg z' hz').1
+    rw [hgz] at h1
+    have : |z - z'| < 2 * h := by
+      rw [abs_lt]; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+    linarith
+  have himg : g '' Z₀ = zeros y := by
+    refine Subset.antisymm (by rintro _ ⟨z, hz, rfl⟩; exact hgZ z hz) fun w hw => ?_
+    obtain ⟨z, hz, hwz⟩ := hC w hw
+    have hwin : w ∈ Ioo (z - h) (z + h) := by
+      rw [abs_lt] at hwz; exact ⟨by linarith [hwz.1], by linarith [hwz.2]⟩
+    exact ⟨z, hz, huniq z hz (g z) (hg z hz).1 w hwin (hg z hz).2 hw.2⟩
+  simp only [Zc]
+  rw [← hydef, ← hy₀def, ← himg, hinj.ncard_image]
+
+/-- The `k`-th shooting threshold `μ_k = inf {μ : y_μ has at least k zeros in (0, ∞)}`. -/
+noncomputable def muK (F : ℝ → ℝ) (ε : ℝ) (k : ℕ) : ℝ := sInf {μ | k ≤ Zc F ε μ}
+
+/-- **Every threshold is an eigenvalue.** For `k ≥ 1`, `μ_k` is a Dirichlet eigenvalue, with
+eigenfunction `y_{μ_k}`. If `y_{μ_k}` were not fast, the zero count would be constant near `μ_k`
+(`Zc_locally_const`). It is `< k` to the left of `μ_k` and `≥ k` to the right. -/
+theorem muK_eigen (hF : Drift F F' δ) (hε : 0 < ε) {k : ℕ} (hk : 1 ≤ k) :
+    IsEigen F ε (muK F ε k) (dsol F ε (muK F ε k)).1 (dsol F ε (muK F ε k)).2 := by
+  have hFc := hF.cont
+  set S := {μ | k ≤ Zc F ε μ} with hS
+  have hne : S.Nonempty := exists_Zc_ge hF hε k
+  have hbdd : BddBelow S := ⟨0, fun μ hμ => by
+    by_contra h
+    push Not at h
+    have h0 := Zc_nonpos hF hε h.le
+    have : k ≤ Zc F ε μ := hμ
+    omega⟩
+  set μk := muK F ε k with hμk
+  have hμkS : μk = sInf S := rfl
+  have hup : ∀ μ, μk < μ → k ≤ Zc F ε μ := fun μ hμ => by
+    obtain ⟨s, hs, hslt⟩ := exists_lt_of_csInf_lt hne (by rw [← hμkS]; exact hμ)
+    exact le_trans hs (Zc_mono hF hε hslt.le)
+  have hdown : ∀ μ, μ < μk → ¬ k ≤ Zc F ε μ := fun μ hμ hmem =>
+    absurd (csInf_le hbdd hmem) (by rw [← hμkS]; exact not_le.mpr hμ)
+  have hfast : (dsol F ε μk).1 =o[atTop] fun ξ => (ξ + δ) ^ (-μk) := by
+    by_contra hslow
+    obtain ⟨r, hr, hc⟩ := Zc_locally_const hF hε hslow
+    have h1 := hc (μk + r / 2) (by rw [abs_lt]; constructor <;> linarith)
+    have h2 := hc (μk - r / 2) (by rw [abs_lt]; constructor <;> linarith)
+    have h3 := hup (μk + r / 2) (by linarith)
+    have h4 := hdown (μk - r / 2) (by linarith)
+    omega
+  obtain ⟨hy, hy0, hy1⟩ := dsol_spec (ε := ε) hFc μk
+  exact ⟨hy, hy0, by rw [hy1]; exact one_ne_zero,
+    fast_mem hF hε hy (Or.inr (by rw [hy1]; exact one_ne_zero)) hfast⟩
+
+/-- The thresholds are unbounded: `μ_k ≥ M` as soon as `k > N(M)`. -/
+theorem muK_unbounded (hF : Drift F F' δ) (hε : 0 < ε) (M : ℝ) :
+    ∃ k, 1 ≤ k ∧ M ≤ muK F ε k := by
+  have hFc := hF.cont
+  obtain ⟨N, hN⟩ := zero_count_bound hF hε M
+  refine ⟨N + 1, by omega, le_csInf (exists_Zc_ge hF hε (N + 1)) fun μ hμ => ?_⟩
+  by_contra hlt
+  push Not at hlt
+  obtain ⟨hy, -, hy1⟩ := dsol_spec (ε := ε) hFc μ
+  have := (hN μ hlt.le _ _ hy (by rw [hy1]; exact one_ne_zero)).2
+  have h' : N + 1 ≤ Zc F ε μ := hμ
+  simp only [Zc] at h'
+  omega
+
+/-- **Infinitely many eigenvalues.** For every drift satisfying `Drift` and `ε > 0`, the set of
+Dirichlet eigenvalues is infinite and unbounded above. -/
+theorem eigen_infinite (hF : Drift F F' δ) (hε : 0 < ε) :
+    {μ | ∃ φ φ', IsEigen F ε μ φ φ'}.Infinite := by
+  intro hfin
+  obtain ⟨M, hM⟩ := hfin.bddAbove
+  obtain ⟨k, hk, hMk⟩ := muK_unbounded hF hε (M + 1)
+  have := hM ⟨_, _, muK_eigen hF hε hk⟩
+  linarith
+
+/-- **Proposition 4: the spectrum of `T`, for a general drift.** Under `Drift` and `ε > 0`, the
+Dirichlet eigenvalues `q = εμ` form an infinite sequence `q₁ < q₂ < ⋯ → ∞`:
+1. the least eigenvalue `μ₁ > 0` has an eigenfunction positive on `(0, ∞)`;
+2. every bounded set of eigenvalues is finite (no finite accumulation point);
+3. the set of eigenvalues is infinite and unbounded above;
+4. every eigenvalue is simple;
+5. eigenfunctions of larger eigenvalues have strictly more zeros in `(0, ∞)`.
+The paper obtains discreteness from a compact embedding. Here it follows from Sturm oscillation
+theory. -/
+theorem prop4_spectrum (hF : Drift F F' δ) (hε : 0 < ε) :
+    ∃ μ₁, 0 < μ₁ ∧ (∃ φ φ', IsEigen F ε μ₁ φ φ' ∧ ∀ ξ, 0 < ξ → 0 < φ ξ) ∧
+      (∀ μ, (∃ φ φ', IsEigen F ε μ φ φ') → μ₁ ≤ μ) ∧
+      (∀ M, {μ | μ ≤ M ∧ ∃ φ φ', IsEigen F ε μ φ φ'}.Finite) ∧
+      {μ | ∃ φ φ', IsEigen F ε μ φ φ'}.Infinite ∧
+      (∀ M, ∃ μ, M ≤ μ ∧ ∃ φ φ', IsEigen F ε μ φ φ') ∧
+      (∀ μ φ φ' ψ ψ', IsEigen F ε μ φ φ' → IsEigen F ε μ ψ ψ' →
+        ∃ c, ∀ t ∈ Ici (0:ℝ), ψ t = c * φ t) ∧
+      (∀ μ μ' φ φ' ψ ψ', μ < μ' → IsEigen F ε μ φ φ' → IsEigen F ε μ' ψ ψ' →
+        (zeros φ).ncard < (zeros ψ).ncard) := by
+  obtain ⟨μ₁, h1, h2, h3, h4, h5, h6⟩ := prop4_discrete hF hε
+  refine ⟨μ₁, h1, h2, h3, h4, eigen_infinite hF hε, fun M => ?_, h5, h6⟩
+  obtain ⟨k, hk, hMk⟩ := muK_unbounded hF hε M
+  exact ⟨_, hMk, _, _, muK_eigen hF hε hk⟩
 
 end Nanofluid.Spectrum

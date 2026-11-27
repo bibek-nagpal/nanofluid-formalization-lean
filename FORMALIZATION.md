@@ -338,6 +338,28 @@ spectrum of `T`. Here they are constructed by shooting.
   - `H_sel > 0` for `q < q₁`, and every selected solution changes sign for `q > q₁`;
   - the cold start-up on `[0, L]` converges at rate `e^{-(q₁-q)t}`, uniformly in `L`.
 
+### Proposition 4, the spectrum for a general drift: `Spectrum.lean`
+The paper deduces "`T` has purely discrete, simple spectrum `q₁ < q₂ < ⋯`" from a compact embedding.
+Here the eigenvalue structure is proved by Sturm oscillation theory, for every drift satisfying
+`Drift`.
+- `zero_count_bound`: solutions with `μ ≤ M` have at most `N(M)` zeros in `(0, ∞)`. Where
+  `εF ≥ 1 + εM`, the positive function `e^{-ξ}` solves a comparison equation with a larger
+  potential, which allows at most one zero. On `[0, X]`, Sturm–Picone comparison against `sin`
+  keeps consecutive zeros `π/m` apart.
+- `zeros_card_lt` (oscillation): for eigenvalues `μ < μ'` the eigenfunction for `μ'` has strictly
+  more zeros. Sturm comparison handles each gap, and a Wronskian argument with `W → 0` handles
+  the last, unbounded gap.
+- `eigen_finite_below`: only finitely many eigenvalues lie below any bound.
+- `Zc_mono`, `exists_Zc_ge`, `tail_near`, `Zc_locally_const`: the zero count `Z(μ)` of the shooting
+  solution `y_μ` (`y(0) = 0`, `y'(0) = 1`) is nondecreasing and unbounded. It is locally constant
+  near every `μ₀` where `y_{μ₀}` is not fast, by uniform far-field positivity and a `C¹` window
+  argument around simple zeros.
+- `muK_eigen`, `muK_unbounded`, `eigen_infinite`: each `μ_k = inf {μ : Z(μ) ≥ k}` is an eigenvalue,
+  and `μ_k → ∞`. So there are infinitely many eigenvalues.
+- `prop4_spectrum` (**Prop. 4, the spectrum**): the eigenvalues form an infinite sequence
+  `q₁ < q₂ < ⋯ → ∞` without finite accumulation points. The least eigenvalue has a positive
+  eigenfunction, every eigenvalue is simple, and zero counts increase strictly along the sequence.
+
 ### Proposition 4(3), growth for `q > q₁`: `StartupGrowth.lean`
 - `exists_zero_of_lt`: if `y_μ` vanishes at `ξ > 0` and `μ < μ'`, then `y_{μ'}` vanishes in
   `(0, ξ)` (Sturm comparison). So the set of oscillating parameters is upward closed.
@@ -515,7 +537,7 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 ## Limitations: what is not formalized, and why
 | Result | Status | Obstacle |
 |---|---|---|
-| Prop. 4: that `T` is self-adjoint with purely discrete spectrum | not formalized (not needed) | the consequences the paper draws from it are proved without operator theory. These are the existence of a positive ground state and the lowest eigenvalue `q₁ > 0` (`exists_groundState`), the identification and simplicity of eigenvalues (`prop4_eigen`), and the comparison results (`prop4_general`). The higher eigenvalues `q_k` for a general drift are not constructed |
+| Prop. 4: "`T` has purely discrete, simple spectrum `q₁ < q₂ < ⋯`" | **formalized in ODE form** | `prop4_spectrum`: the Dirichlet `L²_ρ` eigenvalues form an infinite sequence `q₁ < q₂ < ⋯ → ∞` without finite accumulation points. All are simple, and the least has a positive eigenfunction. The proof uses Sturm oscillation theory. Not formalized: the operator `T` itself (self-adjointness, the unitary map `H ↦ e^{εΦ/2}H`, absence of continuous spectrum). These are operator-theoretic reformulations; no conclusion of the paper depends on them |
 | Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ` a classical solution of (4.4) on `[0, ∞)` is constructed. It converges in `L²_ρ(0, ∞)` (two-sided bounds) and in `C¹` uniformly, at the sharp rate (`prop4_halfline_S0`). For a general drift the rate is proved for every classical solution on `[0, L]`, uniformly in `L` (`prop4_startup`). Uniqueness in the `L²_ρ`-bounded classical class is proved for every drift (`startup_class_unique`); for `F = ξ` the problem is well-posed (`prop4_S0_wellposed`). Not formalized: existence for a general drift |
 | Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | **formalized for `F = ξ` on the half-line; for a general drift on truncated domains** | for `F = ξ`: `e^{(q₁-q)t}(H - H_sel) → κφ₁` with `κ ≠ 0`, so the deviation grows like `e^{(q-q₁)t}` at every `ξ > 0` (`startup_asymp`). General drift: `prop4_growth`, `tendsto_muL` on `[0, L]` |
 | Prop. 5(2) "`H_sel` is the start-up limit" | **formalized** | `prop4_halfline_S0`: for `0 ≤ μ < 2` the explicit start-up solution converges to `H_sel`; on truncated domains also `prop5_startup_S0` with `prop3_truncation` |
@@ -526,10 +548,47 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 | Prop. 6, existence for `M > 0` | **open** | stated as open in the paper |
 | Numerical tables and benchmarks | out of scope | computations, not theorems |
 
+## Manuscript audit (2026-11-28)
+Every numbered statement of `../paper/main.tex` was checked against its formal counterpart.
+"Formalized" means proved in Lean with only the standard axioms (`scripts/Audit.lean`), with no
+`sorry`, `admit`, added axioms or `native_decide`. The hypotheses differ from the paper only as
+the Faithfulness table states.
+
+| Item | Status | Formal counterpart |
+|---|---|---|
+| Prop. 1, Cor. 1 (sensitivity bound) | formalized | `SensitivityBound.lean`, `SensitivityPaper.lean` |
+| Obs. 1–3, orientation criterion (4.1) | formalized | `Closures.lean` |
+| Prop. 2(a),(b),(c), Kummer basis, non-uniqueness | formalized | `FlatDecay`, `SlowMode`, `FastMode`, `KummerBasis`, `PropTwoB`, `ModeBounds`, `PropTwoFamily` |
+| Prop. 3(1),(2),(3) | formalized | `SelectedGeneral`, `SelectedUniqueness`, `Truncation` |
+| Remark 1 (Levinson's theorem, curved geometries) | not formalized | needs Levinson's asymptotic integration theorem |
+| Prop. 4, spectrum: discrete, simple, `q₁ < q₂ < ⋯` | formalized (ODE form) | `Spectrum.prop4_spectrum`, `StartupSpectral.prop4_eigen` |
+| Prop. 4(1) convergence | formalized for `F = ξ` on `[0, ∞)` (existence, uniqueness, `L²_ρ` and `C¹` rate); for a general drift for every classical solution on `[0, L]` | `Uniqueness.prop4_S0_wellposed`, `StartupExplicit`, `StartupEvolution.prop4_startup` |
+| Prop. 4(2) positivity | formalized, general drift | `GroundStateExistence.prop4_general` |
+| Prop. 4(3) sign change, growth | sign change for a general drift; growth for `F = ξ` on `[0, ∞)` and for a general drift on `[0, L]` | `prop4_general`, `startup_asymp`, `StartupGrowth.prop4_growth` |
+| Paragraph after Prop. 4 (probabilistic representation, `0 ≤ H ≤ e^{qt} erfc`) | not formalized | needs stochastic calculus; the coincidence of the bounded solution with the `L²_ρ` solution is covered by `startup_class_unique` |
+| Remark 2 (constant drift) | formalized for `q < b²/4` | `StartupConstant.constant_rate`. The claim for `q > b²/4` (no exponentially stable stationary solution) concerns the continuous spectrum and is not formalized |
+| Remark 3 (curved stretching sheet: essential spectrum `[0, ∞)`, numerics) | not formalized | operator spectral theory and numerical computations |
+| Prop. 5(1),(2),(3) and their numerical values | formalized | `HermiteAll`, `ShiftedSelected`, `CriticalValue`, `ExactThreshold`, `NuNumeric.prop5_example`, `MuStar.prop5_3_values` |
+| Cor. 2 (fixed `C`), `S = 0` | formalized | `ExactSelected` |
+| Cor. 2, `S > 0` | open in the paper | numerical evidence only |
+| Obs. 4, Lemma 1, Lemma 2 | formalized | `PressureElimination`, `AsymptoticComparison`, `ModeBounds` |
+| Prop. 6(a),(b) | formalized | `FarField`, `PressureNonexistence` |
+| Remark 4, Prop. 6 for `M > 0` | open in the paper | — |
+| Prop. 7 | formalized | `FarField` |
+| Numerical tables, figures, benchmark values in the text | out of scope | computations, not theorems |
+
+The one substantive mathematical claim of the paper that is proved there but not formalized here
+is existence of the start-up solution for a general drift (Prop. 4(1),(3) on `[0, ∞)`). The
+formal theorems for a general drift are proved for every classical solution on `[0, L]`, which
+remains a hypothesis. Uniqueness holds for every drift. For `F = ξ` and for a constant drift,
+existence is proved.
+
 ## Significance
-The formalized results cover every stationary (ODE) statement of the paper. What remains is the
-parabolic part of Proposition 4 and the discreteness of the spectrum for a general drift. The
-formalized results are:
+The formalized results cover every stationary (ODE) statement of the paper, including the
+structure of the spectrum in Proposition 4. They also cover the parabolic part of Proposition 4:
+completely for `F = ξ` (existence, uniqueness, convergence and growth on the half-line), and for a
+general drift on truncated domains (uniqueness on the half-line for every drift). What remains is
+existence of the start-up solution for a general drift. The formalized results are:
 - the slow and fast modes for a general drift, the Kummer basis, and Proposition 3 in full
   (Props. 2(a), 3);
 - the stationary content of Proposition 4: the eigenvalues are the resonances `H_f(0) = 0` and

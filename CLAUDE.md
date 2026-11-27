@@ -70,6 +70,7 @@ and figures are the original research materials).
 - `NanofluidFormal/StartupConstant.lean` — Remark 2 (constant drift): start-up converges to the fast mode.
 - `NanofluidFormal/Uniqueness.lean` — uniqueness of the start-up solution (general drift); well-posedness for F = ξ.
 - `NanofluidFormal/NuNumeric.lean`, `MuStarNumeric.lean` — Prop. 5 numerical values (Nu_* = 1.434; μ*), rigorous.
+- `NanofluidFormal/Spectrum.lean` — Prop. 4: the spectrum (infinitely many simple eigenvalues, discrete), general drift.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — Palomar registration files.
 - `README.md`, `RELEASE.md`, `AI_DISCLOSURE.md`, `LICENSE` (Apache-2.0), `release/` — release material.
 - `Upstream/` — Mathlib-style contribution candidates (separate Lake library `Upstream`):

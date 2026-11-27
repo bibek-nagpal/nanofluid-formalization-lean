@@ -38,7 +38,8 @@
 | Remark 2 (constant drift): start-up existence, convergence to the fast mode for q < b²/4 | `constant_exists`, `constant_rate` | `StartupConstant.lean` | done |
 | Uniqueness of the start-up solution (any drift, L²_ρ-bounded classical class); well-posedness for F = ξ | `halfline_unique`, `startup_class_unique`, `prop4_S0_wellposed` | `Uniqueness.lean` | done |
 | Prop. 5 numerical values: Nu_* = 1.434 at μ = 2.5; μ* = 0.3967, 0.3198, 0.2546 | `prop5_example`, `prop5_3_values` | `NuNumeric.lean`, `MuStarNumeric.lean` | done (rigorous enclosures) |
-| Prop. 4: discreteness of the spectrum (general drift); half-line parabolic existence for a general drift | — | — | not formalized |
+| Prop. 4, the spectrum (general drift): infinitely many simple eigenvalues q₁ < q₂ < ⋯ → ∞, no finite accumulation | `zero_count_bound`, `zeros_card_lt`, `Zc_locally_const`, `muK_eigen`, `prop4_spectrum` | `Spectrum.lean` | done |
+| Prop. 4: half-line parabolic existence for a general drift | — | — | not formalized |
 | Cor. 2 for S > 0; Prop. 6 existence for M > 0 | — | — | open problems (no proof in the paper) |
 
 ## Hypotheses made explicit or weakened
@@ -126,6 +127,12 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   `L²_ρ`-bounded classical class for every drift (`halfline_unique`, `startup_class_unique`). The
   explicit `F = ξ` solution lies in the class (uniform Gaussian bound), so (4.4) is well posed
   for `F = ξ` (`prop4_S0_wellposed`).
+
+- 2026-11-28: **Prop. 5 numerical values** (Nu_* = 1.434, the three thresholds μ*) certified by
+  rigorous enclosures, with kernel-checked integer and rational arithmetic. **Prop. 4, the spectrum
+  for a general drift** (`Spectrum.lean`): finitely many eigenvalues below any bound, infinitely
+  many in total, all simple, with strictly increasing zero counts. The proof uses Sturm
+  oscillation theory, a uniform far-field bound, and local constancy of the zero count.
 
 ## Next steps
 1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of

@@ -284,3 +284,11 @@ open Nanofluid
 #print axioms Spectrum.zeros_card_lt
 #print axioms Spectrum.eigen_finite_below
 #print axioms Spectrum.prop4_discrete
+#print axioms Spectrum.Zc_mono
+#print axioms Spectrum.exists_Zc_ge
+#print axioms Spectrum.tail_near
+#print axioms Spectrum.Zc_locally_const
+#print axioms Spectrum.muK_eigen
+#print axioms Spectrum.muK_unbounded
+#print axioms Spectrum.eigen_infinite
+#print axioms Spectrum.prop4_spectrum

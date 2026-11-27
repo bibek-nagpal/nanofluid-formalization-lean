@@ -113,6 +113,16 @@ there for convenience of exposition rather than necessity.
   classical solutions bounded in `L²_ρ`. No decay of derivatives at infinity and no joint continuity are
   assumed (`halfline_unique`, `startup_class_unique`). With existence, (4.4) is well posed for
   `F = ξ` (`prop4_S0_wellposed`).
+- **Prop. 4, the spectrum, by oscillation theory instead of a compact embedding.** For every
+  admissible drift the Dirichlet eigenvalues form an infinite sequence `q₁ < q₂ < ⋯ → ∞` of simple
+  eigenvalues without finite accumulation points (`prop4_spectrum`). The proof combines:
+  - a uniform bound on zero counts, using the comparison function `e^{-ξ}` in the far field;
+  - strict growth of the zero count along eigenvalues;
+  - local constancy of the zero count of the shooting solution away from eigenvalues, which makes
+    each `μ_k = inf {μ : Z(μ) ≥ k}` an eigenvalue.
+- **Rigorous numerics.** The numerical values in Prop. 5 are certified: `Nu_* = 1.434` at `μ = 2.5`
+  (an enclosure of `Γ(1/4)` from Bohr–Mollerup convexity) and `μ* = 0.3967, 0.3198, 0.2546`
+  (telescoping tail bounds for the digamma half-shift).
 
 - **Prop. 2(a), Kummer basis.** Kummer's function is constructed as a power series. Its ODE is
   proved, `E` and `O` are shown to form a basis, and the paper's claim about which slow components
