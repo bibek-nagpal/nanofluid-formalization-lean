@@ -208,3 +208,14 @@ open Nanofluid
 #print axioms GroundStateExistence.no_zero_of_nonpos
 #print axioms GroundStateExistence.exists_groundState
 #print axioms GroundStateExistence.prop4_general
+-- Prop. 4(3), growth on truncated domains (StartupGrowth)
+#print axioms Growth.pos_near
+#print axioms Growth.exists_zero_of_lt
+#print axioms Growth.truncGround
+#print axioms Growth.groundState_le_muL
+#print axioms Growth.tendsto_muL
+#print axioms Growth.pairing_deriv_eq
+#print axioms Growth.pairing_evolution
+#print axioms Growth.pairing_sq_le
+#print axioms Growth.prop4_growth
+#print axioms GroundStateExistence.groundState_sInf

@@ -327,6 +327,21 @@ spectrum of `T`. Here they are constructed by shooting.
   - `H_sel > 0` for `q < q₁`, and every selected solution changes sign for `q > q₁`;
   - the cold start-up on `[0, L]` converges at rate `e^{-(q₁-q)t}`, uniformly in `L`.
 
+### Proposition 4(3), growth for `q > q₁`: `StartupGrowth.lean`
+- `exists_zero_of_lt`: if `y_μ` vanishes at `ξ > 0` and `μ < μ'`, then `y_{μ'}` vanishes in
+  `(0, ξ)` (Sturm comparison). So the set of oscillating parameters is upward closed.
+- `truncGround`: the Dirichlet ground state on `[0, L]`, with `μ_L = inf {μ : y_μ` vanishes in
+  `(0, L]}`. It satisfies `φ_L(L) = 0` and `φ_L > 0` on `(0, L)`.
+- `groundState_le_muL`, `tendsto_muL`: `μ₁ ≤ μ_L` and `μ_L → μ₁`.
+- `pairing_evolution`: for every classical solution of the deviation problem on `[0, L]`, the
+  projection satisfies exactly `⟨G(t), φ_L⟩_ρ = e^{ε(μ-μ_L)t}⟨G(0), φ_L⟩_ρ`. This is proved by two
+  integrations by parts.
+- `prop4_growth` (**Prop. 4(3)**): for the cold start-up problem,
+  `∫₀ᴸ ρ (H(t) - H_L)² ≥ c e^{2ε(μ-μ_L)t}` with `c > 0`. The constant comes from
+  `⟨H_L, φ_L⟩_ρ = ρ(0)/(ε(μ_L - μ)) ≠ 0` (Wronskian identity) and Cauchy–Schwarz. With
+  `μ_L → μ₁`: for `q > q₁` and large `L`, the deviation grows at an exponential rate approaching
+  `2(q - q₁)`.
+
 ### Proposition 2(a), Kummer basis for `F = ξ`: `KummerBasis.lean`
 - `kummer a b z = Σ (a)_n/((b)_n n!) zⁿ` for `b > 0`. It is entire (`kc_entire`, ratio test), and the
   series can be differentiated termwise (`hasDerivAt_psum`, via `hasDerivAt_tsum_of_isPreconnected`).
@@ -380,7 +395,7 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 |---|---|---|
 | Prop. 4: that `T` is self-adjoint with purely discrete spectrum | not formalized (not needed) | the consequences the paper draws from it are proved without operator theory. These are the existence of a positive ground state and the lowest eigenvalue `q₁ > 0` (`exists_groundState`), the identification and simplicity of eigenvalues (`prop4_eigen`), and the comparison results (`prop4_general`). The higher eigenvalues `q_k` for a general drift are not constructed |
 | Prop. 4(1): convergence of the start-up problem at rate `e^{-(q₁-q)t}` | **partly formalized** | proved for every classical solution on truncated domains `[0, L]`, uniformly in `L` (`energy_decay`, `prop4_startup`, `prop5_startup_S0`). Not formalized: existence of classical solutions (parabolic theory); the problem on `[0, ∞)` in `L²_ρ`; `C¹` convergence via parabolic smoothing |
-| Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | not formalized | on `[0, ∞)` the `φ₁`-component evolves as `e^{(q-q₁)t}`. This needs integration by parts on `[0, ∞)` with decay of the start-up solution, i.e. the unbounded-domain theory |
+| Prop. 4(3): growth like `e^{(q-q₁)t}` for `q > q₁` | **formalized on truncated domains** | `prop4_growth` and `tendsto_muL` give exponential growth at a rate approaching `2(q - q₁)` in the energy (`q - q₁` in the norm) for classical start-up solutions on `[0, L]`, `L` large. Not formalized: the half-line problem |
 | Prop. 5(2) "`H_sel` is the start-up limit" | **partly formalized** | `prop5_startup_S0` (truncated domains, classical solutions), combined with `prop3_truncation` |
 | Prop. 5(2) example `Nu_* = 1.434` at `μ = 2.5` | not formalized | numerical evaluation of `Γ(-1/4)/Γ(-3/4)` (`prop5_S0_all` gives the closed form) |
 | Remark 2 (curved geometries, Levinson's theorem) | not formalized | a remark, not a proposition; needs Levinson's theorem |

@@ -615,8 +615,10 @@ lemma monotone_dsol_zero (hFc : ContinuousOn F (Ici 0)) :
 such that the solution with `y(0) = 0`, `y'(0) = 1` is a positive ground state: it vanishes at
 the wall, is positive on `(0, ∞)`, and has zero slow amplitude. Hence `q₁ = εμ₁ > 0` is the lowest
 Dirichlet eigenvalue (`Spectral.prop4_ground`). -/
-theorem exists_groundState (hF : Drift F F' δ) (hε : 0 < ε) :
-    ∃ μ₁, 0 < μ₁ ∧ GroundState F ε δ μ₁ (dsol F ε μ₁).1 (dsol F ε μ₁).2 := by
+theorem groundState_sInf (hF : Drift F F' δ) (hε : 0 < ε) :
+    0 < sInf (zeroSet F ε) ∧
+      GroundState F ε δ (sInf (zeroSet F ε)) (dsol F ε (sInf (zeroSet F ε))).1
+      (dsol F ε (sInf (zeroSet F ε))).2 := by
   have hFc := hF.cont
   set S := zeroSet F ε with hS
   -- `S` is nonempty and bounded below by `0`
@@ -784,7 +786,7 @@ theorem exists_groundState (hF : Drift F F' δ) (hε : 0 < ε) :
     exact (hpos_s ξ hξ).ne' hξ0
   have hfast : (dsol F ε μ₁).1 =o[atTop] fun ξ => (ξ + δ) ^ (-μ₁) := by
     rw [hℓ0] at hℓ; exact isLittleO_iff_tendsto.mpr hℓ
-  refine ⟨μ₁, lt_of_le_of_ne hμ₁0 fun h0 => ?_, ⟨hy, hy0, fun ξ hξ => hpos ξ hξ, hfast⟩⟩
+  refine ⟨lt_of_le_of_ne hμ₁0 fun h0 => ?_, ⟨hy, hy0, fun ξ hξ => hpos ξ hξ, hfast⟩⟩
   -- `μ₁ ≠ 0`: for `μ = 0`, `y_0` is increasing, so its slow amplitude `lim y_0` is positive
 
   have hmono := monotone_dsol_zero (ε := ε) hFc
@@ -796,6 +798,11 @@ theorem exists_groundState (hF : Drift F F' δ) (hε : 0 < ε) :
     hmono (mem_Ici.mpr zero_le_one) (mem_Ici.mpr (zero_le_one.trans hx)) hx⟩)
   linarith
 
+
+/-- **Existence of a positive ground state** (existential form of `groundState_sInf`). -/
+theorem exists_groundState (hF : Drift F F' δ) (hε : 0 < ε) :
+    ∃ μ₁, 0 < μ₁ ∧ GroundState F ε δ μ₁ (dsol F ε μ₁).1 (dsol F ε μ₁).2 :=
+  ⟨_, groundState_sInf hF hε⟩
 
 /-- **Proposition 4 for a general drift.** For every drift satisfying `Drift` and `ε > 0` there
 is `μ₁ > 0` such that, with `q₁ = εμ₁`:

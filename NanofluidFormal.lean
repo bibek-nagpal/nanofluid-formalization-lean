@@ -33,3 +33,4 @@ public import NanofluidFormal.StartupSpectral
 public import NanofluidFormal.KummerBasis
 public import NanofluidFormal.StartupEvolution
 public import NanofluidFormal.GroundStateExistence
+public import NanofluidFormal.StartupGrowth

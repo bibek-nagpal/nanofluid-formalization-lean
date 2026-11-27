@@ -89,6 +89,11 @@ there for convenience of exposition rather than necessity.
   - slow-mode tail bounds uniform in `μ` (`exists_groundState`).
 
   Hence Prop. 4 holds unconditionally for every drift satisfying `Drift` (`prop4_general`).
+- **Prop. 4(3), growth, with an exact law.** On truncated domains, the projection on the Dirichlet
+  ground state evolves exactly as `e^{ε(μ-μ_L)t}`, and `μ_L → μ₁`. The paper's "grows like
+  `e^{(q-q₁)t}`" is thus proved for classical solutions (`prop4_growth`, `tendsto_muL`). The
+  hypothesis `q ≠ q_L` turns out to be automatic.
+
 - **Prop. 2(a), Kummer basis.** Kummer's function is constructed as a power series. Its ODE is
   proved, `E` and `O` are shown to form a basis, and the paper's claim about which slow components
   vanish is proved (`kummer_basis`, `kummer_slow`).
