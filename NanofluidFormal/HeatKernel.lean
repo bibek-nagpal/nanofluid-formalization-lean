@@ -752,4 +752,50 @@ theorem abs_heatDir_le_gauss {g : ℝ → ℝ} {a B θ : ℝ} (ha : 0 < a) (hθ0
         mul_le_mul_of_nonneg_left hexp (by positivity)
     _ = A τ * (x / τ) * B * E * (y * exp (-((1 - θ) * a) * y ^ 2)) := by ring
 
+
+/-! ### The Dirichlet solution solves the heat equation -/
+
+/-- `∂_x heatDir g τ x = ∫_{y>0} D_x(τ, x, y) g(y) dy`. -/
+theorem hasDerivAt_heatDir_x {g : ℝ → ℝ} (hg : Continuous g) {M : ℝ}
+    (hM : ∀ y, 0 ≤ y → |g y| ≤ M) {τ : ℝ} (hτ : 0 < τ) (x₀ : ℝ) :
+    HasDerivAt (heatDir g τ) (∫ y in Ioi 0, Dx τ x₀ y * g y) x₀ := by
+  have hs : Ioo (x₀ - 1) (x₀ + 1) ∈ 𝓝 x₀ := Ioo_mem_nhds (by linarith) (by linarith)
+  have hR : ∀ x ∈ Ioo (x₀ - 1) (x₀ + 1), |x| ≤ |x₀| + 1 := fun x hx => by
+    rw [abs_le]; constructor <;> linarith [neg_abs_le x₀, le_abs_self x₀, hx.1, hx.2]
+  have hmem : x₀ ∈ Ioo (x₀ - 1) (x₀ + 1) := ⟨by linarith, by linarith⟩
+  exact hasDerivAt_integral_Ioi (k := fun x y => D τ x y) (k' := fun x y => Dx τ x y)
+    (B := Bnd τ τ (|x₀| + 1)) hs (integrable_Bnd hτ) (fun x => continuous_D _ _)
+    (continuous_Dx _ _) (fun y => (D_bound hτ le_rfl le_rfl (hR x₀ hmem) y).1)
+    (fun x hx y => (D_bound hτ le_rfl le_rfl (hR x hx) y).2.1)
+    (fun x _ y => (hasDerivAt_D_x hτ (hasDerivAt_id x) y).congr_deriv (by simp)) hg hM
+
+/-- `∂_x² heatDir g τ x = ∫_{y>0} D_xx(τ, x, y) g(y) dy`. -/
+theorem hasDerivAt_heatDir_xx {g : ℝ → ℝ} (hg : Continuous g) {M : ℝ}
+    (hM : ∀ y, 0 ≤ y → |g y| ≤ M) {τ : ℝ} (hτ : 0 < τ) (x₀ : ℝ) :
+    HasDerivAt (fun x => ∫ y in Ioi 0, Dx τ x y * g y) (∫ y in Ioi 0, Dxx τ x₀ y * g y) x₀ := by
+  have hs : Ioo (x₀ - 1) (x₀ + 1) ∈ 𝓝 x₀ := Ioo_mem_nhds (by linarith) (by linarith)
+  have hR : ∀ x ∈ Ioo (x₀ - 1) (x₀ + 1), |x| ≤ |x₀| + 1 := fun x hx => by
+    rw [abs_le]; constructor <;> linarith [neg_abs_le x₀, le_abs_self x₀, hx.1, hx.2]
+  have hmem : x₀ ∈ Ioo (x₀ - 1) (x₀ + 1) := ⟨by linarith, by linarith⟩
+  exact hasDerivAt_integral_Ioi (k := fun x y => Dx τ x y) (k' := fun x y => Dxx τ x y)
+    (B := Bnd τ τ (|x₀| + 1)) hs (integrable_Bnd hτ) (fun x => continuous_Dx _ _)
+    (continuous_Dxx _ _) (fun y => (D_bound hτ le_rfl le_rfl (hR x₀ hmem) y).2.1)
+    (fun x hx y => (D_bound hτ le_rfl le_rfl (hR x hx) y).2.2)
+    (fun x _ y => (hasDerivAt_Dx_x hτ (hasDerivAt_id x) y).congr_deriv (by simp)) hg hM
+
+/-- **The heat equation.** `∂_τ heatDir g τ x = ∫_{y>0} D_xx(τ, x, y) g(y) dy = ∂_x² heatDir g τ x`. -/
+theorem hasDerivAt_heatDir_t {g : ℝ → ℝ} (hg : Continuous g) {M : ℝ}
+    (hM : ∀ y, 0 ≤ y → |g y| ≤ M) {τ₀ : ℝ} (hτ₀ : 0 < τ₀) (x : ℝ) :
+    HasDerivAt (fun τ => heatDir g τ x) (∫ y in Ioi 0, Dxx τ₀ x y * g y) τ₀ := by
+  have hs : Ioo (τ₀ / 2) (2 * τ₀) ∈ 𝓝 τ₀ := Ioo_mem_nhds (by linarith) (by linarith)
+  have hmem : τ₀ ∈ Ioo (τ₀ / 2) (2 * τ₀) := ⟨by linarith, by linarith⟩
+  have ha : 0 < τ₀ / 2 := by positivity
+  exact hasDerivAt_integral_Ioi (k := fun τ y => D τ x y) (k' := fun τ y => Dxx τ x y)
+    (B := Bnd (τ₀ / 2) (2 * τ₀) |x|) hs (integrable_Bnd (by positivity))
+    (fun τ => continuous_D _ _) (continuous_Dxx _ _)
+    (fun y => (D_bound ha hmem.1.le hmem.2.le le_rfl y).1)
+    (fun τ hτ y => (D_bound ha hτ.1.le hτ.2.le le_rfl y).2.2)
+    (fun τ hτ y => (hasDerivAt_D_comp (hasDerivAt_id τ) (hasDerivAt_const τ x)
+      (ha.trans hτ.1) y).congr_deriv (by simp)) hg hM
+
 end Nanofluid.Heat

@@ -252,3 +252,9 @@ open Nanofluid
 #print axioms Explicit.startup_gauss
 #print axioms Explicit.startup_L2
 #print axioms Explicit.startup_L2_lower
+#print axioms Heat.hasDerivAt_heatDir_x
+#print axioms Heat.hasDerivAt_heatDir_xx
+#print axioms Heat.hasDerivAt_heatDir_t
+-- Remark 2, constant drift (StartupConstant)
+#print axioms ConstantDrift.constant_exists
+#print axioms ConstantDrift.constant_rate

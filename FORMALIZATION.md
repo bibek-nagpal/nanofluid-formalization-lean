@@ -412,6 +412,20 @@ exact asymptotic profile is identified. The solution is constructed explicitly r
 semigroup theory. Not proved: uniqueness of the start-up solution. The paper's semigroup solution
 is unique in `L²_ρ`; the formal results concern the constructed solution.
 
+### Remark 2 (constant drift): `StartupConstant.lean`
+For `H_t = H'' + bH' + qH` the substitution `H = e^{-bξ/2}e^{-(b²/4-q)t}v` gives the heat equation
+on the half-line with the same Dirichlet condition. With `s = √(b²/4 - q)`, the fast mode is
+`H_f = e^{-(b/2+s)ξ}`.
+- `Heat.hasDerivAt_heatDir_x`, `_xx`, `_t`: `heatDir g` is a classical solution of `v_τ = v_xx`.
+- `constant_exists`: for `q ≤ b²/4`, `H = H_f + e^{-bξ/2}e^{-s²t} heatDir g` with `g = -e^{-sy}` is a
+  classical solution of the start-up problem for `t > 0`. It has `H(t, 0) = 1` and `H(t, ξ) → 0` as
+  `t → 0⁺` for every `ξ > 0`.
+- `constant_rate` (**Remark 2**): for `q < b²/4`,
+  `|H(t, ξ) - H_f(ξ)| ≤ C ξ e^{-bξ/2} e^{-(b²/4-q)t}` for `t ≥ 1`. So the cold start-up converges
+  exponentially to the fast mode. The sign of `b` is not needed. Not formalized: the statement for
+  `q > b²/4` that no stationary solution is exponentially stable, which concerns the continuous
+  spectrum.
+
 ### Proposition 2(a), Kummer basis for `F = ξ`: `KummerBasis.lean`
 - `kummer a b z = Σ (a)_n/((b)_n n!) zⁿ` for `b > 0`. It is entire (`kc_entire`, ratio test), and the
   series can be differentiated termwise (`hasDerivAt_psum`, via `hasDerivAt_tsum_of_isPreconnected`).

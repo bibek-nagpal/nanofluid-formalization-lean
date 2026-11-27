@@ -67,6 +67,7 @@ and figures are the original research materials).
 - `NanofluidFormal/StartupGrowth.lean` — Prop. 4(3): truncated ground state, growth for q > q₁.
 - `NanofluidFormal/HeatKernel.lean` — heat kernel, Dirichlet problem on the half-line (general).
 - `NanofluidFormal/StartupExplicit.lean` — Prop. 4 on the half-line for F = ξ: existence, rate, growth.
+- `NanofluidFormal/StartupConstant.lean` — Remark 2 (constant drift): start-up converges to the fast mode.
 - `Challenge.lean`, `Solution.lean`, `comparator.json`, `formalization.yaml` — Palomar registration files.
 - `README.md`, `RELEASE.md`, `AI_DISCLOSURE.md`, `LICENSE` (Apache-2.0), `release/` — release material.
 - `Upstream/` — Mathlib-style contribution candidates (separate Lake library `Upstream`):
