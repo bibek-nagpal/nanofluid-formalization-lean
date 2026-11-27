@@ -6,3 +6,4 @@ Authors: Bibek Nagpal
 module
 
 public import Upstream.Mathlib.Analysis.ODE.GlobalExistence
+public import Upstream.Mathlib.Analysis.ODE.Sturm
