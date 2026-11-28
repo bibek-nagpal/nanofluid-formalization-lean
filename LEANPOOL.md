@@ -44,7 +44,7 @@ Declaration names are unchanged. Afterwards, these edits were made by hand:
 | Proof bodies ≤ 200 code lines | met (largest 196) |
 | Exact 4-line copyright header in every content file | met |
 | `lake exe runLinter LeanPool` (Mathlib linters, 703 declarations, 15 linters) | passed, after adding 4 missing docstrings |
-| `lake exe lint-style LeanPool` | crashed locally while loading the Lake workspace (a Windows tool issue, not a lint finding); runs in this branch's CI |
+| `lake exe lint-style LeanPool` | **passed in this branch's GitHub CI** (it crashed locally on Windows while loading the Lake workspace, a tool issue) |
 | `python -m lean_pool.validation_cache lint/quality` | not run (Lean Pool repository tools; run inside a fork, step 5 below) |
 
 ## Making the Lean Pool content PR (not done; needs the maintainer's go-ahead)
