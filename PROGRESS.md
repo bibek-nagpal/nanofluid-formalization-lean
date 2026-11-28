@@ -157,6 +157,23 @@ Consolidation for release. This is the end of the exploratory phase.
   Lean Pool (`scripts/make_leanpool_tree.py`). Mathlib is not pursued, by the maintainer's
   decision.
 
+## Final audit results (2026-11-28, commit `5a18580` and later)
+
+The same tree is on the standalone branch `lean-standalone`.
+
+| Check | Result |
+|---|---|
+| `lake build NanofluidFormal Upstream Challenge Solution` | success (5987 jobs). No warnings except the seven intentional `sorry`s in `Challenge.lean` |
+| Forbidden tokens (`sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `set_option`) in `NanofluidFormal/`, `Upstream/`, `Solution.lean` and the root files | none |
+| `lake env lean scripts/Audit.lean` | 250 declarations; every one depends only on `propext`, `Classical.choice`, `Quot.sound` |
+| `lake env leanchecker --fresh Solution` (kernel replay of `Solution` and its whole import closure, including Mathlib) | passed (exit 0, 11 min 45 s) |
+| NanoDa (`leanexport Solution` piped into `nanoda_bin`; permitted axioms the three standard ones; Nat/String kernel extensions on) | **not completed locally.** The export of `Solution`'s import closure, which is all of the Mathlib it uses, needs more than this machine's 8 GB of RAM. After about 40 minutes `leanexport` had committed 5.4 GB and the process was thrashing, so it was stopped. NanoDa is run by Palomar's intake on every submission |
+| Challenge versus Solution: statements and definitions textually identical (the Comparator condition, checked by script) | all 7 theorems and 6 definitions identical |
+| Proof bodies ≤ 200 code lines (Lean Pool heuristic) | largest 195 (`Zc_locally_const`) |
+
+Not run locally: Palomar's Comparator pipeline (it runs on Palomar's CI after publication), and
+the Mathlib linters that Lean Pool's CI runs on the generated tree.
+
 ## Next steps
 1. External, each needing the maintainer's approval (`RELEASE.md`):
    - publish the standalone repository;

@@ -52,7 +52,7 @@ To publish it (maintainer's approval needed):
 | `comparator.json`: only the keys `challenge_module`, `solution_module`, `theorem_names`, `permitted_axioms` (+ optional `definition_names`) | met |
 | `permitted_axioms` ⊆ {`propext`, `Quot.sound`, `Classical.choice`} | met |
 | Solution theorems depend on no `sorryAx`, `Lean.ofReduceBool` or custom axiom | met (`scripts/Audit.lean`, `Solution` section) |
-| Lean kernel and NanoDa accept the exported proofs | checked locally with the toolchain's `leanchecker` and `nanoda_bin`; see `PROGRESS.md`, "Final audit" |
+| Lean kernel and NanoDa accept the exported proofs | Lean kernel: `leanchecker --fresh Solution` passed locally. NanoDa: not completed locally (the Mathlib export exceeds 8 GB RAM); Palomar's intake runs it |
 | `formalization.yaml` v0.4: name, description, human authors and maintainers, SPDX licence, classification, automation, review status, sources | met. `review.status: agent-reviewed`, `automation.methods: agent`; source relationship `formalizes` |
 | Informal account of every compared theorem, with mismatches, extra assumptions and scope limits | the `Challenge.lean` docstrings, `FORMALIZATION.md` (Faithfulness, Limitations) |
 | Research-interest floor | a research paper's results on half-line boundary-value problems, Sturm–Liouville spectra and a parabolic start-up problem; see `CONTRIBUTIONS.md` |

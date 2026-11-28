@@ -38,8 +38,9 @@ conclusions; `CONTRIBUTIONS.md` lists them. What is not formalized, and why, is 
   `Solution.lean` by Palomar's Comparator.
 - Every headline theorem depends only on `propext`, `Classical.choice` and `Quot.sound`
   (`scripts/Audit.lean`).
-- The build has no warnings. The environment replays in `leanchecker` and in the independent NanoDa
-  kernel; see `PROGRESS.md`, "Final audit".
+- The build has no warnings, and the environment replays in `leanchecker`. The independent
+  NanoDa kernel could not be run locally (insufficient RAM); Palomar runs it at submission.
+  See `PROGRESS.md`, "Final audit results".
 - The Lean code was written by an AI agent (Claude Code, Anthropic) under the direction of the
   author. The kernel certifies the proofs. Whether each statement says what the paper says was
   checked by the agent, not yet by an independent human reviewer. See `AI_DISCLOSURE.md` and the
