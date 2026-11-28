@@ -9,16 +9,19 @@ Requirements were re-read on 2026-11-28 from these sources:
 - **Mathlib:** the contribution pages;
 - **Reservoir:** the inclusion criteria.
 
-**Nothing has been pushed, published or submitted.** Every external step below needs the
-maintainer's explicit approval.
+**Status (2026-11-28).** The repository is public at
+https://github.com/bibek-nagpal/nanofluid-formalization-lean (branch `main`). Its CI and the
+Palomar preflight pass there. The Lean Pool compatibility build is on branch
+`leanpool-v4.35.0-rc3`. Nothing has been submitted to Palomar, Lean Pool or any other registry;
+each submission needs the maintainer's explicit approval.
 
 ## Decision on targets
 
 | Target | Decision | Reason |
 |---|---|---|
-| Standalone GitHub repository | **prepared** (local branch `lean-standalone`, see below) | required by Palomar and Reservoir; the citable home of the formalization |
-| Palomar | **prepared**; submission needs a public repository | mechanical intake; AI-produced formalizations are accepted when declared |
-| Lean Pool | **prepared** (content tree generator, card); submission needs a public source URL and the pool's Mathlib pin | mechanical content PR; `provenance: AI` is accepted |
+| Standalone GitHub repository | **published**: `bibek-nagpal/nanofluid-formalization-lean`, branch `main` | required by Palomar and Reservoir; the citable home of the formalization |
+| Palomar | **ready**: the preflight with Palomar's own pipeline passed on the published commit | mechanical intake; AI-produced formalizations are accepted when declared |
+| Lean Pool | **ready** on branch `leanpool-v4.35.0-rc3` (Lean Pool's pin `v4.35.0-rc3`, its lake options and linters) | mechanical content PR; `provenance: AI` is accepted |
 | Reservoir | automatic once the public repository has ≥ 2 stars | no submission step |
 | Mathlib | **not pursued** (maintainer's decision, 2026-11-28) | Mathlib's AI policy requires the PR author to write PR text and Zulip posts in their own words, discuss on Zulip, and justify every design decision without AI. The maintainer will not do this manual work. The `Upstream/` files stay here as part of the project |
 
@@ -28,9 +31,9 @@ This directory is self-contained. `git subtree split --prefix=formalization` pro
 branch `lean-standalone` of the monorepo. Its root is this directory, and its history is the
 history of this directory.
 
-To publish it (maintainer's approval needed):
-1. create an empty public repository, e.g. `NanofluidFormal`;
-2. `git push <remote> lean-standalone:main`.
+Published on 2026-11-28 as `main` of https://github.com/bibek-nagpal/nanofluid-formalization-lean.
+The companion research repository (paper, code, data) is
+https://github.com/bibek-nagpal/nanofluid-boundary-layer-analysis.
 
 | Requirement | Status |
 |---|---|
@@ -58,15 +61,21 @@ To publish it (maintainer's approval needed):
 | Research-interest floor | a research paper's results on half-line boundary-value problems, Sturm–Liouville spectra and a parabolic start-up problem; see `CONTRIBUTIONS.md` |
 | Submitter is a responsible author or maintainer | the maintainer (Bibek Nagpal) |
 
-Remaining steps, all external and needing approval:
-1. Publish the standalone repository (§1) and record the commit SHA.
-2. Run Palomar's mandatory preflight workflow, `PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml`,
-   at that commit with `mode: full`. Pin `uses:` and `pipeline_commit` to the same full SHA and
-   pass `execution_profile: palomar-standard-v1`. The pipeline SHA must be read from the
-   PalomarSubmission repository at that time. Submit only after `status: pass`.
-3. Submit at `submit.palomar-registry.org` with `owner/name`, the commit SHA,
-   `comparator_config_path: comparator.json` and the authorization relationship (maintainer).
-   Registration (`POST /register`) is permanent and is the maintainer's decision.
+**Preflight.** `.github/workflows/palomar-preflight.yml` calls
+`PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml`, pinned with `pipeline_commit`
+to the same full commit `952cc3697b3f335c6cc0c21932e55ee92921dd35`, with `mode: full` and
+`execution_profile: palomar-standard-v1`. The pipeline covers repository structure, metadata,
+Comparator, the Lean kernel and NanoDa. It ran on every push to `main`; it passed on 2026-11-28
+(run 46164124761, including "Fail the run when verification did not pass": success).
+
+Remaining step (external; needs approval): submit at `submit.palomar-registry.org` with:
+- repository `bibek-nagpal/nanofluid-formalization-lean`;
+- the 40-character SHA of the `main` commit whose preflight passed;
+- `comparator_config_path: comparator.json`;
+- authorization relationship: responsible author or maintainer.
+
+Registration is permanent. Palomar's agent-submission rules (`llms.txt`) require that the
+maintainer confirm before an agent drives the `gh` intake.
 
 A published paper or arXiv identifier is **not** required by Palomar; `sources` may cite the
 manuscript in preparation.
@@ -83,8 +92,8 @@ manuscript in preparation.
 | Build with no warnings | met (`PROGRESS.md`, "Final audit") |
 | Content layout `LeanPool/<Project>/`, entry module, generated `Imports.lean` | generated by `python scripts/make_leanpool_tree.py` into `release/leanpool/` |
 | Card for `LeanPool/projects.yml` | `release/leanpool-card.yml` (`provenance: AI`, `status: verified`) |
-| Card source has `arxiv`, `doi` or `url` | **open**: needs the public repository URL or a paper identifier |
-| Builds against the pool's pinned Mathlib | **open**: on 2026-11-28 the pool pinned `leanprover/lean4:v4.35.0-rc3`, older than this project's `v4.36.0`. Submit after the pool bumps to `v4.36.0` or later, then rebuild the generated tree at the pool's pin |
+| Card source has `arxiv`, `doi` or `url` | met (`url`: the public repository) |
+| Builds against the pool's pinned Mathlib (`v4.35.0-rc3`) with its lake options and standard linter set | branch `leanpool-v4.35.0-rc3`; see `LEANPOOL.md` there |
 
 The Mathlib linters (`runLinter`, `lint-style`) that Lean Pool's CI runs have not been run on the
 generated tree.

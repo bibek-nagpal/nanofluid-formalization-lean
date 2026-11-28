@@ -40,7 +40,8 @@ conclusions; `CONTRIBUTIONS.md` lists them. What is not formalized, and why, is 
 - Every headline theorem depends only on `propext`, `Classical.choice` and `Quot.sound`
   (`scripts/Audit.lean`).
 - The build has no warnings, and the environment replays in `leanchecker`. The independent
-  NanoDa kernel could not be run locally (insufficient RAM); Palomar runs it at submission.
+  NanoDa kernel could not be run locally (insufficient RAM). Palomar's preflight pipeline, which
+  according to Palomar's documentation includes NanoDa, passed on this repository.
   See `PROGRESS.md`, "Final audit results".
 - The Lean code was written by an AI agent (Claude Code, Anthropic) under the direction of the
   author. The kernel certifies the proofs. Whether each statement says what the paper says was
