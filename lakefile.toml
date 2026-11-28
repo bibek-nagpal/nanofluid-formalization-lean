@@ -1,25 +1,21 @@
-name = "NanofluidFormal"
-version = "0.1.0"
-defaultTargets = ["NanofluidFormal"]
+# Lean Pool compatibility build: mirrors Vilin97/lean-pool's lakefile (toolchain, Mathlib pin,
+# requiresModuleSystem, [leanOptions] including the Mathlib standard linter set), checked
+# 2026-11-28. The verified primary project is on branch `main` (Lean v4.36.0).
+name = "nanofluid_leanpool"
+version = "1.0.0"
+defaultTargets = ["LeanPool"]
+requiresModuleSystem = true
 
 [leanOptions]
 pp.unicode.fun = true
-autoImplicit = false
 relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
 
 [[require]]
 name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.36.0"
+scope = "leanprover-community"
+rev = "v4.35.0-rc3"
 
 [[lean_lib]]
-name = "NanofluidFormal"
-
-[[lean_lib]]
-name = "Upstream"
-
-[[lean_lib]]
-name = "Challenge"
-
-[[lean_lib]]
-name = "Solution"
+name = "LeanPool"

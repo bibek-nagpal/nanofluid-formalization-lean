@@ -1,4 +1,4 @@
-name: Lean Action CI
+name: Lean Action CI (Lean Pool compatibility)
 
 on:
   push:
@@ -15,14 +15,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
-          build-args: "NanofluidFormal Upstream Challenge Solution"
-      - name: Forbidden tokens
+          build-args: "LeanPool"
+      - name: No warnings (Lean Pool rejects any warning)
         run: |
-          ! grep -rnE '\bsorry\b|\badmit\b|^\s*axiom |native_decide|implemented_by|^\s*set_option' \
-            NanofluidFormal Upstream Solution.lean NanofluidFormal.lean Upstream.lean
+          lake build LeanPool 2>&1 | tee build.log
+          ! grep -E "(^|: )warning:" build.log
+      - name: Forbidden tokens (Lean Pool code-quality rules)
+        run: |
+          ! grep -rnE '\bsorry\b|\badmit\b|^\s*axiom |native_decide|implemented_by|^\s*set_option|nolint|#eval|#check|#print' \
+            LeanPool LeanPool.lean
       - name: Axiom audit
         run: |
-          lake env lean scripts/Audit.lean > audit.txt
+          lake env lean scripts/AuditLeanPool.lean > audit.txt
           ! grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]|does not depend on any axioms" audit.txt | grep -q .
       - name: Kernel replay
-        run: lake env leanchecker --fresh NanofluidFormal
+        run: lake env leanchecker --fresh LeanPool

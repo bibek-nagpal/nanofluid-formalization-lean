@@ -1,5 +1,9 @@
 # NanofluidFormal
 
+> **Branch `leanpool-v4.35.0-rc3`:** the Lean Pool compatibility build of this formalization
+> (Lean `v4.35.0-rc3`, `LeanPool/` layout). See `LEANPOOL.md`. The verified primary version is on
+> branch `main`. In this branch, the module paths in the tables below read `LeanPool.NanofluidFormal.*`.
+
 A Lean 4 / Mathlib formalization of the mathematical results of the paper *Reliability of
 particle-shape rankings in nanofluid boundary-layer models: conductivity sensitivity, internal
 heating and far-field consistency* (B. Nagpal). The paper, its numerical code and computed data are in the
@@ -49,15 +53,13 @@ conclusions; `CONTRIBUTIONS.md` lists them. What is not formalized, and why, is 
 
 ## Build
 
-Requires [elan](https://github.com/leanprover/elan). The toolchain (Lean `v4.36.0`) and Mathlib
-(`v4.36.0`) are pinned in `lean-toolchain` and `lake-manifest.json`.
+Requires [elan](https://github.com/leanprover/elan). On this branch the toolchain (Lean `v4.35.0-rc3`) and
+Mathlib (`v4.35.0-rc3`) are pinned in `lean-toolchain` and `lake-manifest.json`.
 
 ```
-lake exe cache get                          # prebuilt Mathlib
-lake build                                  # the library NanofluidFormal (default target)
-lake build Upstream Challenge Solution      # ODE library, Palomar statement and solution files
-lake env lean scripts/Audit.lean            # axioms of every headline theorem
-lake env leanchecker --fresh NanofluidFormal  # kernel replay
+lake exe cache get                     # prebuilt Mathlib v4.35.0-rc3
+lake build                             # the library LeanPool (default target)
+lake env lean scripts/AuditLeanPool.lean  # axioms of every headline theorem
 ```
 
 On machines with less than 16 GB RAM, a parallel build can stop with "failed to read file …";
