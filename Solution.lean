@@ -119,6 +119,34 @@ theorem ground_state_comparison (hF : IsDrift F F' δ) (hε : 0 < ε) {μ₁ : �
     refine setIntegral_congr_fun measurableSet_Ioi fun ξ hξ => ?_
     simp only [weight_eq (mem_Ioi.mp hξ).le]
 
+/-- The zeros of `y` in `(0, ∞)`. -/
+def zeros (y : ℝ → ℝ) : Set ℝ := {t | 0 < t ∧ y t = 0}
+
+/-- **Proposition 4, the spectrum, for a general drift.** The Dirichlet eigenvalues `q = εμ` in
+`L²_ρ` form an unbounded increasing sequence without finite accumulation points: there is a least
+eigenvalue `μ₁ > 0` with a positive eigenfunction, only finitely many eigenvalues lie below any
+bound, eigenvalues exist above any bound, every eigenvalue is simple, and the number of zeros in
+`(0, ∞)` of the eigenfunctions increases strictly with the eigenvalue. (The paper derives this
+from a compact embedding for the operator `T`; here it is stated directly for the ODE.) -/
+theorem spectrum (hF : IsDrift F F' δ) (hε : 0 < ε) :
+    ∃ μ₁, 0 < μ₁ ∧ (∃ φ φ', IsEigen F ε μ₁ φ φ' ∧ ∀ ξ, 0 < ξ → 0 < φ ξ) ∧
+      (∀ μ, (∃ φ φ', IsEigen F ε μ φ φ') → μ₁ ≤ μ) ∧
+      (∀ M, {μ | μ ≤ M ∧ ∃ φ φ', IsEigen F ε μ φ φ'}.Finite) ∧
+      (∀ M, ∃ μ, M ≤ μ ∧ ∃ φ φ', IsEigen F ε μ φ φ') ∧
+      (∀ μ φ φ' ψ ψ', IsEigen F ε μ φ φ' → IsEigen F ε μ ψ ψ' →
+        ∃ c, ∀ t ∈ Ici (0:ℝ), ψ t = c * φ t) ∧
+      (∀ μ μ' φ φ' ψ ψ', μ < μ' → IsEigen F ε μ φ φ' → IsEigen F ε μ' ψ ψ' →
+        (zeros φ).ncard < (zeros ψ).ncard) := by
+  obtain ⟨μ₁, h0, ⟨φ, φ', he, hpos⟩, hmin, hfin, -, hunb, hsimple, hzeros⟩ :=
+    Spectrum.prop4_spectrum hF.drift hε
+  refine ⟨μ₁, h0, ⟨φ, φ', isEigen_iff.mpr he, hpos⟩, fun μ ⟨ψ, ψ', h⟩ => hmin μ
+    ⟨ψ, ψ', isEigen_iff.mp h⟩, fun M => ?_, fun M => ?_,
+    fun μ φ φ' ψ ψ' h1 h2 => hsimple μ φ φ' ψ ψ' (isEigen_iff.mp h1) (isEigen_iff.mp h2),
+    fun μ μ' φ φ' ψ ψ' h h1 h2 => hzeros μ μ' φ φ' ψ ψ' h (isEigen_iff.mp h1) (isEigen_iff.mp h2)⟩
+  · simpa only [isEigen_iff] using hfin M
+  · obtain ⟨μ, hμ, ψ, ψ', h⟩ := hunb M
+    exact ⟨μ, hμ, ψ, ψ', isEigen_iff.mpr h⟩
+
 theorem exact_selected {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ : 0 ≤ μ) :
     ((∃ H H' : ℝ → ℝ, IsSol (fun ξ => ξ) (c / D) μ H H' ∧ H 0 = 1 ∧
       (H =o[atTop] fun ξ => ξ ^ (-μ))) ↔ ∀ k : ℕ, μ ≠ 2 * (k + 1)) ∧

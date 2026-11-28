@@ -76,7 +76,7 @@ lemma Drift.nonneg_of_nonneg (hf : Drift f) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ f x
   hf.nonneg.trans (hf.mono hx)
 
 lemma Drift.Φ_nonneg (hf : Drift f) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ Φ f x :=
-  intervalIntegral.integral_nonneg hx fun t ht => hf.nonneg_of_nonneg ht.1
+  intervalIntegral.integral_nonneg hx fun _ ht => hf.nonneg_of_nonneg ht.1
 
 /-- `Φ(x) ≤ x f(x)` for `x ≥ 0` (monotonicity of `f`; this is `u ≤ s u_s` in the paper). -/
 lemma Drift.Φ_le (hf : Drift f) {x : ℝ} (hx : 0 ≤ x) : Φ f x ≤ x * f x := by
@@ -138,7 +138,7 @@ lemma Drift.integrableOn_exp (hf : Drift f) {ε : ℝ} (hε : 0 < ε) :
     exact hf.exp_le hε hx₀.le (le_of_lt hx)
 
 /-- `t e^{-εt} ≤ (2/ε) e^{-εt/2}` for `t ≥ 0`. -/
-lemma mul_exp_neg_le {ε t : ℝ} (hε : 0 < ε) (ht : 0 ≤ t) :
+lemma mul_exp_neg_le {ε t : ℝ} (hε : 0 < ε) :
     t * exp (-(ε * t)) ≤ 2 / ε * exp (-(ε / 2 * t)) := by
   have h1 : exp (-(ε / 2 * t)) = exp (ε / 2 * t) * exp (-(ε * t)) := by
     rw [← exp_add]; ring_nf
@@ -160,7 +160,7 @@ lemma Drift.integrableOn_Φ_exp (hf : Drift f) {ε : ℝ} (hε : 0 < ε) :
   · refine ae_restrict_of_forall_mem measurableSet_Ioi fun x hx => ?_
     have hΦ := hf.Φ_nonneg (le_of_lt hx)
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hΦ (exp_pos _).le)]
-    exact mul_exp_neg_le hε hΦ
+    exact mul_exp_neg_le hε
 
 lemma Drift.I_pos (hf : Drift f) {ε : ℝ} (hε : 0 < ε) : 0 < I f ε := by
   unfold I
@@ -210,7 +210,7 @@ theorem Drift.hasDerivAt_I (hf : Drift f) {ε₀ : ℝ} (hε₀ : 0 < ε₀) :
     (hf.integrableOn_Φ_exp (half_pos hε₀))
     (ae_restrict_of_forall_mem measurableSet_Ioi fun x _ ε _ => by
       have := (((hasDerivAt_id ε).mul_const (Φ f x)).fun_neg).exp
-      convert this using 1 <;> simp only [id] <;> ring)
+      convert this using 1 <;> simp only [id]; ring)
   have h2 := key.2
   unfold I J
   rw [MeasureTheory.integral_neg] at h2
@@ -247,7 +247,7 @@ theorem Drift.eps_J_lt_I (hf : Drift f) {ε : ℝ} (hε : 0 < ε) : ε * J f ε 
         (exp (-(ε * Φ f x)) - ε * (Φ f x * exp (-(ε * Φ f x))) - g x) x := by
       intro x _
       have := (hasDerivAt_id x).fun_mul (((hf.hasDerivAt_Φ x).const_mul ε).fun_neg.exp)
-      convert this using 1 <;> simp only [hg, id] <;> ring
+      convert this using 1 <;> simp only [hg, id]; ring
     have hcont : Continuous fun x =>
         exp (-(ε * Φ f x)) - ε * (Φ f x * exp (-(ε * Φ f x))) - g x := by
       have hE : Continuous fun x => exp (-(ε * Φ f x)) :=

@@ -1,7 +1,7 @@
 # Lean 4 formalization of *Reliability of particle-shape rankings in nanofluid boundary-layer models*
 
 This directory contains a machine-checked formalization (Lean 4 + Mathlib) of the main
-theorems of `../paper/main.tex`. All proofs are complete: no `sorry`, `admit` or added axioms.
+theorems of the paper (`paper/main.tex` in the companion repository `nanofluid-model-reliability`). All proofs are complete: no `sorry`, `admit` or added axioms.
 Every headline theorem depends only on Lean's three standard axioms (`propext`,
 `Classical.choice`, `Quot.sound`), as `scripts/Audit.lean` checks.
 
@@ -549,7 +549,7 @@ of Section 4 and Obs. 4 agree with `results/data/symbolic_*.txt`.
 | Numerical tables and benchmarks | out of scope | computations, not theorems |
 
 ## Manuscript audit (2026-11-28)
-Every numbered statement of `../paper/main.tex` was checked against its formal counterpart.
+Every numbered statement of the paper (`paper/main.tex`, companion repository) was checked against its formal counterpart.
 "Formalized" means proved in Lean with only the standard axioms (`scripts/Audit.lean`), with no
 `sorry`, `admit`, added axioms or `native_decide`. The hypotheses differ from the paper only as
 the Faithfulness table states.

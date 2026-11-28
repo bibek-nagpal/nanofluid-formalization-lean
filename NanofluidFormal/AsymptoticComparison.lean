@@ -259,6 +259,6 @@ theorem asym_comparison {c h₀ k y y' : ℝ → ℝ} {ξ₀ : ℝ}
         refine this.congr_left fun x => ?_
         ring)
     have h2 := this.neg_left.neg_right
-    refine h2.congr (fun x => ?_) (fun x => ?_) <;> simp [neg_div] <;> ring
+    refine h2.congr (fun x => ?_) (fun x => ?_) <;> simp [neg_div]; ring
 
 end Nanofluid.Asymptotic

@@ -61,7 +61,7 @@ lemma decay_forced {Z Z' a a' f : ℝ → ℝ} {X C : ℝ} (hX : 0 < X) (hC : 0 
     intro x hx
     have := hmono (mem_Ici.mpr le_rfl) hx (mem_Ici.mp hx)
     simp only [hA, intervalIntegral.integral_same] at this
-    exact exp_le_exp.mpr (by simp only [hN, hA]; linarith)
+    exact exp_le_exp.mpr (by simp only [hA]; linarith)
   -- `W = N Z` and the majorant `Φ = 2 C N/(x² a)`
   set W : ℝ → ℝ := fun x => N x * Z x with hW
   have hWd : ∀ x ∈ Ici X, HasDerivAt W (N x * f x) x := fun x hx => by
@@ -191,7 +191,51 @@ lemma tendsto_zero_of_diff_ineq {u u' : ℝ → ℝ} {X μ₀ B : ℝ} (hX : 0 <
   · filter_upwards [eventually_ge_atTop X] with x hx using hu0 x hx
   · filter_upwards [eventually_ge_atTop X] with x hx using hbound x hx
 
-set_option maxHeartbeats 1600000 in
+/-- Pointwise bounds on the coefficients `a = εF - q/(εF)`, `a'` and `b` of the first-order
+equation for `Z = H' + (q/(εF))H` (Proposition 2(a)). -/
+private lemma flat_coeff_bounds {ε q x Fx F'x : ℝ} (hε : 0 < ε) (hq : 0 < q) (hx0 : 0 < x)
+    (h1 : x / 2 < Fx) (h3 : 1 / 2 < F'x) (h4 : F'x < 2)
+    (g1 : 8 * q / ε ^ 2 ≤ x ^ 2) (g3 : 4 / ε ≤ x) :
+    ε * x / 4 ≤ ε * Fx - q / (ε * Fx) ∧
+      ε * F'x + q * (ε * F'x) / (ε * Fx) ^ 2 ≤ 3 * ε ∧ 1 ≤ ε * Fx - q / (ε * Fx) ∧
+      0 ≤ q ^ 2 / (ε ^ 2 * Fx ^ 2) + q * F'x / (ε * Fx ^ 2) ∧
+      q ^ 2 / (ε ^ 2 * Fx ^ 2) + q * F'x / (ε * Fx ^ 2) ≤
+        4 * q ^ 2 / ε ^ 2 / x ^ 2 + 8 * q / ε / x ^ 2 := by
+  have hF0 : 0 < Fx := by linarith
+  have hF'0 : 0 < F'x := by linarith
+  -- `q/(εF) ≤ 2q/(εx) ≤ εx/4`
+  have hqF : q / (ε * Fx) ≤ 2 * q / (ε * x) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_pos (mul_pos hq hε) (by linarith : 0 < 2 * Fx - x)]
+  have hqx : 2 * q / (ε * x) ≤ ε * x / 4 := by
+    rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    have := (div_le_iff₀ (by positivity : (0:ℝ) < ε ^ 2)).mp g1
+    nlinarith
+  have ha1 : ε * x / 4 ≤ ε * Fx - q / (ε * Fx) := by nlinarith
+  refine ⟨ha1, ?_, ?_, by positivity, ?_⟩
+  · -- `a' ≤ 2ε + 8q/(εx²) ≤ 3ε`
+    have hF2 : (x / 2) ^ 2 ≤ Fx ^ 2 := by nlinarith
+    have e : q * (ε * F'x) / (ε * Fx) ^ 2 = q * F'x / (ε * Fx ^ 2) := by
+      field_simp
+    rw [e]
+    have hb1 : q * F'x / (ε * Fx ^ 2) ≤ ε := by
+      rw [div_le_iff₀ (by positivity)]
+      have := (div_le_iff₀ (by positivity : (0:ℝ) < ε ^ 2)).mp g1
+      nlinarith
+    nlinarith
+  · have := (div_le_iff₀ hε).mp g3; nlinarith
+  · have hF2 : x ^ 2 / 4 ≤ Fx ^ 2 := by nlinarith
+    have hb1 : q ^ 2 / (ε ^ 2 * Fx ^ 2) ≤ 4 * q ^ 2 / ε ^ 2 / x ^ 2 := by
+      rw [div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+      have hF2' : x ^ 2 ≤ 4 * Fx ^ 2 := by linarith
+      nlinarith [mul_le_mul_of_nonneg_left hF2' (by positivity : (0:ℝ) ≤ q ^ 2 * ε ^ 2)]
+    have hb2 : q * F'x / (ε * Fx ^ 2) ≤ 8 * q / ε / x ^ 2 := by
+      rw [div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+      have hF2' : x ^ 2 ≤ 4 * Fx ^ 2 := by linarith
+      nlinarith [mul_le_mul_of_nonneg_left hF2' (by positivity : (0:ℝ) ≤ q * ε),
+        mul_le_mul_of_nonneg_right h4.le (by positivity : (0:ℝ) ≤ q * ε * x ^ 2)]
+    exact add_le_add hb1 hb2
+
 /-- **Proposition 2(a), decay.** If `F/ξ → 1`, `F' → 1` and `ε, q > 0`, every solution of the flat
 equation `H'' + εF H' + qH = 0` tends to zero. (The paper's exponential approach
 `|r| + |r'| ≤ Ke^{-cξ}` is not needed for this conclusion.) -/
@@ -287,49 +331,15 @@ theorem prop2a_tendsto {F F' H H' H'' : ℝ → ℝ} {ε q : ℝ} (hε : 0 < ε)
   have habnd : ∀ x ∈ Ici X, ε * x / 4 ≤ a x ∧ a' x ≤ 3 * ε ∧ 1 ≤ a x ∧
       |b x * H x| ≤ M * (4 * q ^ 2 / ε ^ 2 + 8 * q / ε) / x ^ 2 := by
     intro x hx
-    obtain ⟨h1, h2, h3, h4⟩ := hpt x hx
-    obtain ⟨g1, g2, g3⟩ := hbig x hx
-    have hx0 : 0 < x := hin x hx
-    have hF0 : 0 < F x := hFpos x hx
-    -- `q/(εF) ≤ 2q/(εx) ≤ εx/4`
-    have hqF : q / (ε * F x) ≤ 2 * q / (ε * x) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      nlinarith [mul_pos (mul_pos hq hε) (by linarith : 0 < 2 * F x - x)]
-    have hqx : 2 * q / (ε * x) ≤ ε * x / 4 := by
-      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-      have := (div_le_iff₀ (by positivity : (0:ℝ) < ε ^ 2)).mp g1
-      nlinarith
-    have ha1 : ε * x / 4 ≤ a x := by simp only [ha]; nlinarith
-    refine ⟨ha1, ?_, ?_, ?_⟩
-    · -- `a' ≤ 2ε + 8q/(εx²) ≤ 3ε`
-      have hF2 : (x / 2) ^ 2 ≤ F x ^ 2 := by nlinarith
-      have e : q * (ε * F' x) / (ε * F x) ^ 2 = q * F' x / (ε * F x ^ 2) := by
-        field_simp
-      simp only [ha']
-      rw [e]
-      have hb1 : q * F' x / (ε * F x ^ 2) ≤ ε := by
-        rw [div_le_iff₀ (by positivity)]
-        have := (div_le_iff₀ (by positivity : (0:ℝ) < ε ^ 2)).mp g1
-        nlinarith
-      nlinarith
-    · have := (div_le_iff₀ hε).mp g3; nlinarith
-    · have hF2 : x ^ 2 / 4 ≤ F x ^ 2 := by nlinarith
-      have hb1 : q ^ 2 / (ε ^ 2 * F x ^ 2) ≤ 4 * q ^ 2 / ε ^ 2 / x ^ 2 := by
-        rw [div_div, div_le_div_iff₀ (by positivity) (by positivity)]
-        have hF2' : x ^ 2 ≤ 4 * F x ^ 2 := by linarith
-        nlinarith [mul_le_mul_of_nonneg_left hF2' (by positivity : (0:ℝ) ≤ q ^ 2 * ε ^ 2)]
-      have hb2 : q * F' x / (ε * F x ^ 2) ≤ 8 * q / ε / x ^ 2 := by
-        rw [div_div, div_le_div_iff₀ (by positivity) (by positivity)]
-        have hF2' : x ^ 2 ≤ 4 * F x ^ 2 := by linarith
-        nlinarith [mul_le_mul_of_nonneg_left hF2' (by positivity : (0:ℝ) ≤ q * ε),
-          mul_le_mul_of_nonneg_right h4.le (by positivity : (0:ℝ) ≤ q * ε * x ^ 2)]
-      have hb0 : 0 ≤ b x := by simp only [hb]; positivity
-      rw [abs_mul, abs_of_nonneg hb0]
-      have := hHM x hx
-      calc b x * |H x| ≤ (4 * q ^ 2 / ε ^ 2 / x ^ 2 + 8 * q / ε / x ^ 2) * M := by
-            simp only [hb]; exact mul_le_mul (add_le_add hb1 hb2) this (abs_nonneg _)
-              (by positivity)
-        _ = M * (4 * q ^ 2 / ε ^ 2 + 8 * q / ε) / x ^ 2 := by ring
+    obtain ⟨h1, -, h3, h4⟩ := hpt x hx
+    obtain ⟨g1, -, g3⟩ := hbig x hx
+    obtain ⟨k1, k2, k3, hb0, hbb⟩ := flat_coeff_bounds hε hq (hin x hx) h1 h3 h4 g1 g3
+    refine ⟨k1, k2, k3, ?_⟩
+    have hb0' : 0 ≤ b x := hb0
+    rw [abs_mul, abs_of_nonneg hb0']
+    calc b x * |H x| ≤ (4 * q ^ 2 / ε ^ 2 / x ^ 2 + 8 * q / ε / x ^ 2) * M :=
+          mul_le_mul hbb (hHM x hx) (abs_nonneg _) (by positivity)
+      _ = M * (4 * q ^ 2 / ε ^ 2 + 8 * q / ε) / x ^ 2 := by ring
   set C := M * (4 * q ^ 2 / ε ^ 2 + 8 * q / ε) with hCdef
   have hC0 : 0 ≤ C := by positivity
   have hZbound := decay_forced (Z := Z) (a := a) (a' := a') (f := fun x => -(b x * H x))

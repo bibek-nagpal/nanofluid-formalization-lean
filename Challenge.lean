@@ -117,6 +117,26 @@ theorem ground_state_comparison (hF : IsDrift F F' δ) (hε : 0 < ε) {μ₁ : �
       ∫ ξ in Ioi 0, weight F ε ξ * φ ξ * H ξ = φ' 0 / (ε * (μ₁ - μ))) := by
   sorry
 
+/-- The zeros of `y` in `(0, ∞)`. -/
+def zeros (y : ℝ → ℝ) : Set ℝ := {t | 0 < t ∧ y t = 0}
+
+/-- **Proposition 4, the spectrum, for a general drift.** The Dirichlet eigenvalues `q = εμ` in
+`L²_ρ` form an unbounded increasing sequence without finite accumulation points: there is a least
+eigenvalue `μ₁ > 0` with a positive eigenfunction, only finitely many eigenvalues lie below any
+bound, eigenvalues exist above any bound, every eigenvalue is simple, and the number of zeros in
+`(0, ∞)` of the eigenfunctions increases strictly with the eigenvalue. (The paper derives this
+from a compact embedding for the operator `T`; here it is stated directly for the ODE.) -/
+theorem spectrum (hF : IsDrift F F' δ) (hε : 0 < ε) :
+    ∃ μ₁, 0 < μ₁ ∧ (∃ φ φ', IsEigen F ε μ₁ φ φ' ∧ ∀ ξ, 0 < ξ → 0 < φ ξ) ∧
+      (∀ μ, (∃ φ φ', IsEigen F ε μ φ φ') → μ₁ ≤ μ) ∧
+      (∀ M, {μ | μ ≤ M ∧ ∃ φ φ', IsEigen F ε μ φ φ'}.Finite) ∧
+      (∀ M, ∃ μ, M ≤ μ ∧ ∃ φ φ', IsEigen F ε μ φ φ') ∧
+      (∀ μ φ φ' ψ ψ', IsEigen F ε μ φ φ' → IsEigen F ε μ ψ ψ' →
+        ∃ c, ∀ t ∈ Ici (0:ℝ), ψ t = c * φ t) ∧
+      (∀ μ μ' φ φ' ψ ψ', μ < μ' → IsEigen F ε μ φ φ' → IsEigen F ε μ' ψ ψ' →
+        (zeros φ).ncard < (zeros ψ).ncard) := by
+  sorry
+
 /-- **Proposition 5(1),(2) for `F = ξ` (`S = 0`), every `μ ≥ 0`.** With `ε = c/D`:
 - the selected problem is solvable if and only if `μ ∉ {2, 4, 6, …}`;
 - off these resonances the selected solution is unique, and its Nusselt number `-D H'(0)` is the

@@ -59,7 +59,7 @@ lemma M_le_upper {μ : ℝ} (hμ : μ < 1) {z : ℝ} (hz : 0 < z) :
   linarith
 
 /-- Lower bound `K(z) ≥ e^{-3} z^{μ-1}/(1-μ)` for `z ≥ 1`. -/
-lemma M_ge_lower {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) {z : ℝ} (hz : 1 ≤ z) :
+lemma M_ge_lower {μ : ℝ} (_hμ0 : 0 ≤ μ) (hμ : μ < 1) {z : ℝ} (hz : 1 ≤ z) :
     exp (-3) * (1 / z) ^ (1 - μ) / (1 - μ) ≤ M (-μ) z := by
   have hz0 : 0 < z := by linarith
   set b := 1 / z with hb
@@ -93,7 +93,7 @@ lemma M_ge_lower {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ : μ < 1) {z : ℝ} (hz : 1 �
 /-- Growth of `G = R H` when `R' = w e^{-σ²ξ²}/H²` with `w > 0` and `H ≤ c₂ ξ^{μ-1}e^{-σ²ξ²}`:
 then `G ≥ c ξ^{-μ}` eventually, which contradicts `G = o(ξ^{-μ})`. -/
 lemma growth_of_pos {R G H : ℝ → ℝ} {σ μ cl cu X w : ℝ} (hσ : 0 < σ) (hμ0 : 0 ≤ μ)
-    (hμ1 : μ < 1) (hcl : 0 < cl) (hcu : 0 < cu) (hX : 0 < X) (hw : 0 < w)
+    (_hμ1 : μ < 1) (hcl : 0 < cl) (hcu : 0 < cu) (hX : 0 < X) (hw : 0 < w)
     (hRd : ∀ ξ ∈ Ici (0:ℝ), HasDerivAt R (w * exp (-(σ ^ 2 * ξ ^ 2)) / H ξ ^ 2) ξ)
     (hHpos : ∀ ξ ∈ Ici (0:ℝ), 0 < H ξ)
     (hbound : ∀ ξ, X ≤ ξ → cl * ξ ^ (μ - 1) * exp (-(σ ^ 2 * ξ ^ 2)) ≤ H ξ ∧

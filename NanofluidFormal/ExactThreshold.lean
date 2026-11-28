@@ -89,7 +89,7 @@ theorem exists_unique_threshold {r : ℝ} (hr : 0 < r) : ∃! μ, μ ∈ Ioo (0:
 
 /-- **Proposition 5(3), elasticity at fixed `B`.** With `μ = k A₆`, `k > 0`, `0 < k A₆ < 1`:
 `∂ ln Nu*/∂ ln A₆ = A₆/(2D) - g(μ)/2`. -/
-theorem elasticity_fixedB {c Ra k A₆ : ℝ} (hc : 0 < c) (hRa : 0 ≤ Ra) (hk : 0 < k)
+theorem elasticity_fixedB {c Ra k A₆ : ℝ} (hc : 0 < c) (hRa : 0 ≤ Ra)
     (hA₆ : 0 < A₆) (hμ : k * A₆ < 1) :
     HasDerivAt (fun a => log (NuStar c (a + Ra) (k * a)))
       (1 / (2 * (A₆ + Ra)) - gfun (k * A₆) / (2 * A₆)) A₆ ∧

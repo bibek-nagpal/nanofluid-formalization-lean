@@ -1,74 +1,106 @@
-# Release checklist: public repository, Lean Pool, Palomar
+# Release and submission checklist
 
-Requirements were checked on 2026-11-26 against:
-- the Palomar policy (`PalomarRegistry/PalomarPolicy`, `CONTRIBUTING.md` and
-  `palomar-registry.org/about`);
-- the Lean Pool repository (`Vilin97/lean-pool`: `README`, `CONTRIBUTING.md`,
-  `.github/REVIEW_RULES.md`, `.github/CODE_QUALITY.md`) and the Lean Pool paper (arXiv
-  2609.25199).
+Requirements were re-read on 2026-11-28 from these sources:
+- **Palomar:** `PalomarRegistry/PalomarPolicy` (`CONTRIBUTING.md`, `docs/specification.md`),
+  `palomar-registry.org/about` and `submit.palomar-registry.org/llms.txt`;
+- **Lean Pool:** `Vilin97/lean-pool` (`README`, `CONTRIBUTING.md`, `.github/REVIEW_RULES.md`,
+  `.github/CODE_QUALITY.md`, `candidates/CRITERIA.txt`, `candidates/provenance.md`,
+  `python/lean_pool/quality.py` and the CI workflows);
+- **Mathlib:** the contribution pages;
+- **Reservoir:** the inclusion criteria.
 
-Several binding documents were **not** read in full:
-- Palomar `docs/specification.md`, `submit.palomar-registry.org/llms.txt`, and sections 6 onward of
-  `CONTRIBUTING.md`;
-- Lean Pool `MOTIVATION.md`, `candidates/provenance.md`, and the CI workflow.
+**Nothing has been pushed, published or submitted.** Every external step below needs the
+maintainer's explicit approval.
 
-Re-check these before submitting. Nothing has been pushed, published or submitted.
+## Decision on targets
 
-## Status of this directory
+| Target | Decision | Reason |
+|---|---|---|
+| Standalone GitHub repository | **prepared** (local branch `lean-standalone`, see below) | required by Palomar and Reservoir; the citable home of the formalization |
+| Palomar | **prepared**; submission needs a public repository | mechanical intake; AI-produced formalizations are accepted when declared |
+| Lean Pool | **prepared** (content tree generator, card); submission needs a public source URL and the pool's Mathlib pin | mechanical content PR; `provenance: AI` is accepted |
+| Reservoir | automatic once the public repository has ≥ 2 stars | no submission step |
+| Mathlib | **not pursued** (maintainer's decision, 2026-11-28) | Mathlib's AI policy requires the PR author to write PR text and Zulip posts in their own words, discuss on Zulip, and justify every design decision without AI. The maintainer will not do this manual work. The `Upstream/` files stay here as part of the project |
 
-| Requirement | Palomar | Lean Pool | Status here |
-|---|---|---|---|
-| No `sorry`/`admit`, axioms only `propext`, `Quot.sound`, `Classical.choice` | yes | yes | **met** (`scripts/Audit.lean`) |
-| Every `.lean` file uses the module system (`module`, `public import`) | yes | yes | **met** (all tracked `.lean` files, including `scripts/Audit.lean`) |
-| Lean toolchain equals Mathlib's toolchain | exactly | latest Mathlib preferred | **met** (`v4.36.0` / Mathlib `v4.36.0`) |
-| Licence file with full text at repo root, SPDX id in metadata | yes (`LICENSE`, `project.license`) | Apache-2.0 or MIT | `LICENSE` (Apache-2.0) is in `formalization/`; see "Repository layout" |
-| ≤ 10,000 lines per `.lean` file | yes | yes (code lines) | **met** (largest file < 800 lines) |
-| Proof bodies ≤ 200 code lines | — | yes (heuristic) | to check; a few proofs in `PropTwoB.lean`, `FlatDecay.lean`, `SensitivityBound.lean` are long |
-| No `set_option` in content files | — | yes | **not met**: `set_option maxHeartbeats` in `FlatDecay.lean` and `PropTwoB.lean` (two proofs to split) |
-| No `#print`/`#check`/`#eval` in content files | — | yes | `scripts/Audit.lean` only (not content; exclude it from a Lean Pool PR) |
-| `Challenge.lean` (Mathlib-only imports), `Solution.lean`, `comparator.json` | yes | — | **built**: `Solution` proves all six statements with standard axioms; statements and definitions are textually identical to `Challenge.lean`. Comparator and NanoDa were **not** run locally |
-| Build with no warnings | — | yes (warnings rejected) | **not met**: about 10 linter warnings (unused `simp` arguments, unused variables) in `AsymptoticComparison`, `FarField`, `PressureElimination`, `PressureNonexistence`, `PropTwoB` |
-| `formalization.yaml` (v0.4) | yes | — | **drafted**, fields to confirm |
-| Project card in `LeanPool/projects.yml` | — | yes | **drafted** in `release/leanpool-card.yml` |
-| Source with `arxiv`/`doi`/`url` | `sources` entry | required | **blocking**: the paper is not public yet |
-| Humans only as authors, AI recorded as automation/provenance | yes | `provenance: AI` | see `AI_DISCLOSURE.md` |
-| Submitter is a responsible author/maintainer | yes | — | the user (Bibek Nagpal) |
+## 1. Standalone repository
 
-## Repository layout
+This directory is self-contained. `git subtree split --prefix=formalization` produced the local
+branch `lean-standalone` of the monorepo. Its root is this directory, and its history is the
+history of this directory.
 
-Palomar needs the licence file at the **repository root**. This directory is inside a larger
-repository whose root must not be modified by this formalization work. There are two options:
-1. **Recommended:** publish `formalization/` as its own public GitHub repository, so that this
-   directory becomes the repository root. Everything Palomar needs (`LICENSE`, `lean-toolchain`,
-   `lakefile.toml`, `lake-manifest.json`, `formalization.yaml`, `Challenge.lean`,
-   `Solution.lean`, `comparator.json`) is already here. `.gitignore` excludes `.lake/` and
-   `scratch/`.
-2. Keep the monorepo and select `formalization/` as the Palomar "project directory". The licence
-   must then be added at the monorepo root, which is the user's decision.
+To publish it (maintainer's approval needed):
+1. create an empty public repository, e.g. `NanofluidFormal`;
+2. `git push <remote> lean-standalone:main`.
 
-## Steps that need the user's approval (not done)
+| Requirement | Status |
+|---|---|
+| `LICENSE` (full Apache-2.0 text) at the root | met |
+| `lean-toolchain` equals Mathlib's toolchain at the pinned revision (`v4.36.0`) | met |
+| `lakefile.toml`, `lake-manifest.json`; all git dependencies pinned to 40-character SHAs on github.com | met (Mathlib and its dependencies, from `lake-manifest.json`) |
+| No compiled artifacts outside `.lake/`; no submodules or LFS | met (`.gitignore` excludes `.lake/`, `scratch/`, `release/leanpool/`) |
+| Size ≤ 500 MiB | met (well under 1 MiB of source) |
+| CI | `.github/workflows/lean_action_ci.yml`: build, forbidden tokens, axiom audit, `leanchecker` |
+| Citation | `CITATION.cff` |
+| References to the companion repository | `README.md`, `FORMALIZATION.md` (the paper is `paper/main.tex` in `nanofluid-model-reliability`) |
 
-1. Review `Challenge.lean` against the paper. Palomar's LLM check compares its statements with the
-   informal account.
-2. Fill in `classification` and confirm the description in `formalization.yaml`.
-3. Make the paper public (arXiv) and add its identifier to `formalization.yaml` and the Lean Pool
-   card. Lean Pool requires a source with `arxiv`, `doi` or `url`.
-4. Create the public repository. Then submit to Palomar (web form at
-   `submit.palomar-registry.org`, with `owner/name`, the 40-character commit SHA and
-   `comparator.json`).
-5. Lean Pool:
-   - first remove the two `set_option maxHeartbeats` and check the 200-line proof limit;
-   - then either open an issue proposing the repository, or open a content PR adding
-     `LeanPool/NanofluidFormal/` and the card.
-6. Mathlib: open the PR for `Upstream/Mathlib/Analysis/ODE/GlobalExistence.lean` (see
-   `UPSTREAM.md`).
+## 2. Palomar
 
-## Research-interest floor (Palomar) and eligibility (Lean Pool)
+| Requirement (CONTRIBUTING.md) | Status |
+|---|---|
+| Every `.lean` file uses the module system; ≤ 10,000 lines | met (largest file < 1,200 lines) |
+| `Challenge.lean`: ≤ 1,000 lines and 100 KiB; imports only Lean core and Mathlib | met (about 170 lines; Mathlib-only imports) |
+| `comparator.json`: only the keys `challenge_module`, `solution_module`, `theorem_names`, `permitted_axioms` (+ optional `definition_names`) | met |
+| `permitted_axioms` ⊆ {`propext`, `Quot.sound`, `Classical.choice`} | met |
+| Solution theorems depend on no `sorryAx`, `Lean.ofReduceBool` or custom axiom | met (`scripts/Audit.lean`, `Solution` section) |
+| Lean kernel and NanoDa accept the exported proofs | checked locally with the toolchain's `leanchecker` and `nanoda_bin`; see `PROGRESS.md`, "Final audit" |
+| `formalization.yaml` v0.4: name, description, human authors and maintainers, SPDX licence, classification, automation, review status, sources | met. `review.status: agent-reviewed`, `automation.methods: agent`; source relationship `formalizes` |
+| Informal account of every compared theorem, with mismatches, extra assumptions and scope limits | the `Challenge.lean` docstrings, `FORMALIZATION.md` (Faithfulness, Limitations) |
+| Research-interest floor | a research paper's results on half-line boundary-value problems, Sturm–Liouville spectra and a parabolic start-up problem; see `CONTRIBUTIONS.md` |
+| Submitter is a responsible author or maintainer | the maintainer (Bibek Nagpal) |
 
-- **Palomar.** Palomar requires that the result could plausibly warrant a research paper, with an
-  identifiable research audience. The formalized content is that of a research paper on ODE
-  boundary-value problems in boundary-layer theory: selection of solutions, resonances, Hermite
-  and Kummer functions, and Sturm–Liouville comparison. It includes results that strengthen the
-  paper (`CONTRIBUTIONS.md`).
-- **Lean Pool.** Lean Pool admits "serious complete formalizations of named known results". The
-  paper's propositions qualify once the paper has a public identifier.
+Remaining steps, all external and needing approval:
+1. Publish the standalone repository (§1) and record the commit SHA.
+2. Run Palomar's mandatory preflight workflow, `PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml`,
+   at that commit with `mode: full`. Pin `uses:` and `pipeline_commit` to the same full SHA and
+   pass `execution_profile: palomar-standard-v1`. The pipeline SHA must be read from the
+   PalomarSubmission repository at that time. Submit only after `status: pass`.
+3. Submit at `submit.palomar-registry.org` with `owner/name`, the commit SHA,
+   `comparator_config_path: comparator.json` and the authorization relationship (maintainer).
+   Registration (`POST /register`) is permanent and is the maintainer's decision.
+
+A published paper or arXiv identifier is **not** required by Palomar; `sources` may cite the
+manuscript in preparation.
+
+## 3. Lean Pool
+
+| Requirement | Status |
+|---|---|
+| Completed, sorry-free, ≥ 250 lines of own code, mathematics domain | met |
+| Licence Apache-2.0 or MIT | met |
+| Exact 4-line copyright header in every content file | met |
+| No `set_option`, `nolint`, `#eval`/`#check`/`#print`, `sorry`, `axiom`, `unsafe`, `partial`, `opaque` in content files | met (the two `set_option maxHeartbeats` were removed on 2026-11-28 by splitting the proofs) |
+| No proof body over 200 code lines | met (largest: 195) |
+| Build with no warnings | met (`PROGRESS.md`, "Final audit") |
+| Content layout `LeanPool/<Project>/`, entry module, generated `Imports.lean` | generated by `python scripts/make_leanpool_tree.py` into `release/leanpool/` |
+| Card for `LeanPool/projects.yml` | `release/leanpool-card.yml` (`provenance: AI`, `status: verified`) |
+| Card source has `arxiv`, `doi` or `url` | **open**: needs the public repository URL or a paper identifier |
+| Builds against the pool's pinned Mathlib | **open**: on 2026-11-28 the pool pinned `leanprover/lean4:v4.35.0-rc3`, older than this project's `v4.36.0`. Submit after the pool bumps to `v4.36.0` or later, then rebuild the generated tree at the pool's pin |
+
+The Mathlib linters (`runLinter`, `lint-style`) that Lean Pool's CI runs have not been run on the
+generated tree.
+
+## 4. Reservoir
+
+Reservoir needs a public, non-fork GitHub repository with a root `lake-manifest.json`, an
+OSI-approved licence and at least 2 stars. It then indexes the repository automatically. Nothing
+to prepare.
+
+## 5. Not pursued
+
+- **Mathlib.** See the decision table. The candidates and their relation to Mathlib PRs are
+  recorded in `UPSTREAM.md` in case the decision changes.
+- **Other libraries.**
+  - The Archive of Formal Proofs is for Isabelle and does not apply.
+  - Google DeepMind's *formal-conjectures* collects open problems from the literature. The paper's
+    two open problems (Cor. 2 for `S > 0`, Prop. 6 for `M > 0`) could be stated there once the
+    paper is public. That repository also expects human-authored PRs.

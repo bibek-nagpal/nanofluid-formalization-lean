@@ -42,7 +42,7 @@ noncomputable def derivedLHS (κ A₁ A₂ A₃ A₄ Gr M : ℝ) (F F1 F2 F3 F4 
     A₄ * Gr * (H1 x + H x / (x + κ))
 
 /-- Left-hand side of the pressure-free equation as printed in Sandeep et al. (2026), Eq. (14). -/
-noncomputable def printedLHS (κ A₁ A₂ A₃ A₄ Gr M : ℝ) (F F1 F2 F3 F4 H H1 H2 : ℝ → ℝ) (x : ℝ) :
+noncomputable def printedLHS (κ A₁ A₂ A₃ A₄ Gr M : ℝ) (F F1 F2 F3 F4 _H H1 H2 : ℝ → ℝ) (x : ℝ) :
     ℝ :=
   A₂ * (F4 x + 2 * F3 x / (x + κ) - F2 x / (x + κ) ^ 2 + F1 x / (x + κ) ^ 3) -
     A₃ * M * (F2 x + (F1 x - 1) / (x + κ)) -

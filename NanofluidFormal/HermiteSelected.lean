@@ -113,7 +113,7 @@ theorem M_ibp {s : ℝ} (hs : -1 < s) (z : ℝ) :
     have h1 := hasDerivAt_rpow_const (x := t) (p := s + 1) (Or.inl ht0.ne')
     have hin : HasDerivAt (fun t : ℝ => -t ^ 2 - 2 * t * z) (-(2 * t) - 2 * z) t := by
       have := ((hasDerivAt_pow 2 t).fun_neg).fun_sub (((hasDerivAt_id t).const_mul 2).mul_const z)
-      refine this.congr_deriv ?_; simp only [id, Nat.cast_ofNat]; ring
+      refine this.congr_deriv ?_; simp only [Nat.cast_ofNat]; ring
     have h := h1.fun_mul hin.exp
     refine h.congr_deriv ?_
     rw [show s + 1 - 1 = s by ring]
@@ -171,7 +171,7 @@ theorem M_zero {s : ℝ} (hs : -1 < s) : M s 0 = 1 / 2 * Gamma ((s + 1) / 2) := 
   simp only [M]
   rw [← h]
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
-  simp [rpow_two]
+  simp
 
 lemma M_pos {s : ℝ} (hs : -1 < s) (z : ℝ) : 0 < M s z := by
   simp only [M]
@@ -194,7 +194,7 @@ lemma M_le_M_zero {s : ℝ} (hs : -1 < s) {z : ℝ} (hz : 0 ≤ z) : M s z ≤ M
 (`c = A₅Pr`) there is a solution `H` of the flat source equation `H'' + εξH' + μεH = 0` with
 `H(0) = 1`, `H > 0`, `H ≤ e^{-εξ²/2}` on `[0, ∞)`, zero slow-mode amplitude `H = o(ξ^{-μ})`,
 and Nusselt number `-D H'(0) = NuStar c D μ = √(2cD) Γ(1-μ/2)/Γ((1-μ)/2)`. -/
-theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) :
+theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (_hμ0 : 0 ≤ μ) (hμ1 : μ < 1) :
     ∃ H H' H'' : ℝ → ℝ, H 0 = 1 ∧
       (∀ ξ, HasDerivAt H (H' ξ) ξ ∧ HasDerivAt H' (H'' ξ) ξ ∧
         H'' ξ + c / D * ξ * H' ξ + μ * (c / D) * H ξ = 0) ∧
@@ -225,28 +225,28 @@ theorem selected_solution {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (hμ0 : 0 ≤
       exp (-(σ ^ 2 * ξ ^ 2))) ξ := fun ξ => by
     have := ((hasDerivAt_pow 2 ξ).const_mul (σ ^ 2)).fun_neg.exp
     refine this.congr_deriv ?_
-    first | ring | (simp; ring) | simp
+    ring
   have hMc : ∀ (s : ℝ), -1 < s → ∀ ξ, HasDerivAt (fun ξ => M s (σ * ξ)) (-2 * M (s + 1) (σ * ξ) * σ)
       ξ := fun s hs ξ => by
     have := (hasDerivAt_M hs (σ * ξ)).comp ξ ((hasDerivAt_id ξ).const_mul σ)
     refine this.congr_deriv ?_
-    first | ring | (simp; ring) | simp
+    ring
   have hHd : ∀ ξ, HasDerivAt H (H' ξ) ξ := fun ξ => by
     have h := ((hE ξ).fun_mul (hMc (-μ) hs0 ξ)).div_const K0
     refine h.congr_deriv ?_
-    first | ring | (simp only [hH']; ring) | simp only [hH']
+    ring
   have hH'd : ∀ ξ, HasDerivAt H' (H'' ξ) ξ := fun ξ => by
     have hE' : HasDerivAt (fun ξ => -(2 * σ ^ 2 * ξ) * exp (-(σ ^ 2 * ξ ^ 2)))
         (-(2 * σ ^ 2) * exp (-(σ ^ 2 * ξ ^ 2)) +
           -(2 * σ ^ 2 * ξ) * (-(2 * σ ^ 2 * ξ) * exp (-(σ ^ 2 * ξ ^ 2)))) ξ := by
       have := (((hasDerivAt_id ξ).const_mul (2 * σ ^ 2)).fun_neg).fun_mul (hE ξ)
       refine this.congr_deriv ?_
-      first | (simp only [id_eq]; ring) | ring | (simp; ring) | simp
+      simp only [id_eq]; ring
     have h1 := hE'.fun_mul (hMc (-μ) hs0 ξ)
     have h2 := (hE ξ).fun_mul (((hMc (-μ + 1) hs1 ξ).const_mul (-2)).mul_const σ)
     have h := (h1.fun_add h2).div_const K0
     refine h.congr_deriv ?_
-    first | ring | (simp only [hH'']; ring) | simp only [hH'']
+    ring
   refine ⟨H, H', H'', ?_, fun ξ => ⟨hHd ξ, hH'd ξ, ?_⟩, fun ξ => ?_, fun ξ hξ => ?_, ?_, ?_,
     fun ξ => rfl⟩
   · show exp (-(σ ^ 2 * 0 ^ 2)) * M (-μ) (σ * 0) / K0 = 1

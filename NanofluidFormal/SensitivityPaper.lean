@@ -222,7 +222,7 @@ theorem prop1_curved_nusselt (hF : FlowHyp F) {κ c D : ℝ} (hκ : 0 < κ) (hc 
     have h := hode (ξ s) (hmaps hs)
     have hRpos : 0 < ξ s + κ := by linarith
     rw [hR s] at h hRpos
-    simp only [hK''def, hK'def, max_eq_left hξs]
+    simp only [hK''def, hK'def]
     have he := exp_pos s
     field_simp at h
     simp only [hξdef] at h ⊢

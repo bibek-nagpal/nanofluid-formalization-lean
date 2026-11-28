@@ -212,7 +212,7 @@ theorem prop7_flat {F F' H H' H'' : ℝ → ℝ} {A₁ A₂ A₃ A₅ A₆ Br M 
       have := ((hF'lim.const_mul (s * ε)).mul h1)
       simp only [mul_one, mul_zero] at this
       refine this.congr' (Eventually.of_forall fun x => ?_)
-      simp only [Function.comp_def]; ring)
+      ring)
     (fun x hx => hH' x (hin x hx))
     (by
       have h3 : Tendsto (fun x => H'' x + ε * F x * H' x) atTop (𝓝 (-s)) :=
@@ -351,7 +351,7 @@ theorem prop7_curved {F F' H H' H'' : ℝ → ℝ} {κ A₁ A₂ A₃ A₅ A₆ 
     rcases this with h | h
     · exact tendsto_norm_atTop_atTop.comp h
     · exact (tendsto_abs_atBot_atTop.comp h).congr fun x => by
-        simp [Function.comp_def, Real.norm_eq_abs]
+        simp [Real.norm_eq_abs]
   have hcomp := asym_comparison (c := c) (h₀ := fun x => -s * (x + κ)) (k := k) (y := w)
     (y' := w') (ξ₀ := ξ₀) hccont hcpos
     (tendsto_integral_of_ge (by positivity) hccont hc_ge)

@@ -134,16 +134,38 @@ dropped as unnecessary; regularity weakened in Lemma 1, Lemma 2, Prop. 1 and Pro
   many in total, all simple, with strictly increasing zero counts. The proof uses Sturm
   oscillation theory, a uniform far-field bound, and local constancy of the zero count.
 
+## Final audit (2026-11-28)
+Consolidation for release. This is the end of the exploratory phase.
+- **Code quality (Lean Pool rules).**
+  - The two `set_option maxHeartbeats` are removed.
+  - The four proofs over 200 code lines are split into lemmas:
+    - `prop2b_envelope`, via `qprime_bound`, `T_bounds`, `energy_two_sided` and
+      `majorant_primitive`;
+    - `prop2a_tendsto`, via `flat_coeff_bounds`;
+    - `prop6b`, via `tendsto_atTop_of_ratio_log`;
+    - `Zc_locally_const`, via `mul_neg_of_simple_zero`, `eq_of_zeros_of_deriv_ne`,
+      `mul_pos_of_close`, `eventually_ge_half` and `eventually_sep`.
+  - All 50 linter warnings are fixed.
+  - Unused hypotheses were removed where removal is local: `NuStar_pos` now holds for every
+    `μ < 1`; `fixedC_elasticity`, `elasticity_fixedB` and `mul_exp_neg_le` were also changed.
+    Elsewhere they are prefixed with `_`.
+- **Palomar challenge.** It gains the theorem `spectrum` (Prop. 4 for a general drift), making
+  seven compared theorems in all.
+- **Results of the checks:** see "Final audit results" below.
+- **Handover.** `../coordination/LEAN_FINDINGS.md` is written for the manuscript agent.
+- **Release preparation.** `RELEASE.md` covers the standalone branch `lean-standalone`, Palomar and
+  Lean Pool (`scripts/make_leanpool_tree.py`). Mathlib is not pursued, by the maintainer's
+  decision.
+
 ## Next steps
-1. Lean Pool readiness: remove the two `set_option maxHeartbeats` (split the proofs of
-   `FlatDecay.prop2a_tendsto` and `PropTwoB.prop2b_envelope`); check the 200-line proof limit.
-2. The one open mathematical item: existence of start-up solutions for a general drift (on
-   `[0, L]` or `[0, ∞)`). Uniqueness and all a priori results are proved. Existence needs
-   Sturm–Liouville completeness (a spectral theorem for compact self-adjoint operators), a
-   parametrix or Duhamel fixed point around the Ornstein–Uhlenbeck kernel, or a Galerkin scheme with
-   compactness. Each is a large new development. The remarks not formalized (Remark 1, the
-   `q > b²/4` clause of Remark 2, Remark 3, the probabilistic representation) are listed in the
-   manuscript audit in `FORMALIZATION.md`.
-3. Upstream: Kummer's equation for `Complex.regularizedHGFun`; Hermite functions with the standard
-   normalization; `linear_second_order_unique`; refactor `Digamma.lean` once PR #43556 merges.
-4. Release (needs the user's approval): see `RELEASE.md`.
+1. External, each needing the maintainer's approval (`RELEASE.md`):
+   - publish the standalone repository;
+   - run the Palomar preflight and submit;
+   - submit a Lean Pool PR once the pool pins Mathlib `v4.36.0` or later and the source URL exists.
+2. The one open mathematical item: existence of start-up solutions for a general drift on
+   `[0, ∞)`. Uniqueness and all a priori results are proved. Existence needs one of:
+   - Sturm–Liouville completeness;
+   - a parametrix or Duhamel fixed point around the Ornstein–Uhlenbeck kernel;
+   - a Galerkin scheme.
+3. Not formalized and out of scope: Remark 1, the `q > b²/4` clause of Remark 2, Remark 3, and the
+   probabilistic representation.

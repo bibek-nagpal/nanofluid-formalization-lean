@@ -87,7 +87,7 @@ theorem psi_continuousOn : ContinuousOn psi (Ioi 0) := by
       have h' := congrArg Complex.re h
       simp at h'
       have : (0:ℝ) ≤ m := m.cast_nonneg
-      simp only [hU, mem_setOf_eq] at hs
+      simp only [hU, mem_ofPred_eq] at hs
       linarith).differentiableWithinAt
   have hcd : ContinuousOn (deriv Complex.Gamma) U :=
     (hdiff.contDiffOn (n := 1) hUo).continuousOn_deriv_of_isOpen hUo le_rfl

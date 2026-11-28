@@ -49,8 +49,9 @@ lemma continuous_inv_Gamma : Continuous fun x : ℝ => (Gamma x)⁻¹ := by
   exact Complex.continuous_re.comp
     (Complex.differentiable_one_div_Gamma.continuous.comp Complex.continuous_ofReal)
 
-/-- **Proposition 5(2), positive branch.** `Nu* > 0` for `0 ≤ μ < 1`. -/
-theorem NuStar_pos {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (h0 : 0 ≤ μ) (h1 : μ < 1) :
+/-- **Proposition 5(2), positive branch.** `Nu* > 0` for `μ < 1` (the paper states `0 ≤ μ < 1`;
+the proof also covers heat absorption, `μ < 0`). -/
+theorem NuStar_pos {c D μ : ℝ} (hc : 0 < c) (hD : 0 < D) (h1 : μ < 1) :
     0 < NuStar c D μ := by
   unfold NuStar
   have : 0 < √(2 * c * D) := sqrt_pos.mpr (by positivity)
@@ -111,17 +112,17 @@ on `[0, 2)`: positive on the positive-flux branch `0 ≤ μ < 1`, negative for `
 theorem fixedC_sign {c Ra A₆ μ : ℝ} (hc : 0 < c) (hD : 0 < A₆ + Ra) :
     (0 ≤ μ → μ < 1 → 0 < NuStar c (A₆ + Ra) μ / (2 * (A₆ + Ra))) ∧
     (1 < μ → μ < 2 → NuStar c (A₆ + Ra) μ / (2 * (A₆ + Ra)) < 0) := by
-  refine ⟨fun h0 h1 => div_pos (NuStar_pos hc hD h0 h1) (by positivity),
+  refine ⟨fun _ h1 => div_pos (NuStar_pos hc hD h1) (by positivity),
     fun h1 h2 => div_neg_of_neg_of_pos (NuStar_neg hc hD h1 h2) (by positivity)⟩
 
 /-- **Corollary 2, `S = 0`:** the logarithmic elasticity at fixed `C` is `A₆/(2D) > 0` on the
 positive-flux branch. -/
 theorem fixedC_elasticity {c Ra A₆ μ : ℝ} (hc : 0 < c) (hA₆ : 0 < A₆) (hRa : 0 ≤ Ra)
-    (h0 : 0 ≤ μ) (h1 : μ < 1) :
+    (h1 : μ < 1) :
     A₆ * ((NuStar c (A₆ + Ra) μ / (2 * (A₆ + Ra))) / NuStar c (A₆ + Ra) μ) =
       A₆ / (2 * (A₆ + Ra)) ∧ 0 < A₆ / (2 * (A₆ + Ra)) := by
   have hD : 0 < A₆ + Ra := by linarith
-  have hN := (NuStar_pos hc hD h0 h1).ne'
+  have hN := (NuStar_pos hc hD h1).ne'
   refine ⟨by field_simp, by positivity⟩
 
 /-- **Corollary 2, `S = 0`:** `Q_μ(0) = Γ(1 - μ/2)/(2Γ((3-μ)/2)) > 0` for `μ < 2`. -/

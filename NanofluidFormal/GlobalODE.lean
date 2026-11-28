@@ -61,7 +61,7 @@ lemma exists_step {f : ℝ → E → E} {s h : ℝ} {K : ℝ≥0} {B : ℝ} (hh 
       calc ‖f t x‖ ≤ K * ‖x‖ + B := hgr t ht x
         _ ≤ K * (‖x₀‖ + (‖x₀‖ + B + 1)) + B := by gcongr
         _ ≤ (2 * K + 1) * (‖x₀‖ + B + 1) := by nlinarith [norm_nonneg x₀]
-    · simp only [hL, ha, NNReal.coe_mk, NNReal.coe_zero, sub_zero]
+    · simp only [hL, ha, NNReal.coe_zero, sub_zero]
       have hmax : max (s + h - s) (s - s) = h := by simp [hh]
       rw [hmax]
       show (2 * (K:ℝ) + 1) * (‖x₀‖ + B + 1) * h ≤ ‖x₀‖ + B + 1
@@ -70,6 +70,7 @@ lemma exists_step {f : ℝ → E → E} {s h : ℝ} {K : ℝ≥0} {B : ℝ} (hh 
   obtain ⟨α, hα0, hα⟩ := hf.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
   exact ⟨α, hα0, hα⟩
 
+omit [CompleteSpace E] in
 /-- Gluing two solutions at a common point. -/
 lemma glue {f : ℝ → E → E} {a c c' : ℝ} (hac : a ≤ c) (hcc : c ≤ c') {α β : ℝ → E}
     (hα : ∀ t ∈ Icc a c, HasDerivWithinAt α (f t (α t)) (Icc a c) t)
@@ -235,7 +236,7 @@ lemma lipschitz_linear_second_order {p q : ℝ → ℝ} {a : ℝ} (hp : Continuo
   refine LipschitzWith.of_dist_le_mul fun x y => ?_
   have hPt : |p t| ≤ max P 0 := (by simpa using hP t ht : |p t| ≤ P).trans (le_max_left _ _)
   have hQt : |q t| ≤ max Q 0 := (by simpa using hQ t ht : |q t| ≤ Q).trans (le_max_left _ _)
-  simp only [Prod.dist_eq, Real.dist_eq, NNReal.coe_mk]
+  simp only [Prod.dist_eq, Real.dist_eq]
   set d := max |x.1 - y.1| |x.2 - y.2|
   have hd1 : |x.1 - y.1| ≤ d := le_max_left _ _
   have hd2 : |x.2 - y.2| ≤ d := le_max_right _ _

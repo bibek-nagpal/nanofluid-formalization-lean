@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below, together with the paper it formalizes."
+title: "NanofluidFormal: a Lean 4 formalization of 'Reliability of particle-shape rankings in nanofluid boundary-layer models'"
+type: software
+authors:
+  - family-names: "Nagpal"
+    given-names: "Bibek"
+version: "1.0.0"
+license: Apache-2.0
+# repository-code, date-released and commit: to be filled in when the public repository is created
+keywords:
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - Sturm-Liouville theory
+  - boundary-value problems
+  - Hermite functions
+  - boundary layers
+references:
+  - type: article
+    title: "Reliability of particle-shape rankings in nanofluid boundary-layer models: conductivity sensitivity, internal heating and far-field consistency"
+    authors:
+      - family-names: "Nagpal"
+        given-names: "Bibek"
+    status: in-preparation

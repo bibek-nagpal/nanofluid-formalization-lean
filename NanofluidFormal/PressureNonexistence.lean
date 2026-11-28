@@ -30,6 +30,45 @@ lemma isLittleO_log_of_tendsto_zero {u : ℝ → ℝ} (hu : Tendsto u atTop (�
   ((isLittleO_one_iff ℝ).mpr hu).trans (by
     rw [isLittleO_one_left_iff]; exact tendsto_norm_atTop_atTop.comp tendsto_log_atTop)
 
+/-- If `F'' ∼ 2 ln ξ/ξ` (in the sense `F''/(ln ξ/ξ) → 2`), then `F' → ∞`: eventually
+`F'' ≥ ln ξ/ξ`, so `F' - (ln ξ)²/2` is nondecreasing. -/
+lemma tendsto_atTop_of_ratio_log {F' F'' : ℝ → ℝ}
+    (hF' : ∀ x ∈ Ioi (0:ℝ), HasDerivAt F' (F'' x) x)
+    (hratio : Tendsto (fun x => F'' x / (log x / x)) atTop (𝓝 2)) :
+    Tendsto F' atTop atTop := by
+  obtain ⟨X₂, hX₂⟩ := eventually_atTop.mp (hratio.eventually (lt_mem_nhds one_lt_two))
+  set X := max X₂ 2
+  have hX2 : 2 ≤ X := le_max_right _ _
+  have hF''low : ∀ x, X < x → log x / x ≤ F'' x := fun x hx => by
+    have h1 := hX₂ x ((le_max_left _ _).trans hx.le)
+    have hpos : 0 < log x / x := div_pos (log_pos (by linarith)) (by linarith)
+    rw [lt_div_iff₀ hpos, one_mul] at h1
+    exact h1.le
+  have hmono : MonotoneOn (fun x => F' x - log x ^ 2 / 2) (Ici X) := by
+    have hd : ∀ x ∈ Ioi X, HasDerivAt (fun x => F' x - log x ^ 2 / 2)
+        (F'' x - log x / x) x := fun x hx => by
+      have hx0 : x ≠ 0 := by simp only [mem_Ioi] at hx; linarith
+      have hl : HasDerivAt (fun x => log x ^ 2 / 2) (log x / x) x := by
+        have := ((hasDerivAt_log hx0).pow 2).div_const 2
+        refine this.congr_deriv ?_
+        field_simp
+        ring
+      exact (hF' x (by simp only [mem_Ioi] at hx ⊢; linarith)).fun_sub hl
+    refine monotoneOn_Ici_of_hasDerivAt (fun x hx => ?_) hd (fun x hx => ?_)
+    · have hx' : x ∈ Ioi (0:ℝ) := mem_Ioi.mpr (by linarith [mem_Ici.mp hx])
+      have hx0 : x ≠ 0 := ne_of_gt hx'
+      exact ((hF' x hx').continuousAt.sub
+        (((continuousAt_log hx0).pow 2).div_const 2)).continuousWithinAt
+    · have := hF''low x hx
+      linarith
+  have hlow : ∀ x, X ≤ x → F' X - log X ^ 2 / 2 + log x ^ 2 / 2 ≤ F' x := fun x hx => by
+    have := hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr hx) hx
+    simp only at this
+    linarith
+  refine tendsto_atTop_mono' atTop (eventually_atTop.mpr ⟨X, hlow⟩) ?_
+  exact tendsto_atTop_add_const_left _ _
+    (((tendsto_pow_atTop two_ne_zero).comp tendsto_log_atTop).atTop_div_const two_pos)
+
 /-- **Proposition 6(b).** Let `0 < κ`, `A₁, A₂ > 0`, and let `(F, H, P)` satisfy the radial
 equation `P' = A₁F'²/R` and the tangential equation (2.2) on `(0, ∞)`, with `F' → 1`.
 If `M = 0` and `Gr ξ H = o(ln ξ)`, this is impossible.
@@ -116,7 +155,7 @@ theorem prop6b {F F' F'' F''' H P : ℝ → ℝ} {κ A₁ A₂ A₃ A₄ Gr M : 
     have := h1.add_isLittleO h2.neg_left
     refine (this.congr_left (Eventually.of_forall fun x => ?_)).congr_right
       (Eventually.of_forall fun x => ?_)
-    · simp only [Pi.add_apply, Pi.neg_apply]; ring
+    · simp only [Pi.add_apply]; ring
     · ring
   have hden : IsEquivalent atTop (fun x => A₂ * (x + κ)) (fun x => A₂ * x) := by
     have h1 : IsEquivalent atTop (fun x : ℝ => x + κ) (fun x => x) :=
@@ -176,7 +215,7 @@ theorem prop6b {F F' F'' F''' H P : ℝ → ℝ} {κ A₁ A₂ A₃ A₄ Gr M : 
       refine this.congr' (eventually_gt_atTop 1 |>.mono fun x hx => ?_)
       have hx0 : x ≠ 0 := by linarith
       have hl : log x ≠ 0 := (log_pos hx).ne'
-      simp only [h₀', hh₀def, id]
+      simp only [h₀', hh₀def]
       field_simp
     -- `c' = A₁κF'/(A₂R) - c/R → 0`
     have hc' : Tendsto c' atTop (𝓝 0) := by
@@ -191,7 +230,7 @@ theorem prop6b {F F' F'' F''' H P : ℝ → ℝ} {κ A₁ A₂ A₃ A₄ Gr M : 
     refine this.congr' (eventually_atTop.mpr ⟨ξ₀, fun x hx => ?_⟩)
     have hh := (hh₀pos x hx).ne'
     have hc := (hcpos x hx).ne'
-    simp only [hkdef, Pi.div_apply, Pi.sub_apply]
+    simp only [hkdef, Pi.div_apply]
     field_simp
   -- Lemma 1
   have hcont_c : ContinuousOn c (Ici ξ₀) := fun x hx =>
@@ -226,40 +265,6 @@ theorem prop6b {F F' F'' F''' H P : ℝ → ℝ} {κ A₁ A₂ A₃ A₄ Gr M : 
     have hx0 : x ≠ 0 := by linarith [(hpt x hx).1]
     simp only [Pi.div_apply]
     field_simp
-  -- so eventually `F'' ≥ ln ξ/ξ`, and `F' - (ln ξ)²/2` is nondecreasing
-  obtain ⟨X₂, hX₂⟩ := eventually_atTop.mp (hratio.eventually (lt_mem_nhds one_lt_two))
-  set X := max X₂ 2
-  have hX2 : 2 ≤ X := le_max_right _ _
-  have hF''low : ∀ x, X < x → log x / x ≤ F'' x := fun x hx => by
-    have h1 := hX₂ x ((le_max_left _ _).trans hx.le)
-    have hpos : 0 < log x / x := div_pos (log_pos (by linarith)) (by linarith)
-    rw [lt_div_iff₀ hpos, one_mul] at h1
-    exact h1.le
-  have hmono : MonotoneOn (fun x => F' x - log x ^ 2 / 2) (Ici X) := by
-    have hd : ∀ x ∈ Ioi X, HasDerivAt (fun x => F' x - log x ^ 2 / 2)
-        (F'' x - log x / x) x := fun x hx => by
-      have hx0 : x ≠ 0 := by simp only [mem_Ioi] at hx; linarith
-      have hl : HasDerivAt (fun x => log x ^ 2 / 2) (log x / x) x := by
-        have := ((hasDerivAt_log hx0).pow 2).div_const 2
-        refine this.congr_deriv ?_
-        field_simp
-        ring
-      exact (hF' x (by simp only [mem_Ioi] at hx ⊢; linarith)).fun_sub hl
-    refine monotoneOn_Ici_of_hasDerivAt (fun x hx => ?_) hd (fun x hx => ?_)
-    · have hx' : x ∈ Ioi (0:ℝ) := mem_Ioi.mpr (by linarith [mem_Ici.mp hx])
-      have hx0 : x ≠ 0 := ne_of_gt hx'
-      exact ((hF' x hx').continuousAt.sub
-        (((continuousAt_log hx0).pow 2).div_const 2)).continuousWithinAt
-    · have := hF''low x hx
-      linarith
-  have htop : Tendsto F' atTop atTop := by
-    have hlow : ∀ x, X ≤ x → F' X - log X ^ 2 / 2 + log x ^ 2 / 2 ≤ F' x := fun x hx => by
-      have := hmono (mem_Ici.mpr le_rfl) (mem_Ici.mpr hx) hx
-      simp only at this
-      linarith
-    refine tendsto_atTop_mono' atTop (eventually_atTop.mpr ⟨X, hlow⟩) ?_
-    exact tendsto_atTop_add_const_left _ _
-      (((tendsto_pow_atTop two_ne_zero).comp tendsto_log_atTop).atTop_div_const two_pos)
-  exact not_tendsto_nhds_of_tendsto_atTop htop 1 hF'lim
+  exact not_tendsto_nhds_of_tendsto_atTop (tendsto_atTop_of_ratio_log hF' hratio) 1 hF'lim
 
 end Nanofluid.FarField

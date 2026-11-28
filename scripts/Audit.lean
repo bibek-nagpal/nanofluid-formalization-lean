@@ -172,6 +172,7 @@ open Nanofluid
 #print axioms NanofluidChallenge.selected_problem
 #print axioms NanofluidChallenge.eigenvalue_iff
 #print axioms NanofluidChallenge.ground_state_comparison
+#print axioms NanofluidChallenge.spectrum
 #print axioms NanofluidChallenge.exact_selected
 #print axioms NanofluidChallenge.eigenvalues_linear
 -- Upstream: Sturm comparison/separation, Kneser
@@ -292,3 +293,6 @@ open Nanofluid
 #print axioms Spectrum.muK_unbounded
 #print axioms Spectrum.eigen_infinite
 #print axioms Spectrum.prop4_spectrum
+-- Lemmas extracted when splitting long proofs (2026-11-28)
+#print axioms Modes.energy_two_sided
+#print axioms FarField.tendsto_atTop_of_ratio_log

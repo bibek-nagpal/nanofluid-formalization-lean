@@ -1,51 +1,80 @@
 # NanofluidFormal
 
-A Lean 4 / Mathlib formalization of the mathematical results of *Reliability of particle-shape
-rankings in nanofluid boundary-layer models* (`../paper/main.tex`).
+A Lean 4 / Mathlib formalization of the mathematical results of the paper *Reliability of
+particle-shape rankings in nanofluid boundary-layer models: conductivity sensitivity, internal
+heating and far-field consistency* (B. Nagpal). The paper and its numerical code are in the
+companion repository `nanofluid-model-reliability`; the paper source is `paper/main.tex` there.
 
-The formalization covers:
-- the sensitivity bound (Prop. 1, Cor. 1);
-- the mode structure and non-uniqueness of the far-field problem (Prop. 2);
-- the selected problem and its truncations, for a general drift (Prop. 3);
-- the start-up selection (Prop. 4):
-  - the spectrum for a general drift (infinitely many simple eigenvalues, no finite
-    accumulation, positive ground state);
-  - positivity and sign change;
-  - uniqueness of the start-up solution for every drift;
-  - for `F = ξ`, existence, convergence in `C¹` and `L²_ρ(0, ∞)` at the sharp rate, and growth;
-  - for a general drift, convergence and growth of every classical solution on truncated domains;
-- the exact selected solution for every order (Prop. 5), with Hermite functions of every real
-  order, the Kummer basis, and rigorous enclosures of the numerical values stated in the paper;
-- Remark 2 (constant drift);
-- the far-field non-existence results (Props. 6, 7);
-- the closure and pressure-elimination observations.
+The paper studies energy equations of the form `H'' + εF(ξ)H' + qH = 0` on `[0, ∞)`, which arise in
+nanofluid boundary layers with a heat source proportional to the temperature excess. It also
+studies the associated start-up problem `H_t = H'' + εFH' + qH`. The formalization covers:
 
-All proofs are complete: no `sorry`, `admit`, `axiom` or `native_decide`. The headline theorems
-depend only on `propext`, `Classical.choice` and `Quot.sound` (`scripts/Audit.lean`).
+| Paper | Content | Main declarations |
+|---|---|---|
+| Prop. 1, Cor. 1 | sensitivity bound `0 < ∂ln Nu/∂ln k < k/(k + Ra)` | `Sensitivity.prop1_flat`, `prop1_curved`, `cor1_flat` |
+| Prop. 2 | slow and fast modes; every solution decays, so `H(∞) = 0` does not determine `H` | `Modes.prop2b_envelope`, `FlatDecay.prop2a_tendsto`, `SelectedGeneral.fast_mode` |
+| Prop. 3 | the selected problem; convergence of truncations | `SelectedGeneral.prop3_selected`, `prop3_truncation` |
+| Prop. 4 | spectrum: infinitely many simple Dirichlet eigenvalues `q₁ < q₂ < ⋯ → ∞`; positivity below `q₁`, sign change above | `Spectrum.prop4_spectrum`, `GroundStateExistence.prop4_general` |
+| Prop. 4, `F = ξ` | start-up problem well posed; sharp rate `e^{-(q₁-q)t}`; exact limit profile | `Uniqueness.prop4_S0_wellposed`, `StartupExplicit.startup_asymp` |
+| Prop. 5 | exact selected solution via Hermite functions of every real order; reversal threshold; certified numerical values | `HermiteAll.prop5_selected_all`, `ExactThreshold.reversal_threshold`, `NuNumeric.prop5_example`, `MuStarNumeric.prop5_3_values` |
+| Props. 6, 7 | far-field non-existence results | `FarField.prop6a`, `PressureNonexistence.prop6b`, `FarField.prop7_curved` |
+| §4, Obs. 4 | closure limits, orientation criterion, pressure elimination | `Closures.*`, `Elimination.printed_inconsistent` |
+
+Several results are proved under weaker hypotheses than in the paper, or with stronger
+conclusions; `CONTRIBUTIONS.md` lists them. What is not formalized, and why, is in
+`FORMALIZATION.md` ("Limitations").
+
+`Upstream/` contains general results on second-order linear ODEs, written in Mathlib style
+(namespace `ODE`). They are independent of the nanofluid application:
+- global existence for time-dependent Lipschitz and linear systems;
+- the Sturm comparison and separation theorems;
+- the Sturm–Picone theorem and Picone's inequality;
+- Kneser's oscillation theorem and Lyapunov's inequality.
+
+## Trust
+
+- There is no `sorry`, `admit`, added `axiom`, `native_decide` or `implemented_by` in the library.
+  `Challenge.lean` contains `sorry` by design: it is the statement file compared against
+  `Solution.lean` by Palomar's Comparator.
+- Every headline theorem depends only on `propext`, `Classical.choice` and `Quot.sound`
+  (`scripts/Audit.lean`).
+- The build has no warnings. The environment replays in `leanchecker` and in the independent NanoDa
+  kernel; see `PROGRESS.md`, "Final audit".
+- The Lean code was written by an AI agent (Claude Code, Anthropic) under the direction of the
+  author. The kernel certifies the proofs. Whether each statement says what the paper says was
+  checked by the agent, not yet by an independent human reviewer. See `AI_DISCLOSURE.md` and the
+  faithfulness table in `FORMALIZATION.md`.
 
 ## Build
 
-On machines with < 16 GB RAM a parallel build can fail with "failed to read file …olean"; build
-module by module instead (see `PROGRESS.md`). Requires [elan](https://github.com/leanprover/elan). The toolchain (Lean `v4.36.0`) and Mathlib
+Requires [elan](https://github.com/leanprover/elan). The toolchain (Lean `v4.36.0`) and Mathlib
 (`v4.36.0`) are pinned in `lean-toolchain` and `lake-manifest.json`.
 
 ```
-lake exe cache get                 # prebuilt Mathlib
-lake build                         # the library NanofluidFormal (default target)
-lake build Upstream Solution       # the Mathlib candidate and the Palomar solution
-lake env lean scripts/Audit.lean   # axioms of every headline theorem
+lake exe cache get                          # prebuilt Mathlib
+lake build                                  # the library NanofluidFormal (default target)
+lake build Upstream Challenge Solution      # ODE library, Palomar statement and solution files
+lake env lean scripts/Audit.lean            # axioms of every headline theorem
+lake env leanchecker --fresh NanofluidFormal  # kernel replay
 ```
+
+On machines with less than 16 GB RAM, a parallel build can stop with "failed to read file …";
+running `lake build` again continues from where it stopped.
 
 ## Documentation
 
 | File | Content |
 |---|---|
-| `FORMALIZATION.md` | what is formalized, theorem by theorem; faithfulness to the paper; limitations |
+| `FORMALIZATION.md` | what is formalized, theorem by theorem; faithfulness to the paper; limitations; manuscript audit |
 | `CONTRIBUTIONS.md` | weakened hypotheses, strengthened conclusions, new proofs, literature issues |
-| `UPSTREAM.md` | Mathlib contribution candidates and their status |
-| `RELEASE.md` | checklist for public release, Lean Pool and Palomar |
-| `AI_DISCLOSURE.md` | how the code was produced (AI agent under human direction) and review status |
-| `PROGRESS.md` | status table and development log |
+| `UPSTREAM.md` | the general-purpose ODE files and their relation to Mathlib |
+| `RELEASE.md` | release and submission checklist (Palomar, Lean Pool, Reservoir) |
+| `AI_DISCLOSURE.md` | how the code was produced, and its review status |
+| `PROGRESS.md` | status table, final audit and development log |
+
+## Citation
+
+See `CITATION.cff`.
 
 ## License
 

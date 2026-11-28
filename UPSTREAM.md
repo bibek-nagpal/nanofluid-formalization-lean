@@ -1,5 +1,13 @@
 # Upstream (Mathlib) contribution candidates
 
+> **Status (2026-11-28): not pursued.** Mathlib's contribution guidelines ("Use of AI") require
+> the PR author to disclose AI use, to label substantially LLM-generated PRs `LLM-generated`, to
+> write PR descriptions and Zulip comments in their own words (LLM-written comments are not
+> allowed), and to understand and justify every design decision without AI. The maintainer has
+> decided not to do this manual work, so no Mathlib PR is planned. The files in `Upstream/` remain
+> part of this project, and the analysis below is kept in case that decision changes. Mathlib master
+> was at `v4.37.0-rc1` on 2026-11-28; any PR would first need porting from `v4.36.0`.
+
 ## 1. Global existence for time-dependent Lipschitz ODEs (ready for review)
 
 **File:** `Upstream/Mathlib/Analysis/ODE/GlobalExistence.lean`. It builds as the Lake library

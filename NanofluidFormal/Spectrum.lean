@@ -783,6 +783,106 @@ lemma exists_zero_of_mul_neg {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     obtain ⟨c, hc, hfc⟩ := intermediate_value_Ioo' hab hf ⟨hb, ha⟩
     exact ⟨c, hc, hfc⟩
 
+/-- Across a simple zero `z`, if `|f' - f'(z)| ≤ |f'(z)|/2` on `[z - h, z + h]`, then `f` takes
+opposite signs at `z ± h`. -/
+private lemma mul_neg_of_simple_zero {f f' : ℝ → ℝ} {z h : ℝ} (hh : 0 < h)
+    (hf : ∀ x ∈ Icc (z - h) (z + h), HasDerivAt f (f' x) x) (hz : f z = 0) (hd : f' z ≠ 0)
+    (hclose : ∀ t ∈ Icc (z - h) (z + h), |f' t - f' z| ≤ |f' z| / 2) :
+    f (z - h) * f (z + h) < 0 := by
+  obtain ⟨c₁, hc₁, hc₁'⟩ := exists_hasDerivAt_eq_slope f f' (by linarith : z < z + h)
+    (fun t ht => (hf t ⟨by linarith [ht.1], ht.2⟩).continuousAt.continuousWithinAt)
+    (fun x hx => hf x ⟨by linarith [hx.1], hx.2.le⟩)
+  obtain ⟨c₂, hc₂, hc₂'⟩ := exists_hasDerivAt_eq_slope f f' (by linarith : z - h < z)
+    (fun t ht => (hf t ⟨ht.1, by linarith [ht.2]⟩).continuousAt.continuousWithinAt)
+    (fun x hx => hf x ⟨hx.1.le, by linarith [hx.2]⟩)
+  rw [hz] at hc₁' hc₂'
+  have hp1 := hclose c₁ ⟨by linarith [hc₁.1], hc₁.2.le⟩
+  have hp2 := hclose c₂ ⟨hc₂.1.le, by linarith [hc₂.2]⟩
+  have hsq : 0 < f' z ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hd))
+  have hsq' : |f' z| * |f' z| = f' z ^ 2 := by rw [abs_mul_abs_self, sq]
+  have hsame_sign : ∀ c, |f' c - f' z| ≤ |f' z| / 2 → 0 < f' c * f' z := by
+    intro c hc
+    have e : f' c * f' z = f' z ^ 2 + (f' c - f' z) * f' z := by ring
+    have hb : -(|f' c - f' z| * |f' z|) ≤ (f' c - f' z) * f' z := by
+      rw [← abs_mul]; exact neg_abs_le _
+    have hb2 : |f' c - f' z| * |f' z| ≤ |f' z| / 2 * |f' z| :=
+      mul_le_mul_of_nonneg_right hc (abs_nonneg _)
+    rw [e]
+    nlinarith [hb, hb2, hsq', hsq]
+  have hq1 := hsame_sign c₁ hp1
+  have hq2 := hsame_sign c₂ hp2
+  have hq : 0 < f' c₁ * f' c₂ := by
+    have h12 := mul_pos hq1 hq2
+    by_contra hle
+    push Not at hle
+    have e : f' c₁ * f' z * (f' c₂ * f' z) = (f' c₁ * f' c₂) * f' z ^ 2 := by ring
+    rw [e] at h12
+    nlinarith [mul_nonpos_iff.mpr (Or.inr ⟨hle, hsq.le⟩)]
+  have hhne : h ≠ 0 := hh.ne'
+  have hval1 : f (z + h) = h * f' c₁ := by
+    rw [hc₁', show z + h - z = h by ring, sub_zero]
+    field_simp
+  have hval2 : f (z - h) = -(h * f' c₂) := by
+    rw [hc₂', show z - (z - h) = h by ring, zero_sub]
+    field_simp
+  rw [hval1, hval2]
+  have := mul_pos (mul_pos hh hh) hq
+  nlinarith [this]
+
+/-- A function whose derivative does not vanish on `[u, v]` has at most one zero in `(u, v)`. -/
+private lemma eq_of_zeros_of_deriv_ne {f f' : ℝ → ℝ} {u v : ℝ}
+    (hf : ∀ x ∈ Icc u v, HasDerivAt f (f' x) x) (hd : ∀ x ∈ Icc u v, f' x ≠ 0)
+    {a b : ℝ} (ha : a ∈ Ioo u v) (hb : b ∈ Ioo u v) (hya : f a = 0) (hyb : f b = 0) :
+    a = b := by
+  by_contra hne
+  have key : ∀ a b, a ∈ Ioo u v → b ∈ Ioo u v → a < b → f a = 0 → f b = 0 → False := by
+    intro a b ha hb hab hya hyb
+    obtain ⟨c, hc1, hc2⟩ := exists_hasDerivAt_eq_zero hab
+      (fun t ht => (hf t ⟨by linarith [ha.1, ht.1], by
+        linarith [hb.2, ht.2]⟩).continuousAt.continuousWithinAt)
+      (by rw [hya, hyb])
+      (fun x hx => hf x ⟨by linarith [ha.1, hx.1], by linarith [hb.2, hx.2]⟩)
+    exact hd c ⟨by linarith [ha.1, hc1.1], by linarith [hb.2, hc1.2]⟩ hc2
+  rcases lt_or_gt_of_ne hne with h1 | h1
+  · exact key a b ha hb h1 hya hyb
+  · exact key b a hb ha h1 hyb hya
+
+/-- If `|a - b| ≤ η ≤ c/2` and `c ≤ |b|`, `c > 0`, then `a` and `b` have the same sign. -/
+private lemma mul_pos_of_close {a b η c : ℝ} (hc0 : 0 < c) (hc : c ≤ |b|) (hab : |a - b| ≤ η)
+    (hη : η ≤ c / 2) : 0 < a * b := by
+  have e : a * b = b ^ 2 + (a - b) * b := by ring
+  have h4 : -(η * |b|) ≤ (a - b) * b := by
+    have : |(a - b) * b| ≤ η * |b| := by
+      rw [abs_mul]; exact mul_le_mul_of_nonneg_right hab (abs_nonneg _)
+    linarith [neg_abs_le ((a - b) * b)]
+  have h3 : b ^ 2 = |b| * |b| := by rw [abs_mul_abs_self, sq]
+  have h5 : 0 < |b| * (|b| - η) := mul_pos (by linarith) (by linarith)
+  rw [mul_sub] at h5
+  rw [e]
+  linarith [h3, h4, h5]
+
+/-- A continuous function equal to `1` at `0` is at least `1/2` on `[0, h]` for small `h > 0`. -/
+private lemma eventually_ge_half {g : ℝ → ℝ} (hg : ContinuousWithinAt g (Ici 0) 0)
+    (h1 : g 0 = 1) : ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ t ∈ Icc 0 h, 1 / 2 ≤ g t := by
+  obtain ⟨δ₀, hδ₀, hδ₀'⟩ := Metric.continuousWithinAt_iff.mp hg
+    (1 / 2) (by norm_num)
+  filter_upwards [Ioo_mem_nhdsGT hδ₀] with h hh t ht
+  have := hδ₀' (mem_Ici.mpr ht.1) (by rw [Real.dist_eq, sub_zero, abs_of_nonneg ht.1]; linarith
+    [ht.2, hh.2])
+  rw [Real.dist_eq, h1, abs_lt] at this
+  linarith [this.1]
+
+/-- Distinct points of a finite set are more than `3h` apart for small `h > 0`. -/
+private lemma eventually_sep {Z : Set ℝ} (hZ : Z.Finite) :
+    ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ p ∈ Z ×ˢ Z, p.1 ≠ p.2 → 3 * h < |p.1 - p.2| := by
+  refine ((hZ.prod hZ).eventually_all).mpr fun p _ => ?_
+  by_cases hp : p.1 = p.2
+  · exact Eventually.of_forall fun _ h => absurd hp h
+  · have : 0 < |p.1 - p.2| / 3 := by
+      have := abs_pos.mpr (sub_ne_zero.mpr hp); linarith
+    filter_upwards [Ioo_mem_nhdsGT this] with h hh _
+    linarith [hh.2]
+
 /-- **Local constancy of the zero count.** If `y_{μ₀}` is not fast (its slow amplitude is not
 zero), the number of zeros of `y_μ` in `(0, ∞)` is constant for `μ` near `μ₀`. In the far field
 there are no zeros (`tail_near`). On `[0, X]`, each zero of `y_{μ₀}` is simple, and a `C¹`-close
@@ -826,14 +926,7 @@ theorem Zc_locally_const (hF : Drift F F' δ) (hε : 0 < ε) {μ₀ : ℝ}
     exact this (by rw [h0, mul_zero])
   have hy₀'c := hy₀.continuousOn.2
   -- the window size `h`
-  have E2 : ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ t ∈ Icc 0 h, 1 / 2 ≤ y₀' t := by
-    obtain ⟨δ₀, hδ₀, hδ₀'⟩ := Metric.continuousWithinAt_iff.mp (hy₀'c 0 (mem_Ici.mpr le_rfl))
-      (1 / 2) (by norm_num)
-    filter_upwards [Ioo_mem_nhdsGT hδ₀] with h hh t ht
-    have := hδ₀' (mem_Ici.mpr ht.1) (by rw [Real.dist_eq, sub_zero, abs_of_nonneg ht.1]; linarith
-      [ht.2, hh.2])
-    rw [Real.dist_eq, hy₀1, abs_lt] at this
-    linarith [this.1]
+  have E2 := eventually_ge_half (hy₀'c 0 (mem_Ici.mpr le_rfl)) hy₀1
   have E3 : ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ z ∈ Z₀, 2 * h < z ∧ z + h ≤ X ∧
       ∀ t ∈ Icc (z - h) (z + h), |y₀' t - y₀' z| ≤ |y₀' z| / 2 := by
     refine (hZfin.eventually_all).mpr fun z hz => ?_
@@ -852,14 +945,7 @@ theorem Zc_locally_const (hF : Drift F F' δ) (hε : 0 < ε) {μ₀ : ℝ}
       rw [Real.dist_eq, abs_lt]; constructor <;> linarith [ht.1, ht.2])
     rw [Real.dist_eq] at this
     exact this.le
-  have E4 : ∀ᶠ h in 𝓝[>] (0:ℝ), ∀ p ∈ Z₀ ×ˢ Z₀, p.1 ≠ p.2 → 3 * h < |p.1 - p.2| := by
-    refine ((hZfin.prod hZfin).eventually_all).mpr fun p _ => ?_
-    by_cases hp : p.1 = p.2
-    · exact Eventually.of_forall fun _ h => absurd hp h
-    · have : 0 < |p.1 - p.2| / 3 := by
-        have := abs_pos.mpr (sub_ne_zero.mpr hp); linarith
-      filter_upwards [Ioo_mem_nhdsGT this] with h hh _
-      linarith [hh.2]
+  have E4 := eventually_sep hZfin
   obtain ⟨h, ⟨⟨⟨hhX, hh0⟩, hhz⟩, hhp⟩, hhpos⟩ :=
     (((((show ∀ᶠ h in 𝓝[>] (0:ℝ), h ∈ Ioo 0 X from Ioo_mem_nhdsGT hX0).and E2).and E3).and E4).and self_mem_nhdsWithin).exists
   have hhX' : h < X := hhX.2
@@ -946,22 +1032,8 @@ theorem Zc_locally_const (hF : Drift F F' δ) (hε : 0 < ε) {μ₀ : ℝ}
     linarith
   -- at most one zero in a window (Rolle)
   have huniq : ∀ z ∈ Z₀, ∀ a ∈ Ioo (z - h) (z + h), ∀ b ∈ Ioo (z - h) (z + h),
-      y a = 0 → y b = 0 → a = b := by
-    intro z hz a ha b hb hya hyb
-    by_contra hne
-    have key : ∀ a b, a ∈ Ioo (z - h) (z + h) → b ∈ Ioo (z - h) (z + h) → a < b →
-        y a = 0 → y b = 0 → False := by
-      intro a b ha hb hab hya hyb
-      obtain ⟨c, hc1, hc2⟩ := exists_hasDerivAt_eq_zero hab
-        (hy.continuousOn.1.mono fun t ht => mem_Ici.mpr
-          (hwin_sub z hz t ⟨by linarith [ha.1, ht.1], by linarith [hb.2, ht.2]⟩).1.le)
-        (by rw [hya, hyb])
-        (fun x hx => hyd x (hwin_sub z hz x ⟨by linarith [ha.1, hx.1], by
-          linarith [hb.2, hx.2]⟩).1)
-      exact hder z hz c ⟨by linarith [ha.1, hc1.1], by linarith [hb.2, hc1.2]⟩ hc2
-    rcases lt_or_gt_of_ne hne with h1 | h1
-    · exact key a b ha hb h1 hya hyb
-    · exact key b a hb ha h1 hyb hya
+      y a = 0 → y b = 0 → a = b := fun z hz a ha b hb hya hyb =>
+    eq_of_zeros_of_deriv_ne (fun x hx => hyd x (hwin_sub z hz x hx).1) (hder z hz) ha hb hya hyb
   -- exactly one zero: existence by a sign change
   have hexist : ∀ z ∈ Z₀, ∃ w ∈ Ioo (z - h) (z + h), y w = 0 := by
     intro z hz
@@ -984,61 +1056,11 @@ theorem Zc_locally_const (hF : Drift F F' δ) (hε : 0 < ε) {μ₀ : ℝ}
     have hKa := hend (z - h) (Or.inl rfl)
     have hKb := hend (z + h) (Or.inr rfl)
     -- `y₀` changes sign across the window
-    obtain ⟨c₁, hc₁, hc₁'⟩ := exists_hasDerivAt_eq_slope y₀ y₀' (by linarith : z < z + h)
-      (hy₀.continuousOn.1.mono fun t ht => mem_Ici.mpr (by linarith [ht.1, hz.1]))
-      (fun x hx => hy₀d x (by linarith [hx.1, hz.1]))
-    obtain ⟨c₂, hc₂, hc₂'⟩ := exists_hasDerivAt_eq_slope y₀ y₀' (by linarith : z - h < z)
-      (hy₀.continuousOn.1.mono fun t ht => mem_Ici.mpr (by linarith [ht.1]))
-      (fun x hx => hy₀d x (by linarith [hx.1]))
-    rw [hz.2] at hc₁' hc₂'
-    have hp1 := hz3 c₁ ⟨by linarith [hc₁.1], hc₁.2.le⟩
-    have hp2 := hz3 c₂ ⟨hc₂.1.le, by linarith [hc₂.2]⟩
-    have hdz := hsimple z hz
-    have hsq : 0 < y₀' z ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hdz))
-    have hsq' : |y₀' z| * |y₀' z| = y₀' z ^ 2 := by rw [abs_mul_abs_self, sq]
-    have hsame_sign : ∀ c, |y₀' c - y₀' z| ≤ |y₀' z| / 2 → 0 < y₀' c * y₀' z := by
-      intro c hc
-      have e : y₀' c * y₀' z = y₀' z ^ 2 + (y₀' c - y₀' z) * y₀' z := by ring
-      have hb : -(|y₀' c - y₀' z| * |y₀' z|) ≤ (y₀' c - y₀' z) * y₀' z := by
-        rw [← abs_mul]; exact neg_abs_le _
-      have hb2 : |y₀' c - y₀' z| * |y₀' z| ≤ |y₀' z| / 2 * |y₀' z| :=
-        mul_le_mul_of_nonneg_right hc (abs_nonneg _)
-      rw [e]
-      nlinarith [hb, hb2, hsq', hsq]
-    have hq1 := hsame_sign c₁ hp1
-    have hq2 := hsame_sign c₂ hp2
-    have hq : 0 < y₀' c₁ * y₀' c₂ := by
-      have h12 := mul_pos hq1 hq2
-      by_contra hle
-      push Not at hle
-      have e : y₀' c₁ * y₀' z * (y₀' c₂ * y₀' z) = (y₀' c₁ * y₀' c₂) * y₀' z ^ 2 := by ring
-      rw [e] at h12
-      nlinarith [mul_nonpos_iff.mpr (Or.inr ⟨hle, hsq.le⟩)]
-    have hhne : h ≠ 0 := hh0'.ne'
-    have hval1 : y₀ (z + h) = h * y₀' c₁ := by
-      rw [hc₁', show z + h - z = h by ring, sub_zero]
-      field_simp
-    have hval2 : y₀ (z - h) = -(h * y₀' c₂) := by
-      rw [hc₂', show z - (z - h) = h by ring, zero_sub]
-      field_simp
-    have hy₀sign : y₀ (z - h) * y₀ (z + h) < 0 := by
-      rw [hval1, hval2]
-      have := mul_pos (mul_pos hh0' hh0') hq
-      nlinarith [this]
+    have hy₀sign : y₀ (z - h) * y₀ (z + h) < 0 :=
+      mul_neg_of_simple_zero hh0' (fun x hx => hy₀d x (by linarith [hx.1])) hz.2 (hsimple z hz) hz3
     -- `y` has the same signs at the endpoints
-    have hsame : ∀ s ∈ K, 0 < y s * y₀ s := fun s hs => by
-      have h1 := hc'K s hs
-      have h2 := (hcl s ⟨hKsub hs, ((hmemK s).mp hs).1.2⟩).1
-      have e : y s * y₀ s = y₀ s ^ 2 + (y s - y₀ s) * y₀ s := by ring
-      have h4 : -(η * |y₀ s|) ≤ (y s - y₀ s) * y₀ s := by
-        have : |(y s - y₀ s) * y₀ s| ≤ η * |y₀ s| := by
-          rw [abs_mul]; exact mul_le_mul_of_nonneg_right h2 (abs_nonneg _)
-        linarith [neg_abs_le ((y s - y₀ s) * y₀ s)]
-      have h3 : y₀ s ^ 2 = |y₀ s| * |y₀ s| := by rw [abs_mul_abs_self, sq]
-      have h5 : 0 < |y₀ s| * (|y₀ s| - η) := mul_pos (by linarith) (by linarith)
-      rw [mul_sub] at h5
-      rw [e]
-      linarith [h3, h4, h5]
+    have hsame : ∀ s ∈ K, 0 < y s * y₀ s := fun s hs =>
+      mul_pos_of_close hc' (hc'K s hs) (hcl s ⟨hKsub hs, ((hmemK s).mp hs).1.2⟩).1 hηc'
     have hya := hsame _ hKa
     have hyb := hsame _ hKb
     have hysign : y (z - h) * y (z + h) < 0 := by

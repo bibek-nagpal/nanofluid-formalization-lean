@@ -1,0 +1,28 @@
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "NanofluidFormal Upstream Challenge Solution"
+      - name: Forbidden tokens
+        run: |
+          ! grep -rnE '\bsorry\b|\badmit\b|^\s*axiom |native_decide|implemented_by|^\s*set_option' \
+            NanofluidFormal Upstream Solution.lean NanofluidFormal.lean Upstream.lean
+      - name: Axiom audit
+        run: |
+          lake env lean scripts/Audit.lean > audit.txt
+          ! grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]|does not depend on any axioms" audit.txt | grep -q .
+      - name: Kernel replay
+        run: lake env leanchecker --fresh NanofluidFormal
