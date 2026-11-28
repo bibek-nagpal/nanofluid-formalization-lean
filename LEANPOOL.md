@@ -30,7 +30,8 @@ Declaration names are unchanged. Afterwards, these edits were made by hand:
   - type ascriptions `(0:ℝ)` are written `(0 : ℝ)`;
   - lines are wrapped at 100 characters;
   - `show` is replaced by `change` where it changes the goal;
-  - one multi-goal tactic line became a term.
+  - one multi-goal tactic line became a term;
+  - docstrings were added to four auxiliary definitions (`runLinter`'s `docBlame`).
 
 ## Verification on this branch (2026-11-29, local, Windows)
 
@@ -42,7 +43,9 @@ Declaration names are unchanged. Afterwards, these edits were made by hand:
 | Kernel replay `lake env leanchecker --fresh LeanPool` | passed |
 | Proof bodies ≤ 200 code lines | met (largest 196) |
 | Exact 4-line copyright header in every content file | met |
-| `lake exe lint-style`, `runLinter`, `python -m lean_pool.validation_cache` | not run (these are Lean Pool repository tools; run them inside a fork, step 5 below) |
+| `lake exe runLinter LeanPool` (Mathlib linters, 703 declarations, 15 linters) | passed, after adding 4 missing docstrings |
+| `lake exe lint-style LeanPool` | crashed locally while loading the Lake workspace (a Windows tool issue, not a lint finding); runs in this branch's CI |
+| `python -m lean_pool.validation_cache lint/quality` | not run (Lean Pool repository tools; run inside a fork, step 5 below) |
 
 ## Making the Lean Pool content PR (not done; needs the maintainer's go-ahead)
 

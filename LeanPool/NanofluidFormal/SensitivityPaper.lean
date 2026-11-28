@@ -130,6 +130,7 @@ noncomputable def uCurv (F : ℝ → ℝ) (κ ε s : ℝ) : ℝ := ε * ∫ t in
 /-- `I = ∫₀^∞ e^{-u(s)} ds`. -/
 noncomputable def ICurv (F : ℝ → ℝ) (κ ε : ℝ) : ℝ := ∫ s in Ioi (0 : ℝ), exp (-uCurv F κ ε s)
 
+/-- The mean `⟨u⟩ = ∫₀^∞ u e^{-u} ds / ∫₀^∞ e^{-u} ds` in the curved case. -/
 noncomputable def meanCurv (F : ℝ → ℝ) (κ ε : ℝ) : ℝ :=
   (∫ s in Ioi (0 : ℝ), uCurv F κ ε s * exp (-uCurv F κ ε s)) / ICurv F κ ε
 

@@ -20,6 +20,10 @@ jobs:
         run: |
           lake build LeanPool 2>&1 | tee build.log
           ! grep -E "(^|: )warning:" build.log
+      - name: Mathlib linters (runLinter), as in Lean Pool's CI
+        run: lake exe runLinter LeanPool
+      - name: Mathlib text-based style linter (lint-style), as in Lean Pool's CI
+        run: lake exe lint-style LeanPool
       - name: Forbidden tokens (Lean Pool code-quality rules)
         run: |
           ! grep -rnE '\bsorry\b|\badmit\b|^\s*axiom |native_decide|implemented_by|^\s*set_option|nolint|#eval|#check|#print' \

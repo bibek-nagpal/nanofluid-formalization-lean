@@ -154,8 +154,9 @@ lemma kc_entire {a b : ℝ} (hb : 0 < b) : Entire (kc a b) := by
 /-- **Kummer's function** `M(a, b, z) = Σ_n (a)_n/((b)_n n!) zⁿ` (`b > 0`). -/
 noncomputable def kummer (a b z : ℝ) : ℝ := psum (kc a b) z
 
-/-- `M'` and `M''` as power series. -/
+/-- `M'` as a power series. -/
 noncomputable def kummer' (a b z : ℝ) : ℝ := psum (dcoef (kc a b)) z
+/-- `M''` as a power series. -/
 noncomputable def kummer'' (a b z : ℝ) : ℝ := psum (dcoef (dcoef (kc a b))) z
 
 lemma hasDerivAt_kummer {a b : ℝ} (hb : 0 < b) (z : ℝ) :
@@ -219,10 +220,12 @@ lemma hasDerivAt_zX (ε ξ : ℝ) : HasDerivAt (zX ε) (-(ε * ξ)) ξ := by
 
 /-- `E = M(μ/2, 1/2, -X)` and its derivative. -/
 noncomputable def kE (ε μ ξ : ℝ) : ℝ := kummer (μ / 2) (1 / 2) (zX ε ξ)
+/-- The derivative `E'` of `E = M(μ/2, 1/2, -X)`, `X = εξ²/2`. -/
 noncomputable def kE' (ε μ ξ : ℝ) : ℝ := kummer' (μ / 2) (1 / 2) (zX ε ξ) * (-(ε * ξ))
 
 /-- `O = ξ M((μ+1)/2, 3/2, -X)` and its derivative. -/
 noncomputable def kO (ε μ ξ : ℝ) : ℝ := ξ * kummer ((μ + 1) / 2) (3 / 2) (zX ε ξ)
+/-- The derivative `O'` of `O = ξ M((μ+1)/2, 3/2, -X)`. -/
 noncomputable def kO' (ε μ ξ : ℝ) : ℝ :=
   kummer ((μ + 1) / 2) (3 / 2) (zX ε ξ) + ξ * (kummer' ((μ + 1) / 2) (3 / 2) (zX ε ξ) * (-(ε * ξ)))
 
