@@ -19,8 +19,8 @@
   source:
     title: "Reliability of particle-shape rankings in nanofluid boundary-layer models: conductivity sensitivity, internal heating and far-field consistency"
     authors: ["Bibek Nagpal"]
-    url: "TODO: public URL (GitHub repository or arXiv) — required: one of arxiv / doi / url"
-    github_repo: "TODO: owner/NanofluidFormal"
+    url: "https://github.com/bibek-nagpal/nanofluid-formalization-lean"
+    github_repo: "bibek-nagpal/nanofluid-formalization-lean"
     commit: "TODO: 40-character SHA"
   license: Apache-2.0
   status: verified

@@ -41,7 +41,7 @@ To publish it (maintainer's approval needed):
 | Size ≤ 500 MiB | met (well under 1 MiB of source) |
 | CI | `.github/workflows/lean_action_ci.yml`: build, forbidden tokens, axiom audit, `leanchecker` |
 | Citation | `CITATION.cff` |
-| References to the companion repository | `README.md`, `FORMALIZATION.md` (the paper is `paper/main.tex` in `nanofluid-model-reliability`) |
+| References to the companion repository | `README.md`, `FORMALIZATION.md` (the paper is `paper/main.tex` in [`nanofluid-boundary-layer-analysis`](https://github.com/bibek-nagpal/nanofluid-boundary-layer-analysis)) |
 
 ## 2. Palomar
 

@@ -2,7 +2,7 @@
 
 ## Who did what
 
-- **Mathematics being formalized.** The results come from the paper (`paper/main.tex` in the companion repository `nanofluid-model-reliability`)
+- **Mathematics being formalized.** The results come from the paper (`paper/main.tex` in the companion research repository [`nanofluid-boundary-layer-analysis`](https://github.com/bibek-nagpal/nanofluid-boundary-layer-analysis))
   (*Reliability of particle-shape rankings in nanofluid boundary-layer models*). Its author list
   is still a placeholder in `main.tex`. The paper's draft AI statement says that it, too, was
   prepared with AI assistance under the author's direction.

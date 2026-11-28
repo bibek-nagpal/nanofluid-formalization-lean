@@ -1,7 +1,7 @@
 # Lean 4 formalization of *Reliability of particle-shape rankings in nanofluid boundary-layer models*
 
 This directory contains a machine-checked formalization (Lean 4 + Mathlib) of the main
-theorems of the paper (`paper/main.tex` in the companion repository `nanofluid-model-reliability`). All proofs are complete: no `sorry`, `admit` or added axioms.
+theorems of the paper (`paper/main.tex` in the companion research repository [`nanofluid-boundary-layer-analysis`](https://github.com/bibek-nagpal/nanofluid-boundary-layer-analysis)). All proofs are complete: no `sorry`, `admit` or added axioms.
 Every headline theorem depends only on Lean's three standard axioms (`propext`,
 `Classical.choice`, `Quot.sound`), as `scripts/Audit.lean` checks.
 

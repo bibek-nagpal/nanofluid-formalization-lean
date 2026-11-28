@@ -7,7 +7,9 @@ authors:
     given-names: "Bibek"
 version: "1.0.0"
 license: Apache-2.0
-# repository-code, date-released and commit: to be filled in when the public repository is created
+repository-code: "https://github.com/bibek-nagpal/nanofluid-formalization-lean"
+url: "https://github.com/bibek-nagpal/nanofluid-formalization-lean"
+date-released: "2026-11-28"
 keywords:
   - Lean 4
   - Mathlib

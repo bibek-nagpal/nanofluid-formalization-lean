@@ -2,8 +2,9 @@
 
 A Lean 4 / Mathlib formalization of the mathematical results of the paper *Reliability of
 particle-shape rankings in nanofluid boundary-layer models: conductivity sensitivity, internal
-heating and far-field consistency* (B. Nagpal). The paper and its numerical code are in the
-companion repository `nanofluid-model-reliability`; the paper source is `paper/main.tex` there.
+heating and far-field consistency* (B. Nagpal). The paper, its numerical code and computed data are in the
+companion research repository [`nanofluid-boundary-layer-analysis`](https://github.com/bibek-nagpal/nanofluid-boundary-layer-analysis); the paper source is
+`paper/main.tex` there. This repository is [`nanofluid-formalization-lean`](https://github.com/bibek-nagpal/nanofluid-formalization-lean).
 
 The paper studies energy equations of the form `H'' + εF(ξ)H' + qH = 0` on `[0, ∞)`, which arise in
 nanofluid boundary layers with a heat source proportional to the temperature excess. It also
