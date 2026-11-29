@@ -26,13 +26,8 @@
   status: verified
   provenance: AI
   main_declarations:
-    - Nanofluid.SelectedGeneral.prop3_selected
     - Nanofluid.Spectrum.prop4_spectrum
-    - Nanofluid.GroundStateExistence.prop4_general
     - Nanofluid.Uniqueness.prop4_S0_wellposed
-    - Nanofluid.HermiteAll.prop5_selected_all
-    - Nanofluid.Sensitivity.prop1_flat
-    - ODE.sturm_comparison
   main_results:
     - declaration: Nanofluid.SelectedGeneral.prop3_selected
       informal: "The selected problem (H(0) = 1, zero slow-mode amplitude) has a solution iff the fast mode does not vanish at the wall; it is then unique."
@@ -61,7 +56,6 @@
     - sturm-liouville
     - parabolic-pde
     - hermite-functions
-    - special-functions
   msc:
     - "34B40"
     - "34B24"
