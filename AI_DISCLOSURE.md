@@ -7,7 +7,7 @@
   is still a placeholder in `main.tex`. The paper's draft AI statement says that it, too, was
   prepared with AI assistance under the author's direction.
 - **Lean code.** Essentially all Lean code in this directory was written by an AI system:
-  Anthropic's Claude (Claude Code agent; models of the Claude Opus family). It worked under the
+  an AI coding agent. It worked under the
   direction of Bibek Nagpal, who chose the scope and the goals. This covers:
   - statements and proofs;
   - the infrastructure files (`GlobalODE.lean`, `Digamma.lean`, `HermiteAll.lean`,

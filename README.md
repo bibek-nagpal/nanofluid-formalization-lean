@@ -43,7 +43,7 @@ conclusions; `CONTRIBUTIONS.md` lists them. What is not formalized, and why, is 
   NanoDa kernel could not be run locally (insufficient RAM). Palomar's preflight pipeline, which
   according to Palomar's documentation includes NanoDa, passed on this repository.
   See `PROGRESS.md`, "Final audit results".
-- The Lean code was written by an AI agent (Claude Code, Anthropic) under the direction of the
+- The Lean code was written by an AI agent under the direction of the
   author. The kernel certifies the proofs. Each statement was audited against the paper, theorem
   by theorem; the audit and every deviation from the paper's hypotheses are in `FORMALIZATION.md`
   ("Faithfulness", "Manuscript audit"). No separate external review has been carried out; see
