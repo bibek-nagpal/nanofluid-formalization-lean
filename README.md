@@ -13,7 +13,7 @@ studies the associated start-up problem `H_t = H'' + εFH' + qH`. The formalizat
 | Paper | Content | Main declarations |
 |---|---|---|
 | Prop. 1, Cor. 1 | sensitivity bound `0 < ∂ln Nu/∂ln k < k/(k + Ra)` | `Sensitivity.prop1_flat`, `prop1_curved`, `cor1_flat` |
-| Prop. 2 | slow and fast modes; every solution decays, so `H(∞) = 0` does not determine `H` | `Modes.prop2b_envelope`, `FlatDecay.prop2a_tendsto`, `SelectedGeneral.fast_mode` |
+| Prop. 2 | slow and fast modes; for `q = εμ > 0` every solution decays, so `H(∞) = 0` does not determine `H` | `Modes.prop2b_envelope`, `FlatDecay.prop2a_tendsto`, `SelectedGeneral.fast_mode` |
 | Prop. 3 | the selected problem; convergence of truncations | `SelectedGeneral.prop3_selected`, `prop3_truncation` |
 | Prop. 4 | spectrum: infinitely many simple Dirichlet eigenvalues `q₁ < q₂ < ⋯ → ∞`; positivity below `q₁`, sign change above | `Spectrum.prop4_spectrum`, `GroundStateExistence.prop4_general` |
 | Prop. 4, `F = ξ` | start-up problem well posed; sharp rate `e^{-(q₁-q)t}`; exact limit profile | `Uniqueness.prop4_S0_wellposed`, `StartupExplicit.startup_asymp` |

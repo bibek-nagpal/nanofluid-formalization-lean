@@ -7,9 +7,9 @@ project:
     A Lean 4 / Mathlib formalization of the mathematical results of the paper "Reliability of
     particle-shape rankings in nanofluid boundary-layer models: conductivity sensitivity, internal
     heating and far-field consistency". The central object is the energy equation
-    H'' + eps F H' + eps mu H = 0 on [0, infinity) with a drift F asymptotic to xi + delta. Every
-    solution splits into a slow mode (xi+delta)^(-mu) and a fast mode, and all solutions decay, so
-    the condition H(infinity) = 0 does not determine H. The selected problem (H(0) = 1, zero slow
+    H'' + eps F H' + eps mu H = 0 on [0, infinity) with eps > 0 and a drift F asymptotic to
+    xi + delta. Every solution splits into a slow mode (xi+delta)^(-mu) and a fast mode. When
+    q = eps mu > 0, all solutions decay, so the condition H(infinity) = 0 does not determine H. The selected problem (H(0) = 1, zero slow
     amplitude) is solvable exactly when the fast mode does not vanish at the wall, and finite-domain
     truncations converge to it in C^1. The resonances are the Dirichlet eigenvalues in the weighted
     space L^2(e^(eps Phi)). For every admissible drift they form an infinite sequence

@@ -21,8 +21,12 @@ nanofluid boundary-layer models*, for comparison by Palomar's Comparator. They a
 
 Setting (the paper's Section 3, flat stagnation flow). The temperature profile `H` on `[0, ∞)`
 solves `H'' + ε F H' + q H = 0` with `q = εμ`, `ε > 0`. The flow enters through a prescribed drift
-`F`, asymptotically `F = ξ + δ + r(ξ)`. The *slow mode* behaves like `(ξ+δ)^{-μ}`, the *fast mode*
-like `(ξ+δ)^{μ-1} e^{-ε(ξ+δ)²/2}`. The *selected problem* is `H(0) = 1`, `H = o((ξ+δ)^{-μ})`.
+`F`, asymptotically `F = ξ + δ + r(ξ)`. The *slow mode* behaves like `(ξ+δ)^{-μ}`. The *fast mode*
+is the solution with `H = o((ξ+δ)^{-μ})`. Under `IsDrift` it behaves like
+`C (ξ+δ)^{μ-1} e^{-εΦ(ξ)}`, `Φ = ∫₀^ξ F`, with `C ≠ 0`. It takes the Gaussian form
+`(ξ+δ)^{μ-1} e^{-ε(ξ+δ)²/2}` only under the additional condition `r ∈ L¹(0, ∞)`, which holds under
+the paper's hypothesis `|r| ≤ K e^{-cξ}`. The asymptotic form is not part of the compared
+statements. The *selected problem* is `H(0) = 1`, `H = o((ξ+δ)^{-μ})`.
 
 Hypotheses on the drift (`IsDrift`):
 - `F` is continuous on `[0, ∞)`;
